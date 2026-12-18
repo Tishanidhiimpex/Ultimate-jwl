@@ -16,15 +16,22 @@ export default function Reveal({
   ...rest
 }) {
   const [ref, inView] = useInView({ threshold });
+  const vars = { '--delay': `${delay}ms`, ...(duration ? { '--dur': `${duration}ms` } : null) };
+
+  // A fully clipped element counts as "not visible" to the browser, so it would never be
+  // revealed. For wipe variants we watch an unclipped outer box and clip the inner one.
+  if (variant.startsWith('clip')) {
+    return (
+      <Tag ref={ref} className={className} style={style} {...rest}>
+        <div data-v={variant} className={cn('reveal h-full w-full', inView && 'is-in')} style={vars}>
+          {children}
+        </div>
+      </Tag>
+    );
+  }
 
   return (
-    <Tag
-      ref={ref}
-      data-v={variant}
-      className={cn('reveal', inView && 'is-in', className)}
-      style={{ '--delay': `${delay}ms`, ...(duration ? { '--dur': `${duration}ms` } : null), ...style }}
-      {...rest}
-    >
+    <Tag ref={ref} data-v={variant} className={cn('reveal', inView && 'is-in', className)} style={{ ...vars, ...style }} {...rest}>
       {children}
     </Tag>
   );

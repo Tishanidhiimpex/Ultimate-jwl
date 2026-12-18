@@ -34,7 +34,7 @@ const StyledTitle = ({ text }) => {
   return (
     <>
       {words.length > 0 && `${words.join(' ')} `}
-      <em className="text-accent-dark">{last}</em>
+      <em className="text-accent">{last}</em>
     </>
   );
 };
@@ -60,14 +60,14 @@ const applyFilters = (list, filters, price, skipKey) =>
 function Accordion({ title, children }) {
   const [open, setOpen] = useState(true);
   return (
-    <div className="border-b border-line py-5">
+    <div className="border-b border-white/10 py-5">
       <button
         onClick={() => setOpen((v) => !v)}
         aria-expanded={open}
         className="flex w-full items-center justify-between text-left"
       >
-        <span className="font-heading text-[20px] text-primary">{title}</span>
-        <Icon name="chevronDown" size={16} className={cn('text-muted transition-transform duration-300', open && 'rotate-180')} />
+        <span className="font-heading text-[20px] text-white">{title}</span>
+        <Icon name="chevronDown" size={16} className={cn('text-white/55 transition-transform duration-300', open && 'rotate-180')} />
       </button>
       {open && <div className="mt-4">{children}</div>}
     </div>
@@ -91,7 +91,7 @@ function FilterGroup({ group, selected, counts, onToggle }) {
               <label
                 className={cn(
                   'group flex items-center gap-3 text-[14px]',
-                  disabled ? 'cursor-default text-muted/50' : 'cursor-pointer text-ink'
+                  disabled ? 'cursor-default text-white/30' : 'cursor-pointer text-white/85'
                 )}
               >
                 <input
@@ -104,20 +104,20 @@ function FilterGroup({ group, selected, counts, onToggle }) {
                 <span
                   className={cn(
                     'grid h-[18px] w-[18px] shrink-0 place-items-center rounded border transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-accent',
-                    checked ? 'border-primary bg-primary text-white' : 'border-line bg-white',
-                    !disabled && !checked && 'group-hover:border-primary'
+                    checked ? 'border-accent bg-accent text-noir' : 'border-white/10 bg-noir-50',
+                    !disabled && !checked && 'group-hover:border-white/40'
                   )}
                 >
                   {checked && <Icon name="check" size={12} strokeWidth="2.5" />}
                 </span>
                 {group.key === 'metal' && (
                   <span
-                    className={cn('h-3 w-3 shrink-0 rounded-full ring-1 ring-black/10', disabled && 'opacity-50')}
+                    className={cn('h-3 w-3 shrink-0 rounded-full ring-1 ring-white/10', disabled && 'opacity-50')}
                     style={{ background: METAL_COLORS[option] }}
                   />
                 )}
                 <span className="flex-1">{option}</span>
-                <span className="text-[12px] text-muted">{count}</span>
+                <span className="text-[12px] text-white/55">{count}</span>
               </label>
             </li>
           );
@@ -126,7 +126,7 @@ function FilterGroup({ group, selected, counts, onToggle }) {
       {hidden > 0 && (
         <button
           onClick={() => setShowAll((v) => !v)}
-          className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-accent-dark hover:text-primary"
+          className="mt-3 flex items-center gap-1.5 text-[13px] font-medium text-accent hover:text-white"
         >
           {showAll ? 'Show less' : `Show ${hidden} more`}
           <Icon name="chevronDown" size={14} className={cn('transition-transform', showAll && 'rotate-180')} />
@@ -139,8 +139,8 @@ function FilterGroup({ group, selected, counts, onToggle }) {
 // Two-handle price slider: two range inputs stacked on one track
 const thumb =
   'pointer-events-none absolute inset-x-0 top-1/2 h-0 w-full -translate-y-1/2 appearance-none bg-transparent ' +
-  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-primary [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow ' +
-  '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-[14px] [&::-moz-range-thumb]:w-[14px] [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-primary [&::-moz-range-thumb]:bg-white';
+  '[&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-[18px] [&::-webkit-slider-thumb]:w-[18px] [&::-webkit-slider-thumb]:cursor-pointer [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-accent [&::-webkit-slider-thumb]:bg-noir [&::-webkit-slider-thumb]:shadow ' +
+  '[&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-[14px] [&::-moz-range-thumb]:w-[14px] [&::-moz-range-thumb]:cursor-pointer [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-accent [&::-moz-range-thumb]:bg-noir';
 
 function PriceRange({ bounds, value, onChange }) {
   const [min, max] = bounds;
@@ -149,12 +149,12 @@ function PriceRange({ bounds, value, onChange }) {
 
   return (
     <Accordion title="Price Range">
-      <div className="flex items-center justify-between text-[14px] font-medium text-primary">
+      <div className="flex items-center justify-between text-[14px] font-medium text-white">
         <span>{formatPrice(lo)}</span>
         <span>{formatPrice(hi)}</span>
       </div>
       <div className="relative mx-2 mb-2 mt-5 h-[18px]">
-        <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-line" />
+        <div className="absolute inset-x-0 top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-white/15" />
         <div
           className="absolute top-1/2 h-[3px] -translate-y-1/2 rounded-full bg-accent"
           style={{ left: `${pct(lo)}%`, right: `${100 - pct(hi)}%` }}
@@ -298,17 +298,17 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
   return (
     <>
       {/* Header */}
-      <section className="bg-soft pb-10 pt-8 lg:pb-12">
+      <section className="bg-noir-100 pb-10 pt-8 lg:pb-12">
         <div className="container">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[13px] text-muted">
-            <Link to="/" className="hover:text-primary">Home</Link>
+          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[13px] text-white/55">
+            <Link to="/" className="hover:text-white">Home</Link>
             {crumbs.map((c) => (
               <span key={c.label} className="flex items-center gap-2">
                 <Icon name="chevronRight" size={12} />
                 {c.to ? (
-                  <Link to={c.to} className="hover:text-primary">{c.label}</Link>
+                  <Link to={c.to} className="hover:text-white">{c.label}</Link>
                 ) : (
-                  <span className="text-primary">{c.label}</span>
+                  <span className="text-white">{c.label}</span>
                 )}
               </span>
             ))}
@@ -316,7 +316,7 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
 
           <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <span className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent-dark">
+              <span className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent">
                 <span className="h-px w-10 bg-accent" />
                 {eyebrow}
               </span>
@@ -324,7 +324,7 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
                 {plainTitle ? title : <StyledTitle text={title} />}
               </h1>
             </div>
-            <p className="max-w-md border-l-2 border-accent/50 pl-4 leading-relaxed text-muted">{description}</p>
+            <p className="max-w-md border-l-2 border-accent/50 pl-4 leading-relaxed text-white/55">{description}</p>
           </div>
 
           {/* Style tabs */}
@@ -336,15 +336,26 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
                   end={t.end}
                   className={({ isActive }) =>
                     cn(
-                      'flex items-center gap-3 rounded-full border py-1.5 pl-1.5 pr-5 text-[14px] transition-all duration-300',
+                      'group flex items-center gap-3 rounded-full border py-1.5 pl-1.5 pr-5 text-[14px] transition-colors duration-300',
                       isActive
-                        ? 'border-primary bg-primary text-white shadow-soft'
-                        : 'border-line bg-white text-primary hover:border-primary'
+                        ? 'border-accent bg-accent/10 text-champagne shadow-[0_0_24px_-8px_rgba(184,151,90,0.6)]'
+                        : 'border-white/10 bg-white/[0.03] text-white/75 hover:border-accent/50 hover:text-white'
                     )
                   }
                 >
-                  <img src={t.image} alt="" className="h-9 w-9 rounded-full object-cover" />
-                  {t.label}
+                  {({ isActive }) => (
+                    <>
+                      <img
+                        src={t.image}
+                        alt=""
+                        className={cn(
+                          'h-9 w-9 rounded-full bg-black object-cover ring-1 transition-all duration-300',
+                          isActive ? 'ring-accent' : 'ring-white/10 group-hover:ring-accent/50'
+                        )}
+                      />
+                      {t.label}
+                    </>
+                  )}
                 </NavLink>
               </li>
             ))}
@@ -364,17 +375,17 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
           />
           <aside
             className={cn(
-              'fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] overflow-y-auto bg-white px-6 pb-8 transition-transform duration-300',
+              'fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] overflow-y-auto bg-noir-50 px-6 pb-8 transition-transform duration-300',
               // Desktop: sticks below the header and scrolls on its own, without moving the page
               'lg:sticky lg:top-[100px] lg:z-auto lg:max-h-[calc(100vh-120px)] lg:w-auto lg:max-w-none lg:translate-x-0 lg:overscroll-contain lg:bg-transparent lg:p-0 no-scrollbar',
               filtersOpen ? 'translate-x-0' : '-translate-x-full'
             )}
           >
-            <div className="flex items-center justify-between border-b border-line py-5 lg:pt-0">
-              <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-primary">Filter By</span>
+            <div className="flex items-center justify-between border-b border-white/10 py-5 lg:pt-0">
+              <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-white">Filter By</span>
               <div className="flex items-center gap-3">
                 {activeChips.length > 0 && (
-                  <button onClick={clearAll} className="text-[13px] text-accent-dark underline-offset-4 hover:underline">
+                  <button onClick={clearAll} className="text-[13px] text-accent underline-offset-4 hover:underline">
                     Clear all
                   </button>
                 )}
@@ -397,7 +408,7 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
 
             <button
               onClick={() => setFiltersOpen(false)}
-              className="mt-6 w-full rounded-full bg-primary py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-white lg:hidden"
+              className="mt-6 w-full rounded-full bg-accent py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir lg:hidden"
             >
               Show {products.length} {products.length === 1 ? 'Piece' : 'Pieces'}
             </button>
@@ -406,49 +417,49 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
           {/* Results */}
           <div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center">
-              <label className="flex flex-1 items-center gap-3 rounded-full border border-line bg-white px-5 transition-colors focus-within:border-primary">
-                <Icon name="search" size={18} className="text-muted" />
+              <label className="flex flex-1 items-center gap-3 rounded-full border border-white/10 bg-noir-50 px-5 transition-colors focus-within:border-white/40">
+                <Icon name="search" size={18} className="text-white/55" />
                 <input
                   type="search"
                   value={query}
                   onChange={(e) => setQuery(e.target.value)}
                   placeholder={`Search ${searchLabel}…`}
-                  className="w-full bg-transparent py-3 text-[14px] outline-none placeholder:text-muted"
+                  className="w-full bg-transparent py-3 text-[14px] outline-none placeholder:text-white/55"
                 />
               </label>
               <div className="flex gap-3">
                 <button
                   onClick={() => setFiltersOpen(true)}
-                  className="flex flex-1 items-center justify-center gap-2 rounded-full border border-line bg-white px-5 py-3 text-[13px] text-primary lg:hidden"
+                  className="flex flex-1 items-center justify-center gap-2 rounded-full border border-white/10 bg-noir-50 px-5 py-3 text-[13px] text-white lg:hidden"
                 >
                   <Icon name="menu" size={16} />
                   Filters{activeChips.length > 0 && ` (${activeChips.length})`}
                 </button>
-                <label className="relative flex flex-1 items-center rounded-full border border-line bg-white pl-5 pr-10 text-[13px] text-muted sm:flex-none">
+                <label className="relative flex flex-1 items-center rounded-full border border-white/10 bg-noir-50 pl-5 pr-10 text-[13px] text-white/55 sm:flex-none">
                   Sort:
                   <select
                     value={sort}
                     onChange={(e) => setSort(e.target.value)}
-                    className="cursor-pointer appearance-none bg-transparent py-3 pl-1.5 font-medium text-primary outline-none"
+                    className="cursor-pointer appearance-none bg-transparent py-3 pl-1.5 font-medium text-white outline-none"
                   >
                     {Object.entries(SORT_OPTIONS).map(([key, opt]) => (
                       <option key={key} value={key}>{opt.label}</option>
                     ))}
                   </select>
-                  <Icon name="chevronDown" size={14} className="pointer-events-none absolute right-4 text-primary" />
+                  <Icon name="chevronDown" size={14} className="pointer-events-none absolute right-4 text-white" />
                 </label>
               </div>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
-              <span className="mr-2 text-[13px] text-muted">
+              <span className="mr-2 text-[13px] text-white/55">
                 {products.length} {products.length === 1 ? 'piece' : 'pieces'}
               </span>
               {activeChips.map((chip) => (
                 <button
                   key={`${chip.key}-${chip.label}`}
                   onClick={() => removeChip(chip)}
-                  className="flex items-center gap-1.5 rounded-full bg-primary/5 py-1.5 pl-3.5 pr-2.5 text-[13px] text-primary transition-colors hover:bg-primary hover:text-white"
+                  className="flex items-center gap-1.5 rounded-full bg-white/5 py-1.5 pl-3.5 pr-2.5 text-[13px] text-white transition-colors hover:bg-accent hover:text-noir"
                 >
                   {chip.label}
                   <Icon name="close" size={13} />
@@ -463,16 +474,16 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
                 ))}
               </div>
             ) : (
-              <div className="mt-8 rounded-2xl border border-dashed border-line px-6 py-20 text-center">
+              <div className="mt-8 rounded-2xl border border-dashed border-white/10 px-6 py-20 text-center">
                 <Icon name="diamond" size={34} className="mx-auto text-accent" />
-                <p className="mt-4 font-heading text-[26px] text-primary">Nothing matches your filters</p>
-                <p className="mt-2 text-muted">Try removing a filter or searching for something else.</p>
+                <p className="mt-4 font-heading text-[26px] text-white">Nothing matches your filters</p>
+                <p className="mt-2 text-white/55">Try removing a filter or searching for something else.</p>
                 <button
                   onClick={() => {
                     clearAll();
                     setQuery('');
                   }}
-                  className="mt-6 rounded-full bg-primary px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-accent-dark"
+                  className="mt-6 rounded-full bg-accent px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir hover:bg-champagne"
                 >
                   Reset Filters
                 </button>

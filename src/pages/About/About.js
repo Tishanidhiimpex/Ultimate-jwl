@@ -22,11 +22,11 @@ export default function About() {
           />
           <div>
             <SectionHeading align="left" eyebrow="Our Story" title={`About ${SITE.name}`} />
-            <p className="mb-4 text-muted">
+            <p className="mb-4 text-white/55">
               What began as a small family workshop has grown into a studio of passionate gemologists and
               master jewelers. We source every diamond responsibly, select it by hand and set it with care.
             </p>
-            <p className="mb-4 text-muted">
+            <p className="mb-4 text-white/55">
               Our promise is simple: honest pricing, exceptional quality and jewelry that becomes part of your
               family's story for generations.
             </p>

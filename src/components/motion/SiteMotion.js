@@ -1,0 +1,157 @@
+import { useEffect, useRef, useState } from 'react';
+import { SITE } from '../../constants/site';
+
+const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+
+/* ------------------------------------------------------------------ */
+/* Page curtain: a black panel with the brand name lifts off each new page */
+/* ------------------------------------------------------------------ */
+export function PageCurtain({ routeKey }) {
+  return (
+    <div key={routeKey} aria-hidden="true" className="page-curtain pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-black">
+      <div className="flex flex-col items-center gap-4">
+        <span className="page-curtain__brand font-heading text-[clamp(22px,3vw,34px)] uppercase text-white">{SITE.name}</span>
+        <span className="page-curtain__line h-px w-40 bg-gradient-to-r from-transparent via-accent to-transparent" />
+      </div>
+    </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Automatic scroll reveals for inner pages                            */
+/* ------------------------------------------------------------------ */
+// Elements that can animate. Only the innermost matches are kept, so a card's photo and
+// text come in one after another rather than the whole card moving as one block.
+const CANDIDATES = [
+  'h1', 'h2', 'h3', 'p', 'img', 'li', 'label', 'table', 'blockquote', 'dl',
+  '.grid > *', 'form > *', 'article', 'aside', 'nav[aria-label="Breadcrumb"]',
+].map((s) => `main ${s}`).join(',');
+
+// Things that already animate themselves, or must never be hidden
+const SKIP = '.reveal, .split, .curtain, .theme-dark, [data-no-reveal], .sr-only';
+
+const MAX_ELEMENTS = 220;
+
+function kindOf(el) {
+  if (/^H[12]$/.test(el.tagName)) return 'heading';
+  if (el.tagName === 'IMG') return 'image';
+  return 'up';
+}
+
+export function useAutoReveal(routeKey) {
+  useEffect(() => {
+    if (reducedMotion() || !('IntersectionObserver' in window)) return undefined;
+    const main = document.querySelector('main');
+    if (!main) return undefined;
+
+    // Wait a frame so the new page has rendered
+    let observer;
+    const frame = requestAnimationFrame(() => {
+      const all = [...main.querySelectorAll(CANDIDATES)].filter((el) => {
+        if (el.closest(SKIP)) return false;
+        // skip hidden panels (e.g. a closed mobile filter drawer) and fixed overlays
+        if (!el.getClientRects().length) return false;
+        for (let p = el; p && p !== main; p = p.parentElement) {
+          if (getComputedStyle(p).position === 'fixed') return false;
+        }
+        return true;
+      });
+      const set = new Set(all);
+      // keep the innermost candidates only
+      const chosen = all.filter((el) => ![...el.querySelectorAll('*')].some((c) => set.has(c))).slice(0, MAX_ELEMENTS);
+
+      observer = new IntersectionObserver(
+        (entries) => {
+          const visible = entries.filter((e) => e.isIntersecting).map((e) => e.target);
+          // stagger whatever enters the screen together, top to bottom
+          visible.sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top || a.getBoundingClientRect().left - b.getBoundingClientRect().left);
+          visible.forEach((el, i) => {
+            el.style.setProperty('--ar-delay', `${Math.min(i, 8) * 70}ms`);
+            el.classList.add('is-in');
+            observer.unobserve(el);
+          });
+        },
+        { threshold: 0.12, rootMargin: '0px 0px -6% 0px' }
+      );
+
+      chosen.forEach((el) => {
+        el.dataset.ar = kindOf(el);
+        el.classList.add('auto-reveal');
+        observer.observe(el);
+      });
+    });
+
+    return () => {
+      cancelAnimationFrame(frame);
+      observer?.disconnect();
+      // never leave anything hidden behind
+      document.querySelectorAll('main .auto-reveal:not(.is-in)').forEach((el) => el.classList.add('is-in'));
+    };
+  }, [routeKey]);
+}
+
+/* ------------------------------------------------------------------ */
+/* Gold cursor ring + dot (mouse/trackpad only)                        */
+/* ------------------------------------------------------------------ */
+export function CursorFollower() {
+  const ringRef = useRef(null);
+  const dotRef = useRef(null);
+  const [enabled] = useState(() => typeof window !== 'undefined' && window.matchMedia?.('(pointer: fine)').matches && !reducedMotion());
+
+  useEffect(() => {
+    if (!enabled) return undefined;
+    const ring = ringRef.current;
+    const dot = dotRef.current;
+    const pos = { x: -100, y: -100 };
+    const lag = { x: -100, y: -100 };
+    let frame = 0;
+
+    const loop = () => {
+      // ring eases after the pointer; dot follows exactly
+      lag.x += (pos.x - lag.x) * 0.18;
+      lag.y += (pos.y - lag.y) * 0.18;
+      ring.style.transform = `translate3d(${lag.x}px, ${lag.y}px, 0)`;
+      dot.style.transform = `translate3d(${pos.x}px, ${pos.y}px, 0)`;
+      frame = requestAnimationFrame(loop);
+    };
+
+    const onMove = (e) => {
+      pos.x = e.clientX;
+      pos.y = e.clientY;
+      ring.classList.remove('is-hidden');
+      dot.classList.remove('is-hidden');
+    };
+    const onOver = (e) => {
+      const t = e.target;
+      // "View" over product photos (an image inside a link), or anything marked data-cursor="view"
+      const view = (t.tagName === 'IMG' && t.closest?.('a')) || t.closest?.('[data-cursor="view"]');
+      const link = t.closest?.('a, button, [role="button"], label, select, input[type="checkbox"], input[type="radio"]');
+      ring.classList.toggle('is-view', !!view);
+      ring.classList.toggle('is-link', !view && !!link);
+      ring.textContent = view ? 'View' : '';
+    };
+    const onLeave = () => {
+      ring.classList.add('is-hidden');
+      dot.classList.add('is-hidden');
+    };
+
+    frame = requestAnimationFrame(loop);
+    window.addEventListener('mousemove', onMove, { passive: true });
+    document.addEventListener('mouseover', onOver, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeave);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('mousemove', onMove);
+      document.removeEventListener('mouseover', onOver);
+      document.documentElement.removeEventListener('mouseleave', onLeave);
+    };
+  }, [enabled]);
+
+  if (!enabled) return null;
+  return (
+    <>
+      <div ref={ringRef} aria-hidden="true" className="cursor-ring is-hidden" />
+      <div ref={dotRef} aria-hidden="true" className="cursor-dot is-hidden" />
+    </>
+  );
+}

@@ -8,7 +8,7 @@ export default function SectionHeading({ eyebrow, title, subtitle, align = 'cent
       {eyebrow && <span className="eyebrow mb-2.5">{eyebrow}</span>}
       <h2 className="text-[clamp(30px,4vw,44px)]">{title}</h2>
       {subtitle && (
-        <p className={cn('mt-3.5 max-w-xl text-muted', centered && 'mx-auto')}>{subtitle}</p>
+        <p className={cn('mt-3.5 max-w-xl text-white/55', centered && 'mx-auto')}>{subtitle}</p>
       )}
     </div>
   );

@@ -27,15 +27,15 @@ const isEmail = (value) => /^\S+@\S+\.\S+$/.test(value);
 function Input({ label, error, className, right, ...rest }) {
   return (
     <label className={cn('block', className)}>
-      <span className="mb-1 flex items-center justify-between text-[12px] text-muted">
+      <span className="mb-1 flex items-center justify-between text-[12px] text-white/55">
         {label}
         {right}
       </span>
       <input
         aria-invalid={Boolean(error)}
         className={cn(
-          'w-full rounded-lg border bg-white px-3.5 py-2.5 text-[14px] text-ink outline-none transition-colors focus:border-primary',
-          error ? 'border-red-400' : 'border-line'
+          'w-full rounded-lg border bg-noir-50 px-3.5 py-2.5 text-[14px] text-white/85 outline-none transition-colors focus:border-white/40',
+          error ? 'border-red-400' : 'border-white/10'
         )}
         {...rest}
       />
@@ -48,7 +48,7 @@ function PasswordInput({ label, value, onChange, error, right, autoComplete }) {
   const [visible, setVisible] = useState(false);
   return (
     <label className="block">
-      <span className="mb-1 flex items-center justify-between text-[12px] text-muted">
+      <span className="mb-1 flex items-center justify-between text-[12px] text-white/55">
         {label}
         {right}
       </span>
@@ -60,14 +60,14 @@ function PasswordInput({ label, value, onChange, error, right, autoComplete }) {
           autoComplete={autoComplete}
           aria-invalid={Boolean(error)}
           className={cn(
-            'w-full rounded-lg border bg-white py-2.5 pl-3.5 pr-16 text-[14px] text-ink outline-none transition-colors focus:border-primary',
-            error ? 'border-red-400' : 'border-line'
+            'w-full rounded-lg border bg-noir-50 py-2.5 pl-3.5 pr-16 text-[14px] text-white/85 outline-none transition-colors focus:border-white/40',
+            error ? 'border-red-400' : 'border-white/10'
           )}
         />
         <button
           type="button"
           onClick={() => setVisible((v) => !v)}
-          className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-medium text-accent-dark hover:text-primary"
+          className="absolute right-3 top-1/2 -translate-y-1/2 text-[12px] font-medium text-accent hover:text-white"
         >
           {visible ? 'Hide' : 'Show'}
         </button>
@@ -118,13 +118,13 @@ function AuthForm() {
   };
 
   return (
-    <section className="bg-soft py-10 lg:py-16">
+    <section className="bg-noir-100 py-10 lg:py-16">
       <div className="container">
-        <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl bg-white shadow-soft lg:grid-cols-2">
+        <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl bg-noir-50 shadow-soft lg:grid-cols-2">
           {/* Image side */}
           <div className="relative hidden min-h-[560px] lg:block">
             <img src={SIDE_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary via-primary/40 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
             <div className="absolute inset-x-10 bottom-10 text-white">
               <span className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent">
                 <span className="h-px w-8 bg-accent" />
@@ -148,7 +148,7 @@ function AuthForm() {
 
           {/* Form side */}
           <div className="p-7 sm:p-10 lg:p-12">
-            <div className="flex rounded-full bg-soft p-1">
+            <div className="flex rounded-full bg-noir-100 p-1">
               {[
                 { id: 'signin', label: 'Sign In' },
                 { id: 'create', label: 'Create Account' },
@@ -159,7 +159,7 @@ function AuthForm() {
                   onClick={() => switchMode(t.id)}
                   className={cn(
                     'flex-1 rounded-full py-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] transition-all',
-                    mode === t.id ? 'bg-primary text-white shadow-sm' : 'text-primary hover:text-accent-dark'
+                    mode === t.id ? 'bg-accent text-noir shadow-sm' : 'text-white hover:text-accent'
                   )}
                 >
                   {t.label}
@@ -170,15 +170,15 @@ function AuthForm() {
             <h1 className="mt-8 text-[34px] leading-tight">
               {creating ? (
                 <>
-                  Create your <em className="text-accent-dark">account</em>
+                  Create your <em className="text-accent">account</em>
                 </>
               ) : (
                 <>
-                  Welcome <em className="text-accent-dark">back</em>
+                  Welcome <em className="text-accent">back</em>
                 </>
               )}
             </h1>
-            <p className="mt-2 text-[14px] text-muted">
+            <p className="mt-2 text-[14px] text-white/55">
               {creating ? 'Join us to save favourites and track every order.' : 'Sign in to see your orders and saved pieces.'}
             </p>
 
@@ -198,7 +198,7 @@ function AuthForm() {
                 autoComplete={creating ? 'new-password' : 'current-password'}
                 right={
                   !creating && (
-                    <Link to="/contact" className="text-accent-dark hover:text-primary">
+                    <Link to="/contact" className="text-accent hover:text-white">
                       Forgot password?
                     </Link>
                   )
@@ -206,9 +206,9 @@ function AuthForm() {
               />
 
               {creating && (
-                <label className="flex cursor-pointer items-center gap-3 text-[13px] text-primary">
+                <label className="flex cursor-pointer items-center gap-3 text-[13px] text-white">
                   <input type="checkbox" checked={form.news} onChange={set('news')} className="peer sr-only" />
-                  <span className="grid h-[18px] w-[18px] place-items-center rounded border border-line bg-white text-white peer-checked:border-primary peer-checked:bg-primary peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
+                  <span className="grid h-[18px] w-[18px] place-items-center rounded border border-white/25 bg-noir-50 text-transparent peer-checked:border-accent peer-checked:bg-accent peer-checked:text-noir peer-focus-visible:ring-2 peer-focus-visible:ring-accent">
                     {form.news && <Icon name="check" size={12} strokeWidth="2.5" />}
                   </span>
                   Send me new collections and private offers
@@ -217,19 +217,19 @@ function AuthForm() {
 
               <button
                 type="submit"
-                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-primary py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-accent-dark"
+                className="mt-2 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir transition-colors hover:bg-champagne"
               >
                 {creating ? 'Create Account' : 'Sign In'}
                 <Icon name="arrowRight" size={14} />
               </button>
             </form>
 
-            <p className="mt-6 text-center text-[13px] text-muted">
+            <p className="mt-6 text-center text-[13px] text-white/55">
               {creating ? 'Already have an account? ' : 'New to Ultimate JWL? '}
               <button
                 type="button"
                 onClick={() => switchMode(creating ? 'signin' : 'create')}
-                className="font-medium text-accent-dark underline-offset-4 hover:underline"
+                className="font-medium text-accent underline-offset-4 hover:underline"
               >
                 {creating ? 'Sign in' : 'Create an account'}
               </button>
@@ -245,11 +245,11 @@ function AuthForm() {
 
 function OrderCard({ order }) {
   return (
-    <li className="rounded-2xl border border-line bg-white p-5">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+    <li className="rounded-2xl border border-white/10 bg-noir-50 p-5">
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/10 pb-4">
         <div>
-          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-primary">Order #{order.number}</p>
-          <p className="text-[12px] text-muted">Placed on {formatDate(order.date)} · {order.payment.title}</p>
+          <p className="text-[13px] font-semibold uppercase tracking-[0.14em] text-white">Order #{order.number}</p>
+          <p className="text-[12px] text-white/55">Placed on {formatDate(order.date)} · {order.payment.title}</p>
         </div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[12px] font-medium text-amber-700">
           <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
@@ -259,19 +259,19 @@ function OrderCard({ order }) {
       <div className="flex flex-wrap items-center justify-between gap-4 pt-4">
         <div className="flex -space-x-3">
           {order.items.slice(0, 4).map((item) => (
-            <img key={item.key} src={item.images[0]} alt={item.name} className="h-12 w-12 rounded-full border-2 border-white object-cover" />
+            <img key={item.key} src={item.images[0]} alt={item.name} className="h-12 w-12 rounded-full border-2 border-noir object-cover" />
           ))}
           {order.items.length > 4 && (
-            <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-white bg-soft text-[12px] text-primary">
+            <span className="grid h-12 w-12 place-items-center rounded-full border-2 border-noir bg-noir-100 text-[12px] text-white">
               +{order.items.length - 4}
             </span>
           )}
         </div>
         <div className="text-right">
-          <p className="text-[12px] text-muted">
+          <p className="text-[12px] text-white/55">
             {order.items.reduce((sum, i) => sum + i.qty, 0)} items
           </p>
-          <p className="font-heading text-[22px] leading-none text-primary">{formatPrice(order.total)}</p>
+          <p className="font-heading text-[22px] leading-none text-white">{formatPrice(order.total)}</p>
         </div>
       </div>
     </li>
@@ -280,15 +280,15 @@ function OrderCard({ order }) {
 
 function EmptyState({ icon, title, text, to, cta }) {
   return (
-    <div className="rounded-2xl border border-dashed border-line px-6 py-14 text-center">
-      <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-soft text-accent-dark">
+    <div className="rounded-2xl border border-dashed border-white/10 px-6 py-14 text-center">
+      <span className="mx-auto grid h-14 w-14 place-items-center rounded-full bg-noir-100 text-accent">
         <Icon name={icon} size={24} />
       </span>
-      <p className="mt-4 font-heading text-[24px] text-primary">{title}</p>
-      <p className="mt-1 text-[14px] text-muted">{text}</p>
+      <p className="mt-4 font-heading text-[24px] text-white">{title}</p>
+      <p className="mt-1 text-[14px] text-white/55">{text}</p>
       <Link
         to={to}
-        className="mt-6 inline-flex items-center gap-2 rounded-full bg-primary px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-accent-dark"
+        className="mt-6 inline-flex items-center gap-2 rounded-full bg-accent px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir hover:bg-champagne"
       >
         {cta} <Icon name="arrowRight" size={14} />
       </Link>
@@ -319,7 +319,7 @@ function DetailsForm() {
   };
 
   return (
-    <form noValidate onSubmit={handleSubmit} className="rounded-2xl border border-line bg-white p-6 sm:p-7">
+    <form noValidate onSubmit={handleSubmit} className="rounded-2xl border border-white/10 bg-noir-50 p-6 sm:p-7">
       <div className="grid gap-4 sm:grid-cols-2">
         <Input label="First name" value={form.firstName} onChange={set('firstName')} autoComplete="given-name" />
         <Input label="Last name" value={form.lastName} onChange={set('lastName')} autoComplete="family-name" />
@@ -328,7 +328,7 @@ function DetailsForm() {
       <div className="mt-6 flex items-center gap-4">
         <button
           type="submit"
-          className="rounded-full bg-primary px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-accent-dark"
+          className="rounded-full bg-accent px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir hover:bg-champagne"
         >
           Save Changes
         </button>
@@ -356,15 +356,15 @@ function Dashboard() {
 
   return (
     <>
-      <section className="border-b border-line bg-soft py-8 lg:py-10">
+      <section className="border-b border-white/10 bg-noir-100 py-8 lg:py-10">
         <div className="container flex items-center gap-5">
-          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-primary font-heading text-[24px] text-accent">
+          <span className="grid h-16 w-16 shrink-0 place-items-center rounded-full bg-noir-100 font-heading text-[24px] text-accent">
             {initials}
           </span>
           <div>
-            <p className="text-[12px] font-medium uppercase tracking-[0.25em] text-accent-dark">My Account</p>
+            <p className="text-[12px] font-medium uppercase tracking-[0.25em] text-accent">My Account</p>
             <h1 className="text-[34px] leading-tight md:text-[42px]">
-              Hello, <em className="text-accent-dark">{user.firstName}</em>
+              Hello, <em className="text-accent">{user.firstName}</em>
             </h1>
           </div>
         </div>
@@ -379,16 +379,16 @@ function Dashboard() {
               onClick={() => setTab(t.id)}
               className={cn(
                 'flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-[14px] transition-colors',
-                tab === t.id ? 'bg-primary text-white' : 'text-primary hover:bg-soft'
+                tab === t.id ? 'bg-accent text-noir' : 'text-white hover:bg-noir-100'
               )}
             >
-              <Icon name={t.icon} size={17} className={tab === t.id ? 'text-accent' : 'text-muted'} />
+              <Icon name={t.icon} size={17} className={tab === t.id ? 'text-accent' : 'text-white/55'} />
               {t.label}
             </button>
           ))}
           <button
             onClick={signOut}
-            className="flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-[14px] text-muted transition-colors hover:bg-red-50 hover:text-red-600 lg:mt-4 lg:border-t lg:border-line lg:pt-5"
+            className="flex shrink-0 items-center gap-3 rounded-xl px-4 py-3 text-left text-[14px] text-white/55 transition-colors hover:bg-red-50 hover:text-red-600 lg:mt-4 lg:border-t lg:border-white/10 lg:pt-5"
           >
             <Icon name="arrowRight" size={17} />
             Sign Out
@@ -403,17 +403,17 @@ function Dashboard() {
                 {stats.map((s) => {
                   const body = (
                     <>
-                      <span className="grid h-11 w-11 place-items-center rounded-full bg-soft text-accent-dark">
+                      <span className="grid h-11 w-11 place-items-center rounded-full bg-noir-100 text-accent">
                         <Icon name={s.icon} size={19} />
                       </span>
                       <span>
-                        <span className="block font-heading text-[30px] leading-none text-primary">{s.value}</span>
-                        <span className="text-[13px] text-muted">{s.label}</span>
+                        <span className="block font-heading text-[30px] leading-none text-white">{s.value}</span>
+                        <span className="text-[13px] text-white/55">{s.label}</span>
                       </span>
                     </>
                   );
                   const cls =
-                    'flex items-center gap-4 rounded-2xl border border-line bg-white p-5 text-left transition-colors hover:border-accent/50';
+                    'flex items-center gap-4 rounded-2xl border border-white/10 bg-noir-50 p-5 text-left transition-colors hover:border-accent/50';
                   return s.to ? (
                     <Link key={s.label} to={s.to} className={cls}>{body}</Link>
                   ) : (
@@ -426,7 +426,7 @@ function Dashboard() {
                 <div className="mb-4 flex items-center justify-between">
                   <h2 className="text-[24px]">Recent Order</h2>
                   {orders.length > 0 && (
-                    <button onClick={() => setTab('orders')} className="text-[13px] text-accent-dark hover:text-primary">
+                    <button onClick={() => setTab('orders')} className="text-[13px] text-accent hover:text-white">
                       View all
                     </button>
                   )}
@@ -440,14 +440,14 @@ function Dashboard() {
                 )}
               </div>
 
-              <div className="rounded-2xl bg-primary p-6 text-white sm:flex sm:items-center sm:justify-between sm:p-7">
+              <div className="rounded-2xl bg-noir-100 p-6 text-white sm:flex sm:items-center sm:justify-between sm:p-7">
                 <div>
                   <p className="font-heading text-[24px]">Need help choosing?</p>
                   <p className="mt-1 text-[14px] text-white/65">Book a private appointment with one of our diamond specialists.</p>
                 </div>
                 <Link
                   to="/contact"
-                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] hover:bg-accent-dark sm:mt-0"
+                  className="mt-5 inline-flex items-center gap-2 rounded-full bg-accent px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] hover:bg-champagne sm:mt-0"
                 >
                   <Icon name="calendar" size={15} /> Book Now
                 </Link>
@@ -475,7 +475,7 @@ function Dashboard() {
               <div className="mb-5 flex items-center justify-between">
                 <h2 className="text-[26px]">Wishlist</h2>
                 {saved.length > 0 && (
-                  <Link to="/wishlist" className="text-[13px] text-accent-dark hover:text-primary">
+                  <Link to="/wishlist" className="text-[13px] text-accent hover:text-white">
                     Open full wishlist
                   </Link>
                 )}

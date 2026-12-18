@@ -4,6 +4,7 @@ import AnnouncementBar from '../AnnouncementBar/AnnouncementBar';
 import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
 import CompareBar from '../CompareBar/CompareBar';
+import { CursorFollower, PageCurtain, useAutoReveal } from '../../motion/SiteMotion';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -13,8 +14,14 @@ export default function Layout() {
     window.scrollTo({ top: 0, behavior: 'instant' });
   }, [pathname]);
 
+  // Inner pages: headings, text, images and list items animate in as they scroll into view
+  useAutoReveal(pathname);
+
   return (
     <>
+      {/* Brand intro curtain: only when the home page opens, not on every page change */}
+      {pathname === '/' && <PageCurtain routeKey={pathname} />}
+      <CursorFollower />
       <AnnouncementBar />
       <Header />
       <main>

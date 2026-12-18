@@ -4,9 +4,9 @@ import LuxeButton from '../../../components/common/LuxeButton/LuxeButton';
 import Reveal from '../../../components/motion/Reveal';
 import SplitText from '../../../components/motion/SplitText';
 import useScrollFx from '../../../components/motion/useScrollFx';
-import { HOME_PHOTOS } from '../../../data/photos';
+import { jewelryImage } from '../../../utils/helpers';
 
-const NEWSLETTER_IMAGE = HOME_PHOTOS.newsletter[0];
+const NEWSLETTER_IMAGE = jewelryImage('1599643478518-a784e5dc4c8f', 900, 900);
 const PERKS = ['Early access to new collections', 'Private event invitations', 'Members-only offers'];
 
 export default function Newsletter() {

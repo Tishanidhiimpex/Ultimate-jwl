@@ -22,36 +22,36 @@ export default function Wishlist() {
 
   return (
     <>
-      <section className="bg-soft py-12 lg:py-14">
+      <section className="bg-noir-100 py-12 lg:py-14">
         <div className="container">
-          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] text-muted">
-            <Link to="/" className="hover:text-primary">Home</Link>
+          <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] text-white/55">
+            <Link to="/" className="hover:text-white">Home</Link>
             <Icon name="chevronRight" size={12} />
-            <span className="text-primary">Wishlist</span>
+            <span className="text-white">Wishlist</span>
           </nav>
 
           <div className="mt-6 flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
             <div>
-              <span className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent-dark">
+              <span className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent">
                 <span className="h-px w-10 bg-accent" />
                 Saved For Later
               </span>
               <h1 className="mt-3 text-[44px] leading-[1.05] md:text-[56px]">
-                My <em className="text-accent-dark">Wishlist</em>
+                My <em className="text-accent">Wishlist</em>
               </h1>
             </div>
 
             {products.length > 0 && (
               <div className="flex items-center gap-6">
                 <div className="text-right">
-                  <p className="text-[13px] text-muted">
+                  <p className="text-[13px] text-white/55">
                     {products.length} {products.length === 1 ? 'piece' : 'pieces'} saved
                   </p>
-                  <p className="font-heading text-[24px] text-primary">{formatPrice(total)}</p>
+                  <p className="font-heading text-[24px] text-white">{formatPrice(total)}</p>
                 </div>
                 <button
                   onClick={clearWishlist}
-                  className="rounded-full border border-primary/25 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-primary transition-colors hover:border-primary hover:bg-primary hover:text-white"
+                  className="rounded-full border border-white/25 px-5 py-2.5 text-[12px] font-semibold uppercase tracking-[0.16em] text-white transition-colors hover:border-white/40 hover:bg-accent hover:text-noir"
                 >
                   Clear all
                 </button>
@@ -64,7 +64,7 @@ export default function Wishlist() {
       <section className="container py-10 lg:py-14">
         {products.length > 0 ? (
           <>
-            <p className="mb-8 flex items-center gap-2 text-[13px] text-muted">
+            <p className="mb-8 flex items-center gap-2 text-[13px] text-white/55">
               <Icon name="heart" size={14} filled className="text-red-600" />
               Tap the heart on a piece to remove it from your wishlist.
             </p>
@@ -78,17 +78,17 @@ export default function Wishlist() {
           </>
         ) : (
           <>
-            <div className="rounded-2xl border border-dashed border-line px-6 py-16 text-center">
-              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-soft text-red-600">
+            <div className="rounded-2xl border border-dashed border-white/10 px-6 py-16 text-center">
+              <span className="mx-auto grid h-16 w-16 place-items-center rounded-full bg-noir-100 text-red-600">
                 <Icon name="heart" size={28} />
               </span>
-              <p className="mt-5 font-heading text-[30px] text-primary">Your wishlist is empty</p>
-              <p className="mx-auto mt-2 max-w-md text-muted">
+              <p className="mt-5 font-heading text-[30px] text-white">Your wishlist is empty</p>
+              <p className="mx-auto mt-2 max-w-md text-white/55">
                 Tap the heart on any piece you love and it will be saved here, ready for when you are.
               </p>
               <Link
                 to="/shop"
-                className="mt-7 inline-flex items-center gap-2 rounded-full bg-primary px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-white hover:bg-accent-dark"
+                className="mt-7 inline-flex items-center gap-2 rounded-full bg-accent px-8 py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir hover:bg-champagne"
               >
                 Explore Jewelry <Icon name="arrowRight" size={14} />
               </Link>
@@ -96,7 +96,7 @@ export default function Wishlist() {
 
             <div className="mt-14">
               <h2 className="mb-8 text-center text-[32px] md:text-[40px]">
-                You Might <em className="text-accent-dark">Love</em>
+                You Might <em className="text-accent">Love</em>
               </h2>
               <div className="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4 lg:gap-x-6">
                 {suggestions.map((p) => (

@@ -10,7 +10,8 @@ const BADGE_STYLES = {
   New: 'bg-primary text-white',
 };
 
-export default function ProductCard({ product, dark = false }) {
+// The whole site is dark now, so cards default to the dark look
+export default function ProductCard({ product, dark = true }) {
   const { toggleWishlist, isWishlisted, toggleCompare, isCompared } = useCart();
   const [compareFull, setCompareFull] = useState(false);
   const wished = isWishlisted(product.id);
@@ -22,27 +23,51 @@ export default function ProductCard({ product, dark = false }) {
     setTimeout(() => setCompareFull(false), 2200);
   };
 
+  // Dark cards tilt gently toward the pointer, with a soft sheen where the light "hits"
+  const tilt = (e) => {
+    if (!dark) return;
+    const el = e.currentTarget;
+    const r = el.getBoundingClientRect();
+    const x = (e.clientX - r.left) / r.width;
+    const y = (e.clientY - r.top) / r.height;
+    el.style.setProperty("--ry", `${(x - 0.5) * 8}deg`);
+    el.style.setProperty("--rx", `${(0.5 - y) * 8}deg`);
+    el.style.setProperty("--gx", `${x * 100}%`);
+    el.style.setProperty("--gy", `${y * 100}%`);
+  };
+  const untilt = (e) => {
+    e.currentTarget.style.setProperty("--rx", "0deg");
+    e.currentTarget.style.setProperty("--ry", "0deg");
+  };
+
   return (
     <article className="group flex flex-col">
       <div
+        onMouseMove={tilt}
+        onMouseLeave={untilt}
         className={cn(
           'relative aspect-[4/5] overflow-hidden rounded-2xl',
-          dark ? 'bg-black ring-1 ring-white/10 transition-shadow duration-700 group-hover:shadow-[0_30px_60px_-30px_rgba(184,151,90,0.6)] group-hover:ring-accent/40' : 'bg-soft'
+          dark
+            ? 'bg-black ring-1 ring-white/10 transition-[transform,box-shadow] duration-500 ease-out [transform:perspective(900px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] group-hover:shadow-[0_30px_60px_-30px_rgba(184,151,90,0.6)] group-hover:ring-accent/40'
+            : 'bg-soft'
         )}
       >
+        {dark && (
+          <span className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_var(--gx,50%)_var(--gy,0%),rgba(255,255,255,0.12),transparent_45%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+        )}
         <Link to={`/product/${product.slug}`} className="block h-full w-full">
           <img
             src={product.images[0]}
             alt={product.name}
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-700 ease-out group-hover:scale-105"
+            className={cn('h-full w-full transition-transform duration-700 ease-out group-hover:scale-105', dark ? 'object-contain' : 'object-cover')}
           />
           {/* Second photo fades in on hover */}
           <img
             src={product.images[1]}
             alt=""
             loading="lazy"
-            className="absolute inset-0 h-full w-full object-cover opacity-0 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100"
+            className={cn('absolute inset-0 h-full w-full opacity-0 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100', dark ? 'bg-black object-contain' : 'object-cover')}
           />
         </Link>
 

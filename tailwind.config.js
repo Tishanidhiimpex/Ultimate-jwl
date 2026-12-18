@@ -29,7 +29,8 @@ module.exports = {
         wide4: '0.3em',
       },
       boxShadow: {
-        soft: '0 10px 30px rgba(15, 28, 46, 0.08)',
+        // dark shadow: a navy tint would look like a pale glow on the black site
+        soft: '0 24px 50px -24px rgba(0, 0, 0, 0.9)',
       },
       keyframes: {
         fadeUp: {

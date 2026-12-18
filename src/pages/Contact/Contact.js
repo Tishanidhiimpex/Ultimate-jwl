@@ -46,17 +46,17 @@ export default function Contact() {
           subtitle="Contact us about anything related to our company or services. We'll do our best to get back to you as soon as possible."
         />
         <div className="grid gap-16 md:grid-cols-[1fr_2fr]">
-          <aside className="space-y-5 bg-soft p-9">
+          <aside className="space-y-5 bg-noir-100 p-9">
             {details.map(([title, value]) => (
               <div key={title}>
                 <h3 className="text-xl">{title}</h3>
-                <p className="text-muted">{value}</p>
+                <p className="text-white/55">{value}</p>
               </div>
             ))}
           </aside>
 
           {sent ? (
-            <p className="self-center font-heading text-[26px] text-primary">
+            <p className="self-center font-heading text-[26px] text-white">
               Thank you! We'll be in touch shortly.
             </p>
           ) : (

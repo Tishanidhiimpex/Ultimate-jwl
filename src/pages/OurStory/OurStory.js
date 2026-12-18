@@ -1,0 +1,647 @@
+import { useEffect, useState } from 'react';
+import { Link } from 'react-router-dom';
+import Icon from '../../components/common/Icon/Icon';
+import LuxeButton from '../../components/common/LuxeButton/LuxeButton';
+import Reveal from '../../components/motion/Reveal';
+import SplitText from '../../components/motion/SplitText';
+import useInView from '../../components/motion/useInView';
+import useScrollFx, { clamp01 } from '../../components/motion/useScrollFx';
+import { CATEGORY_PHOTOS, RING_STYLE_PHOTOS } from '../../data/photos';
+import { cn, jewelryImage } from '../../utils/helpers';
+
+// ---------------------------------------------------------------------------
+// Content
+// ---------------------------------------------------------------------------
+const CONTACT = { email: 'hello@ultimatediamond.com', phone: '646-366-8018' };
+
+// Paste the YouTube embed link of "What Makes Ultimate Diamond Different" here,
+// e.g. 'https://www.youtube.com/embed/VIDEO_ID'. Until then the play button is hidden.
+const VIDEO_URL = '';
+
+const HERO_IMAGE = jewelryImage('1534430480872-3498386e7856', 1920, 1200); // New York skyline
+const VIDEO_POSTER = jewelryImage('1485871981521-5b1fd3805eee', 1600, 900); // Midtown at golden hour
+
+const PILLARS = [
+  {
+    tag: 'Legacy',
+    title: 'Family-Owned',
+    text: "We're a family business with roots going back to 1959. Our reputation is built on personal service, long-term relationships, and a genuine respect for every watch we sell.",
+    icon: 'M24 6 6 20v22h36V20L24 6Zm-8 36V28h16v14M12 22l12-9 12 9',
+  },
+  {
+    tag: 'Transparent',
+    title: 'Wholesale Pricing',
+    text: 'As direct wholesalers, we carry a large inventory and skip the usual layers of markup. You get better pricing, faster access, and a clearer view of what your money is really buying.',
+    icon: 'M6 24 24 6h18v18L24 42 6 24Zm28-12a2 2 0 1 0 0 .1M20 28l8-8m-6 2h.1m4 4h.1',
+  },
+  {
+    tag: 'Exclusive',
+    title: 'Global Sourcing',
+    text: "We work with collectors, dealers, and industry insiders. If there's a watch you're looking for, we can source it quickly and securely. No long waits. No empty promises.",
+    icon: 'M24 6a18 18 0 1 0 0 36a18 18 0 1 0 0-36Zm-18 18h36M24 6c6 5 8 11 8 18s-2 13-8 18c-6-5-8-11-8-18s2-13 8-18Z',
+  },
+  {
+    tag: 'Ethical',
+    title: 'Guaranteed Authenticity',
+    text: 'Every watch is verified for authenticity and quality by our in-house watchmaker. We stand behind every piece, from the movement to the case, with full confidence and care.',
+    icon: 'M24 5 8 11v11c0 10 7 18 16 21 9-3 16-11 16-21V11L24 5Zm-7 19 5 5 10-10',
+  },
+];
+
+const STEP_ICONS = {
+  source: 'M14 16 24 8l10 8-4 18H18l-4-18Zm0 0h20M24 8l-6 8 6 18 6-18-6-8',
+  siteholder: 'M14 8h14l6 6v26H14V8Zm14 0v6h6M19 22h10m-10 6h10m-10 6h6',
+  manufacturer: 'M24 16a8 8 0 1 0 0 16a8 8 0 1 0 0-16Zm0-8v5m0 22v5M8 24h5m22 0h5M12.7 12.7l3.5 3.5m15.6 15.6 3.5 3.5m0-22.6-3.5 3.5M16.2 31.8l-3.5 3.5',
+  wholesaler: 'M8 16 24 8l16 8v16l-16 8-16-8V16Zm0 0 16 8 16-8M24 24v16',
+  retail: 'M8 22 22 8h14v14L22 36 8 22Zm22-8h.1M18 24l6-6',
+  diamond: 'M14 12h20l6 8-16 18L8 20l6-8Zm-6 8h32M19 12l5 26 5-26',
+  you: 'M24 8a6 6 0 1 0 0 12a6 6 0 1 0 0-12ZM12 40c0-7 5-12 12-12s12 5 12 12',
+};
+
+const OUR_PATH = [
+  { label: 'Natural Source', icon: 'source' },
+  { label: 'Site Holder', icon: 'siteholder' },
+  { label: 'Ultimate Diamond', icon: 'diamond', highlight: true },
+  { label: 'You', icon: 'you' },
+];
+const TRADITIONAL_PATH = [
+  { label: 'Natural Source', icon: 'source' },
+  { label: 'Site Holder', icon: 'siteholder' },
+  { label: 'Manufacturer', icon: 'manufacturer' },
+  { label: 'Wholesaler', icon: 'wholesaler' },
+  { label: 'Retail', icon: 'retail' },
+  { label: 'You', icon: 'you' },
+];
+
+const REVIEW_BADGES = [
+  { name: 'Yelp', note: 'Five-star rated' },
+  { name: 'Google', note: 'Reviews ★★★★★' },
+  { name: 'BBB', note: 'A+ Accredited' },
+];
+
+const CONSULTATIONS = [
+  {
+    title: 'In-Store Consultation',
+    text: "Try rings in-person. See diamonds up close and personal. Meet with our Diamond Specialists at our storefront in New York City's famous Diamond District.",
+    cta: 'Visit In-Store',
+    image: CATEGORY_PHOTOS.earrings[0],
+  },
+  {
+    title: 'Virtual Consultation',
+    text: "Connect with our Diamond Specialists from anywhere. We'll walk you through every detail, answer your questions, and show you our diamonds up close, just like you were in the showroom with us.",
+    cta: 'Book Appointment',
+    image: RING_STYLE_PHOTOS.solitaire[0],
+  },
+];
+
+// ---------------------------------------------------------------------------
+// Small building blocks
+// ---------------------------------------------------------------------------
+function LineIcon({ d, className, draw }) {
+  return (
+    <svg viewBox="0 0 48 48" aria-hidden="true" className={cn('fill-none stroke-current stroke-[1.3]', className)} strokeLinecap="round" strokeLinejoin="round">
+      <path
+        d={d}
+        pathLength="1"
+        strokeDasharray="1"
+        strokeDashoffset={draw ? 0 : 1}
+        style={{ transition: 'stroke-dashoffset 1.6s cubic-bezier(0.65, 0, 0.35, 1)' }}
+      />
+    </svg>
+  );
+}
+
+function Eyebrow({ children, center }) {
+  return (
+    <Reveal variant="fade" className={cn('flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide4 text-accent', center && 'justify-center')}>
+      <span className="h-px w-10 bg-accent" />
+      {children}
+      {center && <span className="h-px w-10 bg-accent" />}
+    </Reveal>
+  );
+}
+
+// Number that counts up once it scrolls into view
+function CountUp({ from = 0, to, duration = 1800 }) {
+  const [ref, inView] = useInView({ threshold: 0.6 });
+  const [value, setValue] = useState(from);
+
+  useEffect(() => {
+    if (!inView) return undefined;
+    let frame;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min((now - start) / duration, 1);
+      const eased = 1 - Math.pow(1 - t, 4);
+      setValue(Math.round(from + (to - from) * eased));
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [inView, from, to, duration]);
+
+  return <span ref={ref}>{value}</span>;
+}
+
+// Words light up one by one as the paragraph scrolls through the screen
+function ScrollLitText({ text, className }) {
+  const words = text.split(' ');
+  const ref = useScrollFx((el, rect, vh) => {
+    const p = clamp01((vh * 0.85 - rect.top) / (rect.height + vh * 0.35));
+    el.style.setProperty('--sp', p.toFixed(3));
+  });
+  return (
+    <p ref={ref} className={className} aria-label={text}>
+      {words.map((w, i) => (
+        <span
+          key={i}
+          aria-hidden="true"
+          className="transition-[opacity,color] duration-300"
+          style={{ opacity: `clamp(0.15, calc(var(--sp, 1) * ${words.length + 4} - ${i}), 1)` }}
+        >
+          {w}{' '}
+        </span>
+      ))}
+    </p>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Sections
+// ---------------------------------------------------------------------------
+function Hero() {
+  const ref = useScrollFx((el, rect) => el.style.setProperty('--hp', clamp01(-rect.top / rect.height).toFixed(3)));
+
+  return (
+    <section ref={ref} className="relative flex min-h-[88vh] items-end overflow-hidden bg-black pb-20 pt-40 text-white">
+      <div
+        className="absolute inset-0 will-change-transform"
+        style={{ transform: 'translate3d(0, calc(var(--hp, 0) * 25%), 0) scale(calc(1.04 + var(--hp, 0) * 0.12))' }}
+      >
+        <img src={HERO_IMAGE} alt="New York City skyline" className="h-full w-full animate-hero-zoom object-cover grayscale contrast-125" />
+      </div>
+      <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/30" />
+      <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent" />
+
+      <div
+        className="container relative"
+        style={{ opacity: 'calc(1 - var(--hp, 0) * 1.6)', transform: 'translate3d(0, calc(var(--hp, 0) * -100px), 0)' }}
+      >
+        <Eyebrow>Our Story · New York</Eyebrow>
+        <SplitText
+          as="h1"
+          delay={300}
+          step={80}
+          className="mt-6 max-w-4xl text-[clamp(44px,7vw,100px)] font-light leading-[0.98]"
+          parts={["Demystifying NYC's Famous ", { t: 'Diamond District', c: 'italic text-gold-shimmer' }]}
+        />
+
+        <Reveal variant="up" delay={1000} className="mt-12 flex flex-wrap items-end gap-x-14 gap-y-6">
+          <div>
+            <p className="font-heading text-[64px] font-light leading-none text-champagne md:text-[84px]">
+              <CountUp from={1900} to={1959} />
+            </p>
+            <p className="mt-2 text-[11px] uppercase tracking-[0.3em] text-white/55">Since — New York</p>
+          </div>
+          <p className="max-w-sm border-l border-accent/50 pl-5 text-[15px] leading-relaxed text-white/70">
+            The oldest jeweler located in NYC's famous Diamond District.
+          </p>
+        </Reveal>
+      </div>
+
+      <div className="absolute bottom-8 right-8 hidden flex-col items-center gap-3 md:flex">
+        <span className="text-[10px] uppercase tracking-[0.4em] text-white/50 [writing-mode:vertical-rl]">Scroll</span>
+        <span className="relative h-14 w-px overflow-hidden bg-white/15">
+          <span className="absolute inset-0 animate-scroll-line bg-accent" />
+        </span>
+      </div>
+    </section>
+  );
+}
+
+function ValuesMarquee() {
+  const items = ['Legacy', 'Transparent', 'Exclusive', 'Ethical', 'Since 1959'];
+  return (
+    <section aria-hidden="true" className="relative overflow-hidden border-y border-white/10 bg-noir py-6">
+      <div className="flex w-max animate-marquee">
+        {[0, 1].map((copy) => (
+          <ul key={copy} className="flex shrink-0 items-center">
+            {items.concat(items).map((item, i) => (
+              <li key={`${item}-${i}`} className="flex items-center gap-10 px-5">
+                <span className={cn('whitespace-nowrap font-heading text-[34px] leading-none md:text-[44px]', i % 2 ? 'text-outline-gold' : 'italic text-white/85')}>
+                  {item}
+                </span>
+                <Icon name="diamond" size={14} className="text-accent" />
+              </li>
+            ))}
+          </ul>
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function HowWeStarted() {
+  return (
+    <section className="relative py-24 lg:py-32">
+      <div className="pointer-events-none absolute -left-40 top-10 h-[420px] w-[420px] rounded-full bg-accent/10 blur-[140px]" />
+      <div className="container relative grid gap-14 lg:grid-cols-[1fr_1.3fr] lg:gap-20">
+        <div>
+          <Eyebrow>Where It Began</Eyebrow>
+          <SplitText as="h2" className="mt-5 text-[clamp(38px,4.6vw,62px)] font-light leading-[1.05]" parts={['How We ', { t: 'Started', c: 'italic text-gold-shimmer' }]} />
+          <Reveal as="p" variant="blur" delay={200} className="mt-7 max-w-md border-l border-accent/50 pl-5 text-[16px] leading-relaxed text-white/65">
+            As the oldest jeweler located in NYC's famous Diamond District, we noticed more and more confusion about what's out
+            there.
+          </Reveal>
+        </div>
+        <ScrollLitText
+          className="font-heading text-[clamp(30px,3.4vw,50px)] font-light leading-[1.2] text-white"
+          text="Welcome to our clear, bright world of transparent pricing, superior customer service, and above all else, diamonds without any compromise."
+        />
+      </div>
+    </section>
+  );
+}
+
+function TeamVideo() {
+  const [playing, setPlaying] = useState(false);
+  const ref = useScrollFx((el, rect, vh) => {
+    // Video card grows from a framed card to nearly full width as it scrolls in
+    const p = clamp01((vh - rect.top) / (vh * 0.9));
+    el.style.setProperty('--vp', (1 - Math.pow(1 - p, 3)).toFixed(3));
+  });
+
+  return (
+    <section className="py-12 lg:py-20">
+      <div className="container text-center">
+        <Eyebrow center>Meet Our Team</Eyebrow>
+        <SplitText as="h2" className="mt-5 text-[clamp(36px,4.2vw,58px)] font-light leading-[1.05]" parts={['What Makes ', { t: 'Us', c: 'italic text-gold-shimmer' }, ' Different']} />
+      </div>
+
+      <div ref={ref} className="mx-auto mt-12 px-4" style={{ maxWidth: 'calc(900px + var(--vp, 1) * 500px)' }}>
+        <div className="group relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-black">
+          {playing && VIDEO_URL ? (
+            <iframe
+              title="What Makes Ultimate Diamond Different"
+              src={`${VIDEO_URL}${VIDEO_URL.includes('?') ? '&' : '?'}autoplay=1`}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              allowFullScreen
+              className="absolute inset-0 h-full w-full"
+            />
+          ) : (
+            <>
+              <img src={VIDEO_POSTER} alt="" className="absolute inset-0 h-full w-full object-cover grayscale transition-all duration-[1400ms] group-hover:scale-105 group-hover:grayscale-0" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" />
+              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-6 text-left md:p-10">
+                <div>
+                  <p className="text-[11px] uppercase tracking-[0.3em] text-accent">Ultimate Diamond</p>
+                  <p className="mt-2 font-heading text-[clamp(24px,3vw,40px)] font-light text-white">What Makes Ultimate Diamond Different</p>
+                </div>
+              </div>
+              {VIDEO_URL && (
+                <button
+                  onClick={() => setPlaying(true)}
+                  aria-label="Play video"
+                  className="absolute left-1/2 top-1/2 grid h-24 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-noir transition-transform duration-500 hover:scale-110"
+                >
+                  <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />
+                  <svg viewBox="0 0 24 24" className="relative ml-1 h-8 w-8 fill-current" aria-hidden="true">
+                    <path d="M7 4v16l13-8z" />
+                  </svg>
+                </button>
+              )}
+            </>
+          )}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function PillarRow({ pillar, index }) {
+  const [ref, inView] = useInView({ threshold: 0.35 });
+  const fromLeft = index % 2 === 0;
+
+  return (
+    <li ref={ref} className="relative grid gap-6 py-10 pl-12 md:grid-cols-2 md:gap-16 md:pl-0">
+      {/* Node on the line, with its tag */}
+      <span className="absolute left-4 top-12 -translate-x-1/2 md:left-1/2 md:top-1/2 md:-translate-y-1/2">
+        <span className={cn('relative block h-3 w-3 rounded-full border border-accent bg-noir transition-all duration-700', inView && 'scale-125 bg-accent shadow-[0_0_20px_rgba(230,207,156,0.9)]')} />
+      </span>
+      <span className={cn('absolute left-12 top-0 text-[10px] uppercase tracking-[0.35em] text-accent transition-all duration-700 md:left-1/2 md:-translate-x-1/2', inView ? 'opacity-100' : 'opacity-0')}>
+        {pillar.tag}
+      </span>
+
+      <div className={cn('flex items-center gap-6 transition-all duration-1000 ease-out md:justify-end md:pr-6', inView ? 'translate-x-0 opacity-100' : cn('opacity-0', fromLeft ? '-translate-x-12' : 'translate-x-12'))}>
+        <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-accent/30 bg-black text-accent shadow-[inset_0_0_30px_rgba(184,151,90,0.15)]">
+          <LineIcon d={pillar.icon} draw={inView} className="h-10 w-10" />
+        </span>
+        <h3 className="font-heading text-[clamp(28px,3vw,40px)] font-light uppercase leading-[1.05] tracking-[0.04em] text-white md:text-right">{pillar.title}</h3>
+      </div>
+
+      <p
+        className={cn('self-center text-[15px] leading-relaxed text-white/65 transition-all delay-200 duration-1000 ease-out md:pl-6', inView ? 'translate-x-0 opacity-100' : cn('opacity-0', fromLeft ? 'translate-x-12' : '-translate-x-12'))}
+      >
+        {pillar.text}
+      </p>
+    </li>
+  );
+}
+
+function WhatMakesUsDifferent() {
+  // The gold line down the middle draws itself as you scroll through the list
+  const lineRef = useScrollFx((el, rect, vh) => {
+    el.style.transform = `scaleY(${clamp01((vh * 0.6 - rect.top) / rect.height).toFixed(3)})`;
+  });
+
+  return (
+    <section className="relative py-24 lg:py-32">
+      <div className="container grid gap-10 lg:grid-cols-2 lg:gap-20">
+        <div>
+          <Eyebrow>Our Difference</Eyebrow>
+          <SplitText as="h2" className="mt-5 text-[clamp(40px,5vw,70px)] font-light leading-[1.02]" parts={['What Makes Us ', { t: 'Different', c: 'italic text-gold-shimmer' }]} />
+        </div>
+        <Reveal variant="blur" delay={200} className="space-y-5 self-end text-[16px] leading-relaxed text-white/70">
+          <p>
+            Whether you're investing in your first piece of jewelry, or preparing to propose, we want to arm you with what we
+            have learned since 1959 about pricing, sourcing and designing.
+          </p>
+          <p>We'll share everything you need to know to be the smartest, most conscious diamond buyer you can be.</p>
+        </Reveal>
+      </div>
+
+      <div className="container relative mt-20">
+        <span className="absolute bottom-0 left-[calc(1.5rem+1rem)] top-0 w-px bg-white/10 md:left-1/2" />
+        <span ref={lineRef} className="absolute bottom-0 left-[calc(1.5rem+1rem)] top-0 w-px origin-top bg-gradient-to-b from-accent via-champagne to-accent md:left-1/2" style={{ transform: 'scaleY(0)' }} />
+        <ul className="relative">
+          {PILLARS.map((p, i) => (
+            <PillarRow key={p.title} pillar={p} index={i} />
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+function FiveStarReviews() {
+  const [ref, inView] = useInView({ threshold: 0.4 });
+  return (
+    <section ref={ref} className="relative overflow-hidden border-y border-white/10 bg-gradient-to-b from-noir-100 to-noir py-24 text-center">
+      <div className="pointer-events-none absolute left-1/2 top-1/2 h-[360px] w-[800px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[130px]" />
+      <div className="container relative">
+        <div className="flex justify-center gap-4 text-accent">
+          {[0, 1, 2, 3, 4].map((i) => (
+            <span
+              key={i}
+              className={cn('transition-all duration-700 ease-out', inView ? 'translate-y-0 scale-100 opacity-100' : 'translate-y-4 scale-50 opacity-0')}
+              style={{ transitionDelay: `${i * 120}ms` }}
+            >
+              <Icon name="diamond" size={34} />
+            </span>
+          ))}
+        </div>
+        <SplitText as="h2" className="mt-6 text-[clamp(40px,5vw,68px)] font-light uppercase leading-none tracking-[0.06em]" parts={['Five Star ', { t: 'Reviews', c: 'italic text-gold-shimmer normal-case' }]} />
+
+        <ul className="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
+          {REVIEW_BADGES.map((b, i) => (
+            <li
+              key={b.name}
+              className={cn('transition-all duration-700 ease-out', inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0')}
+              style={{ transitionDelay: `${600 + i * 150}ms` }}
+            >
+              <div className="group rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/50 hover:bg-white/[0.05]">
+                <p className="font-heading text-[40px] leading-none text-white transition-colors group-hover:text-champagne">{b.name}</p>
+                <p className="mt-3 text-[11px] uppercase tracking-[0.25em] text-white/50">{b.note}</p>
+              </div>
+            </li>
+          ))}
+        </ul>
+      </div>
+    </section>
+  );
+}
+
+// One row of the price journey: steps connected by lines that draw in turn,
+// with a glowing bead travelling along the finished route.
+function PricePath({ title, steps, tone }) {
+  const [ref, inView] = useInView({ threshold: 0.4 });
+  const ours = tone === 'ours';
+  const stepMs = ours ? 350 : 300;
+
+  return (
+    <div ref={ref} className="py-12">
+      <div className="mb-10 flex items-center justify-center gap-4">
+        <h3 className={cn('font-body text-[13px] font-medium uppercase tracking-[0.3em]', ours ? 'text-champagne' : 'text-white/60')}>{title}</h3>
+        <span className={cn('rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em]', ours ? 'border-accent/60 text-accent' : 'border-white/15 text-white/45')}>
+          {steps.length} steps
+        </span>
+      </div>
+
+      <div className="no-scrollbar -mx-6 overflow-x-auto px-6">
+        <ol className="relative mx-auto flex min-w-max items-start justify-center">
+          {steps.map((step, i) => (
+            <li key={step.label} className="flex items-start">
+              <div className="flex w-28 flex-col items-center text-center md:w-32">
+                <span
+                  className={cn(
+                    'relative grid h-20 w-20 place-items-center rounded-full border transition-all duration-700 ease-out',
+                    step.highlight
+                      ? 'border-transparent bg-champagne text-noir shadow-[0_0_40px_-5px_rgba(230,207,156,0.8)]'
+                      : 'border-white/25 bg-black text-white/80',
+                    inView ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
+                  )}
+                  style={{ transitionDelay: `${i * stepMs}ms` }}
+                >
+                  {step.highlight && inView && <span className="absolute inset-0 animate-ping rounded-full border border-champagne/60" />}
+                  <LineIcon d={STEP_ICONS[step.icon]} draw={inView} className="h-9 w-9" />
+                </span>
+                <span
+                  className={cn('mt-4 text-[11px] uppercase tracking-[0.2em] transition-opacity duration-700', step.highlight ? 'text-champagne' : 'text-white/60', inView ? 'opacity-100' : 'opacity-0')}
+                  style={{ transitionDelay: `${i * stepMs + 200}ms` }}
+                >
+                  {step.label}
+                </span>
+              </div>
+
+              {i < steps.length - 1 && (
+                <span className="relative mt-10 h-px w-10 overflow-hidden bg-white/10 md:w-20">
+                  <span
+                    className={cn('absolute inset-0 origin-left transition-transform duration-500 ease-out', ours ? 'bg-accent' : 'bg-white/40', inView ? 'scale-x-100' : 'scale-x-0')}
+                    style={{ transitionDelay: `${i * stepMs + stepMs / 2}ms` }}
+                  />
+                  {/* bead travelling along the connector */}
+                  {inView && (
+                    <span
+                      className={cn('absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full', ours ? 'bg-champagne shadow-[0_0_10px_rgba(230,207,156,1)]' : 'bg-white/60')}
+                      style={{ animation: `bead ${ours ? 1.4 : 2.2}s linear ${steps.length * stepMs + i * 200}ms infinite` }}
+                    />
+                  )}
+                </span>
+              )}
+            </li>
+          ))}
+        </ol>
+      </div>
+    </div>
+  );
+}
+
+function PriceJourney() {
+  return (
+    <section className="relative py-24 lg:py-32">
+      <div className="container text-center">
+        <Eyebrow center>Wholesale, Explained</Eyebrow>
+        <SplitText as="h2" className="mt-5 text-[clamp(38px,4.6vw,62px)] font-light leading-[1.05]" parts={['Change the way you ', { t: 'shop diamonds', c: 'italic text-gold-shimmer' }]} />
+        <Reveal as="p" variant="blur" delay={200} className="mx-auto mt-6 max-w-2xl text-[16px] leading-relaxed text-white/65">
+          NYC's Diamond District is famous for selling diamonds at wholesale prices. But it's also infamous for dishonest deals and
+          false advertising. Allow us to demystify the district for you.
+        </Reveal>
+      </div>
+
+      <div className="container mt-12">
+        <div className="mx-auto max-w-5xl divide-y divide-white/10 border-y border-white/10">
+          <PricePath title="Our Price" steps={OUR_PATH} tone="ours" />
+          <PricePath title="Traditional Retail" steps={TRADITIONAL_PATH} tone="traditional" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function Field({ id, label, type = 'text', textarea, full }) {
+  const Tag = textarea ? 'textarea' : 'input';
+  return (
+    <label htmlFor={id} className={cn('group relative block', full && 'sm:col-span-2')}>
+      <Tag
+        id={id}
+        name={id}
+        type={textarea ? undefined : type}
+        rows={textarea ? 4 : undefined}
+        placeholder=" "
+        className="peer w-full resize-none border-b border-white/20 bg-transparent pb-3 pt-6 text-[15px] text-white outline-none transition-colors placeholder:text-transparent focus:border-transparent"
+      />
+      <span className="pointer-events-none absolute left-0 top-6 origin-left text-[13px] uppercase tracking-[0.18em] text-white/50 transition-all duration-300 peer-focus:top-0 peer-focus:scale-[0.8] peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:scale-[0.8]">
+        {label}
+      </span>
+      {/* gold underline grows from the centre on focus */}
+      <span className="absolute inset-x-0 bottom-0 h-px origin-center scale-x-0 bg-gradient-to-r from-accent via-champagne to-accent transition-transform duration-500 peer-focus:scale-x-100" />
+    </label>
+  );
+}
+
+function SpecialistForm() {
+  const [sent, setSent] = useState(false);
+  const submit = (e) => {
+    e.preventDefault();
+    // TODO: send the form to your email/CRM service
+    setSent(true);
+  };
+
+  return (
+    <section className="relative py-24 lg:py-32">
+      <div className="container">
+        <Reveal variant="scale" duration={1200}>
+          <div className="glow-border mx-auto max-w-4xl rounded-3xl bg-white/10">
+            <div className="relative overflow-hidden rounded-[calc(1.5rem-1px)] bg-noir-50 px-6 py-14 md:px-14">
+              <div className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 rounded-full bg-accent/15 blur-[100px]" />
+              <div className="relative text-center">
+                <Eyebrow center>Book a Consultation</Eyebrow>
+                <SplitText as="h2" className="mt-5 text-[clamp(34px,4vw,54px)] font-light leading-[1.05]" parts={['Meet with our ', { t: 'Diamond Specialist', c: 'italic text-gold-shimmer' }]} />
+                <p className="mt-4 text-[14px] text-white/60">
+                  <a href={`mailto:${CONTACT.email}`} className="text-white underline decoration-accent/60 underline-offset-4 hover:text-champagne">
+                    {CONTACT.email}
+                  </a>{' '}
+                  or call{' '}
+                  <a href={`tel:${CONTACT.phone.replace(/-/g, '')}`} className="text-white underline decoration-accent/60 underline-offset-4 hover:text-champagne">
+                    {CONTACT.phone}
+                  </a>
+                </p>
+              </div>
+
+              {sent ? (
+                <p className="relative mx-auto mt-12 flex max-w-md animate-fade-up items-center justify-center gap-3 rounded-full border border-accent/50 bg-accent/10 px-6 py-4 text-champagne">
+                  <Icon name="check" size={18} strokeWidth="2" /> Thank you! A specialist will be in touch shortly.
+                </p>
+              ) : (
+                <form onSubmit={submit} className="relative mt-12 grid gap-x-10 gap-y-8 sm:grid-cols-2">
+                  <Field id="first-name" label="First Name" />
+                  <Field id="last-name" label="Last Name" />
+                  <Field id="email" label="Email" type="email" />
+                  <Field id="phone" label="Phone Number" type="tel" />
+                  <Field id="heard" label="How did you hear about us?" full />
+                  <Field id="message" label="How can we help you?" textarea full />
+                  <div className="text-center sm:col-span-2">
+                    <LuxeButton type="submit" className="mt-4 px-12">
+                      Send
+                    </LuxeButton>
+                  </div>
+                </form>
+              )}
+            </div>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+function ConsultationCard({ c, index }) {
+  const [ref, inView] = useInView({ threshold: 0.25 });
+  return (
+    <article
+      ref={ref}
+      className={cn('group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-noir-50 transition-all duration-700 hover:-translate-y-2 hover:border-accent/40', inView ? 'opacity-100' : 'opacity-0')}
+      style={{ transitionDelay: inView ? `${index * 150}ms` : '0ms' }}
+    >
+      <div className={cn('curtain relative aspect-[4/3] overflow-hidden bg-black', inView && 'is-in')} style={{ '--delay': `${index * 200}ms` }}>
+        <img src={c.image} alt="" loading="lazy" className="h-full w-full object-contain transition-transform duration-[1400ms] ease-out group-hover:scale-110" />
+        <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-black/50 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-accent backdrop-blur">
+          0{index + 1}
+        </span>
+      </div>
+      <div className="flex flex-1 flex-col p-8 md:p-10">
+        <h3 className="font-heading text-[clamp(28px,2.6vw,38px)] font-light uppercase leading-[1.05] tracking-[0.04em] text-white">{c.title}</h3>
+        <span className="mt-4 block h-px w-10 bg-accent transition-all duration-500 group-hover:w-24" />
+        <p className="mt-5 flex-1 text-[15px] leading-relaxed text-white/65">{c.text}</p>
+        <Link to="/contact" className="group/cta mt-8 inline-flex items-center gap-4 self-start text-[12px] font-semibold uppercase tracking-[0.2em] text-white">
+          <span className="border-b border-white/30 pb-1 transition-colors group-hover/cta:border-accent group-hover/cta:text-champagne">{c.cta}</span>
+          <span className="grid h-11 w-11 place-items-center rounded-full border border-white/25 transition-all duration-500 group-hover/cta:rotate-[-45deg] group-hover/cta:border-accent group-hover/cta:bg-accent group-hover/cta:text-noir">
+            <Icon name="arrowRight" size={16} />
+          </span>
+        </Link>
+      </div>
+    </article>
+  );
+}
+
+function Consultations() {
+  return (
+    <section className="pb-28">
+      <div className="container grid gap-6 md:grid-cols-2 lg:gap-8">
+        {CONSULTATIONS.map((c, i) => (
+          <ConsultationCard key={c.title} c={c} index={i} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Page
+// ---------------------------------------------------------------------------
+export default function OurStory() {
+  return (
+    // data-no-reveal: this page runs its own animations, so the site-wide auto reveal skips it
+    <div data-no-reveal className="theme-dark grain overflow-x-clip bg-noir text-white">
+      <Hero />
+      <ValuesMarquee />
+      <HowWeStarted />
+      <TeamVideo />
+      <WhatMakesUsDifferent />
+      <FiveStarReviews />
+      <PriceJourney />
+      <SpecialistForm />
+      <Consultations />
+    </div>
+  );
+}

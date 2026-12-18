@@ -115,6 +115,38 @@ function MegaMenu({ item }) {
   );
 }
 
+// Small dropdown for menu items with a plain list of links (e.g. About)
+function DropMenu({ item }) {
+  return (
+    <div className="invisible absolute left-1/2 top-full hidden -translate-x-1/2 pt-3 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 xl:block">
+      <ul className="relative w-64 translate-y-3 overflow-hidden rounded-2xl border border-white/10 bg-noir/95 p-3 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl transition-transform duration-500 group-focus-within:translate-y-0 group-hover:translate-y-0">
+        <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
+        {item.links.map((link, i) => (
+          <li
+            key={link.to}
+            className="translate-x-2 opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:opacity-100"
+            style={{ transitionDelay: `${80 + i * 60}ms` }}
+          >
+            <NavLink
+              to={link.to}
+              end
+              className={({ isActive }) =>
+                cn(
+                  "group/link flex items-center justify-between rounded-xl px-4 py-3 font-heading text-[19px] transition-colors duration-300",
+                  isActive ? "bg-white/[0.04] text-champagne" : "text-white/80 hover:bg-white/[0.04] hover:text-champagne"
+                )
+              }
+            >
+              {link.label}
+              <Icon name="arrowRight" size={14} className="-translate-x-2 text-accent opacity-0 transition-all duration-300 group-hover/link:translate-x-0 group-hover/link:opacity-100" />
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
 export default function Header() {
   const [drawerOpen, setDrawerOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -196,7 +228,7 @@ export default function Header() {
               {MAIN_NAV.map((item, i) => (
                 <li
                   key={item.label}
-                  className="group flex h-full animate-fade-down items-center"
+                  className={cn("group flex h-full animate-fade-down items-center", item.links && "relative")}
                   // 'backwards' so no transform stays on the <li> afterwards: a transform would
                   // become the mega menu's positioning box and squeeze it to the item's width
                   style={{ animationDelay: `${150 + i * 70}ms`, animationFillMode: 'backwards' }}
@@ -221,13 +253,14 @@ export default function Header() {
                     {({ isActive }) => (
                       <>
                         <RollText active={isActive}>{item.label}</RollText>
-                        {item.columns && (
+                        {(item.columns || item.links) && (
                           <Icon name="chevronDown" size={13} className="text-white/40 transition-transform duration-300 group-hover:rotate-180 group-hover:text-accent" />
                         )}
                       </>
                     )}
                   </NavLink>
                   {item.columns && !menuClosed && <MegaMenu item={item} />}
+                  {item.links && !menuClosed && <DropMenu item={item} />}
                 </li>
               ))}
             </ul>
@@ -327,7 +360,7 @@ export default function Header() {
                   >
                     {item.label}
                   </NavLink>
-                  {item.columns && (
+                  {(item.columns || item.links) && (
                     <button
                       onClick={() => setExpanded((e) => (e === item.label ? null : item.label))}
                       aria-label={`Toggle ${item.label}`}
@@ -341,6 +374,16 @@ export default function Header() {
                     </button>
                   )}
                 </div>
+                {item.links && expanded === item.label && (
+                  <div className="animate-fade-up pb-4">
+                    {item.links.map((link) => (
+                      <Link key={link.to} to={link.to} className="flex items-center gap-2 py-1.5 text-sm text-white/60 hover:text-champagne">
+                        <span className="h-px w-3 bg-accent/60" />
+                        {link.label}
+                      </Link>
+                    ))}
+                  </div>
+                )}
                 {item.columns && expanded === item.label && (
                   <div className="grid animate-fade-up grid-cols-2 gap-4 pb-5">
                     {item.columns.map((col) => (

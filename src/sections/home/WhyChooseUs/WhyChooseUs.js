@@ -20,9 +20,9 @@ const trackCursor = (e) => {
 export default function WhyChooseUs() {
   return (
     <section className="relative border-t border-white/10 py-20 lg:py-28">
-      <div className="container grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
-        {/* Intro stays in view while the cards scroll past */}
-        <div className="lg:sticky lg:top-32 lg:self-start">
+      <div className="container grid items-center gap-12 lg:grid-cols-[1.1fr_1.6fr] lg:gap-16">
+        {/* Intro, vertically centred beside the cards */}
+        <div>
           <Reveal variant="fade" className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide4 text-accent">
             <span className="h-px w-12 bg-accent" />
             Our Promise
@@ -48,10 +48,16 @@ export default function WhyChooseUs() {
           </Reveal>
         </div>
 
-        {/* Feature cards: staggered columns, cursor glow */}
+        {/* Feature cards: even 2 x 2 grid, cursor glow */}
         <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
           {FEATURES.map((f, i) => (
-            <Reveal key={f.title} variant={i % 2 ? 'right' : 'left'} delay={i * 120} className={i % 2 ? 'sm:pt-14' : ''}>
+            // Gentle stagger: left column sits a little higher, right column a little lower
+            <Reveal
+              key={f.title}
+              variant={i % 2 ? 'right' : 'left'}
+              delay={i * 120}
+              className={i % 2 ? 'relative sm:top-6' : 'relative sm:-top-6'}
+            >
               <div
                 onMouseMove={trackCursor}
                 className="spotlight group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-noir-50 p-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/40 lg:p-9"

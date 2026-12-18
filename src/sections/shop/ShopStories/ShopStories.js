@@ -54,7 +54,7 @@ const initials = (name) =>
 
 const SectionTitle = ({ eyebrow, children, light }) => (
   <div className="mb-10 text-center lg:mb-12">
-    <span className={cn('inline-flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em]', light ? 'text-accent' : 'text-accent-dark')}>
+    <span className={cn('inline-flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em]', light ? 'text-accent' : 'text-accent')}>
       <span className="h-px w-10 bg-accent" />
       {eyebrow}
       <span className="h-px w-10 bg-accent" />
@@ -65,17 +65,17 @@ const SectionTitle = ({ eyebrow, children, light }) => (
 
 function Promises() {
   return (
-    <section className="bg-soft py-14 lg:py-20">
+    <section className="bg-noir-100 py-14 lg:py-20">
       <div className="container">
         <SectionTitle eyebrow="Why Shop With Us">
-          The Ultimate <em className="text-accent-dark">Promise</em>
+          The Ultimate <em className="text-accent">Promise</em>
         </SectionTitle>
 
         <div className="grid gap-6 md:grid-cols-3">
           {PROMISES.map((item, i) => (
             <article
               key={item.title}
-              className="group flex flex-col overflow-hidden rounded-2xl bg-white shadow-[0_1px_0_rgba(0,0,0,0.04)] transition-all duration-500 hover:-translate-y-1 hover:shadow-soft"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-noir-50 transition-all duration-500 hover:-translate-y-1 hover:border-accent/40 hover:shadow-soft"
             >
               {/* Badge sits outside the cropped photo box so it is never cut */}
               <div className="relative">
@@ -87,16 +87,16 @@ function Promises() {
                     className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-105"
                   />
                 </div>
-                <span className="absolute bottom-0 left-7 z-10 grid h-12 w-12 translate-y-1/2 place-items-center rounded-full bg-primary font-heading text-[18px] italic text-accent ring-4 ring-white">
+                <span className="absolute bottom-0 left-7 z-10 grid h-12 w-12 translate-y-1/2 place-items-center rounded-full bg-noir-100 font-heading text-[18px] italic text-accent ring-4 ring-noir">
                   0{i + 1}
                 </span>
               </div>
               <div className="flex flex-1 flex-col px-7 pb-7 pt-10">
                 <h3 className="text-[25px]">{item.title}</h3>
-                <p className="mt-3 flex-1 text-[14px] leading-relaxed text-muted">{item.text}</p>
+                <p className="mt-3 flex-1 text-[14px] leading-relaxed text-white/55">{item.text}</p>
                 <Link
                   to={item.link.to}
-                  className="mt-6 inline-flex items-center gap-2 self-start border-b border-primary/20 pb-1 text-[12px] font-semibold uppercase tracking-[0.18em] text-primary transition-colors hover:border-accent hover:text-accent-dark"
+                  className="mt-6 inline-flex items-center gap-2 self-start border-b border-white/20 pb-1 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:border-accent hover:text-accent"
                 >
                   {item.link.label}
                   <Icon name="arrowRight" size={14} className="transition-transform group-hover:translate-x-1" />
@@ -124,12 +124,12 @@ function Reviews() {
     <section className="py-14 lg:py-20">
       <div className="container">
         <SectionTitle eyebrow="Reviews">
-          Loved By Our <em className="text-accent-dark">Clients</em>
+          Loved By Our <em className="text-accent">Clients</em>
         </SectionTitle>
 
         <div className="grid gap-6 lg:grid-cols-[340px_1fr] lg:items-start">
           {/* Rating summary */}
-          <div className="rounded-2xl bg-primary p-8 text-white lg:sticky lg:top-[100px]">
+          <div className="rounded-2xl bg-noir-100 p-8 text-white lg:sticky lg:top-[100px]">
             <div className="flex items-end gap-4">
               <span className="font-heading text-[72px] leading-none text-accent">{average.toFixed(1)}</span>
               <div className="pb-2">
@@ -167,27 +167,27 @@ function Reviews() {
           <div>
             <div className="grid gap-5 sm:grid-cols-2">
               {reviews.map((t) => (
-                <figure key={t.id} className="flex flex-col rounded-2xl border border-line p-7 transition-colors hover:border-accent/50">
+                <figure key={t.id} className="flex flex-col rounded-2xl border border-white/10 p-7 transition-colors hover:border-accent/50">
                   <div className="flex items-center justify-between">
                     <span className="flex gap-0.5">
                       {[1, 2, 3, 4, 5].map((n) => (
-                        <Icon key={n} name="star" size={14} filled={n <= t.rating} className={n <= t.rating ? 'text-accent' : 'text-line'} />
+                        <Icon key={n} name="star" size={14} filled={n <= t.rating} className={n <= t.rating ? 'text-accent' : 'text-white/15'} />
                       ))}
                     </span>
-                    <span className="text-[12px] text-muted">{t.date}</span>
+                    <span className="text-[12px] text-white/55">{t.date}</span>
                   </div>
-                  <blockquote className="mt-4 flex-1 font-heading text-[20px] leading-snug text-primary">“{t.text}”</blockquote>
-                  <p className="mt-4 flex items-center gap-1.5 text-[13px] text-accent-dark">
+                  <blockquote className="mt-4 flex-1 font-heading text-[20px] leading-snug text-white">“{t.text}”</blockquote>
+                  <p className="mt-4 flex items-center gap-1.5 text-[13px] text-accent">
                     <Icon name="check" size={14} strokeWidth="2" />
                     I would recommend this to a friend
                   </p>
-                  <figcaption className="mt-5 flex items-center gap-3 border-t border-line pt-5">
-                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-soft font-heading text-[16px] text-primary">
+                  <figcaption className="mt-5 flex items-center gap-3 border-t border-white/10 pt-5">
+                    <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full bg-noir-100 font-heading text-[16px] text-white">
                       {initials(t.name)}
                     </span>
                     <span className="flex flex-col">
-                      <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-primary">{t.name}</span>
-                      <span className="text-[12px] text-muted">{t.product}</span>
+                      <span className="text-[13px] font-semibold uppercase tracking-[0.14em] text-white">{t.name}</span>
+                      <span className="text-[12px] text-white/55">{t.product}</span>
                     </span>
                   </figcaption>
                 </figure>
@@ -197,7 +197,7 @@ function Reviews() {
             {total > REVIEWS_SHOWN && (
               <button
                 onClick={() => setShowAll((v) => !v)}
-                className="mx-auto mt-8 flex items-center gap-2 rounded-full border border-primary px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary hover:text-white"
+                className="mx-auto mt-8 flex items-center gap-2 rounded-full border border-white/40 px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-accent hover:text-noir hover:border-accent"
               >
                 {showAll ? 'Show Less' : `Show All ${total} Reviews`}
                 <Icon name="chevronDown" size={14} className={cn('transition-transform', showAll && 'rotate-180')} />
@@ -215,7 +215,7 @@ function Moments() {
     <section className="pb-14 lg:pb-20">
       <div className="container">
         <SectionTitle eyebrow="Moments That Sparkle">
-          Worn For Life's <em className="text-accent-dark">Big Days</em>
+          Worn For Life's <em className="text-accent">Big Days</em>
         </SectionTitle>
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4 md:h-[440px] md:grid-rows-2 md:gap-4 lg:h-[520px]">
@@ -234,7 +234,7 @@ function Moments() {
                 loading="lazy"
                 className="h-full w-full object-cover transition-transform duration-700 group-hover:scale-110"
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/10 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
               <div className="absolute inset-x-5 bottom-5 translate-y-3 text-white opacity-0 transition-all duration-500 group-hover:translate-y-0 group-hover:opacity-100">
                 <p className={cn('font-heading leading-snug', i === 0 ? 'text-[28px]' : 'text-[19px]')}>{m.label}</p>
                 <span className="mt-1 inline-flex items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent">

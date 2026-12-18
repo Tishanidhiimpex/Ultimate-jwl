@@ -35,7 +35,17 @@ export const MAIN_NAV = [
     to: '/shop/bracelets',
     columns: [{ title: 'Shop', links: ['Tennis', 'Bangles', 'Cuffs', 'Chain'] }],
   },
-  { label: 'About', to: '/about' },
+  {
+    label: 'About',
+    to: '/about',
+    // Simple dropdown (no mega menu)
+    links: [
+      { label: 'Our Story', to: '/about' },
+      { label: 'Testimonials', to: '/testimonials' },
+      { label: 'Education', to: '/education' },
+      { label: 'Price Beat Program', to: '/price-beat-program' },
+    ],
+  },
   { label: 'Contact', to: '/contact' },
 ];
 

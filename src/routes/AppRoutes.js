@@ -8,7 +8,10 @@ import Checkout from '../pages/Checkout/Checkout';
 import Cart from '../pages/Cart/Cart';
 import Wishlist from '../pages/Wishlist/Wishlist';
 import Compare from '../pages/Compare/Compare';
-import About from '../pages/About/About';
+import OurStory from '../pages/OurStory/OurStory';
+import TestimonialsPage from '../pages/Testimonials/Testimonials';
+import Education from '../pages/Education/Education';
+import PriceBeat from '../pages/PriceBeat/PriceBeat';
 import Contact from '../pages/Contact/Contact';
 import NotFound from '../pages/NotFound/NotFound';
 
@@ -26,7 +29,11 @@ export default function AppRoutes() {
         <Route path="cart" element={<Cart />} />
         <Route path="wishlist" element={<Wishlist />} />
         <Route path="compare" element={<Compare />} />
-        <Route path="about" element={<About />} />
+        <Route path="about" element={<OurStory />} />
+        <Route path="our-story" element={<OurStory />} />
+        <Route path="testimonials" element={<TestimonialsPage />} />
+        <Route path="education" element={<Education />} />
+        <Route path="price-beat-program" element={<PriceBeat />} />
         <Route path="contact" element={<Contact />} />
         <Route path="*" element={<NotFound />} />
       </Route>
