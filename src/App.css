@@ -1,38 +1,40 @@
-.App {
-  text-align: center;
-}
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-.App-logo {
-  height: 40vmin;
-  pointer-events: none;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  .App-logo {
-    animation: App-logo-spin infinite 20s linear;
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-white font-body text-[15px] leading-relaxed text-ink antialiased;
+  }
+  h1, h2, h3, h4 {
+    @apply font-heading font-medium leading-tight text-primary;
   }
 }
 
-.App-header {
-  background-color: #282c34;
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  font-size: calc(10px + 2vmin);
-  color: white;
-}
-
-.App-link {
-  color: #61dafb;
-}
-
-@keyframes App-logo-spin {
-  from {
-    transform: rotate(0deg);
+@layer components {
+  .section {
+    @apply py-14 md:py-[88px];
   }
-  to {
-    transform: rotate(360deg);
+  .eyebrow {
+    @apply block text-xs uppercase tracking-wide3 text-accent;
+  }
+  .label-caps {
+    @apply text-[13px] uppercase tracking-wide2;
+  }
+  .form-field {
+    @apply w-full rounded border border-line px-4 py-3.5 outline-none transition-colors focus:border-accent;
+  }
+}
+
+@layer utilities {
+  /* Hide scrollbar but keep scrolling (used by sliders) */
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
   }
 }
