@@ -6,6 +6,7 @@ export const SITE = {
   address: 'Diamond Market, Surat, Gujarat, India',
   currency: 'USD',
   freeShippingThreshold: 500,
+  shippingFee: 25,
 };
 
 export const SOCIAL_LINKS = [

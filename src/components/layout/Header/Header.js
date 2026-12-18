@@ -196,14 +196,14 @@ export default function Header() {
             <button onClick={() => setSearchOpen((o) => !o)} aria-label="Search" className={iconClass}>
               <Icon name={searchOpen ? 'close' : 'search'} />
             </button>
-            <Link to="/contact" aria-label="Account" className={cn(iconClass, 'hidden sm:block')}>
+            <Link to="/account" aria-label="Account" className={cn(iconClass, 'hidden sm:block')}>
               <Icon name="user" />
             </Link>
-            <Link to="/shop" aria-label="Wishlist" className={iconClass}>
+            <Link to="/wishlist" aria-label="Wishlist" className={iconClass}>
               <Icon name="heart" />
               <CountBadge value={wishlist.length} />
             </Link>
-            <Link to="/shop" aria-label="Shopping bag" className={iconClass}>
+            <Link to="/cart" aria-label="Shopping bag" className={iconClass}>
               <Icon name="bag" />
               <CountBadge value={cartCount} />
             </Link>

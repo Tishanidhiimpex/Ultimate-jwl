@@ -1,77 +1,207 @@
 import { useEffect, useState } from 'react';
-import { Link, useNavigate, useParams } from 'react-router-dom';
-import Button from '../../components/common/Button/Button';
+import { Link, useParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
 import ProductCard from '../../components/common/ProductCard/ProductCard';
 import NotFound from '../NotFound/NotFound';
-import { RING_SIZES, getProductBySlug, getProductsByCategory, needsSize } from '../../data/products';
-import { getCategory } from '../../data/categories';
+import { SITE } from '../../constants/site';
+import { METAL_COLORS, RING_SIZES, getProductBySlug, getProductsByCategory, needsSize } from '../../data/products';
+import { getCategory, getRingStyle } from '../../data/categories';
 import { useCart } from '../../context/CartContext';
 import { formatPrice, cn } from '../../utils/helpers';
+
+const BADGE_STYLES = {
+  Bestseller: 'bg-accent text-white',
+  New: 'bg-primary text-white',
+};
+
+const TRUST = [
+  { icon: 'truck', title: 'Free Shipping', text: 'Fully insured' },
+  { icon: 'refresh', title: '30-Day Returns', text: 'No questions asked' },
+  { icon: 'shield', title: 'Lifetime Warranty', text: 'Free care & repairs' },
+];
 
 function Accordion({ title, defaultOpen = false, children }) {
   const [open, setOpen] = useState(defaultOpen);
 
   return (
-    <div className="border-t border-line">
+    <div className="border-b border-line">
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center justify-between py-4 text-left font-heading text-xl text-primary"
+        className="flex w-full items-center justify-between py-4 text-left font-heading text-[19px] text-primary"
       >
         {title}
-        <Icon name="chevronDown" size={18} className={cn('transition-transform', open && 'rotate-180')} />
+        <span className={cn('grid h-7 w-7 place-items-center rounded-full bg-soft transition-transform duration-300', open && 'rotate-180')}>
+          <Icon name="chevronDown" size={16} />
+        </span>
       </button>
-      {open && <div className="pb-5">{children}</div>}
+      {open && <div className="animate-fade-up pb-6">{children}</div>}
+    </div>
+  );
+}
+
+function QtyStepper({ value, onChange }) {
+  const btn =
+    'grid h-full w-9 place-items-center text-[17px] text-primary transition-colors hover:text-accent-dark disabled:cursor-not-allowed disabled:text-primary/25';
+  return (
+    <div className="flex h-11 items-center rounded-full border border-line">
+      <button onClick={() => onChange(value - 1)} disabled={value <= 1} aria-label="Decrease quantity" className={btn}>
+        −
+      </button>
+      <span className="w-6 text-center text-[14px] font-semibold text-primary" aria-live="polite">
+        {value}
+      </span>
+      <button onClick={() => onChange(value + 1)} aria-label="Increase quantity" className={btn}>
+        +
+      </button>
+    </div>
+  );
+}
+
+/* Main photo: zooms toward the cursor on hover */
+function Gallery({ product, active, onChange }) {
+  const [origin, setOrigin] = useState('50% 50%');
+  const total = product.images.length;
+  const show = (i) => onChange((i + total) % total);
+
+  const handleMove = (e) => {
+    const rect = e.currentTarget.getBoundingClientRect();
+    setOrigin(`${((e.clientX - rect.left) / rect.width) * 100}% ${((e.clientY - rect.top) / rect.height) * 100}%`);
+  };
+
+  return (
+    <div className="flex flex-col-reverse gap-4 lg:sticky lg:top-[100px] lg:self-start">
+      {/* Thumbnails: a row under the main photo */}
+      <div className="grid grid-cols-4 gap-3">
+        {product.images.map((img, i) => (
+          <button
+            key={`${img}-${i}`}
+            onClick={() => onChange(i)}
+            aria-label={`View image ${i + 1}`}
+            className={cn(
+              'aspect-square overflow-hidden rounded-xl border-2 transition-all',
+              i === active ? 'border-accent' : 'border-transparent opacity-60 hover:opacity-100'
+            )}
+          >
+            <img src={img} alt="" className="h-full w-full object-cover" />
+          </button>
+        ))}
+      </div>
+
+      {/* Main image */}
+      <div className="group relative aspect-square overflow-hidden rounded-3xl bg-soft" onMouseMove={handleMove}>
+        <img
+          key={active}
+          src={product.images[active]}
+          alt={`${product.name} – view ${active + 1}`}
+          style={{ transformOrigin: origin }}
+          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-150"
+        />
+        {product.badge && (
+          <span
+            className={cn(
+              'absolute left-5 top-5 rounded-full px-3.5 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em]',
+              BADGE_STYLES[product.badge] || 'bg-white text-primary'
+            )}
+          >
+            {product.badge}
+          </span>
+        )}
+        {['chevronLeft', 'chevronRight'].map((dir) => (
+          <button
+            key={dir}
+            onClick={() => show(active + (dir === 'chevronLeft' ? -1 : 1))}
+            aria-label={dir === 'chevronLeft' ? 'Previous image' : 'Next image'}
+            className={cn(
+              'absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 text-primary opacity-0 shadow-soft backdrop-blur transition-all hover:bg-primary hover:text-white group-hover:opacity-100',
+              dir === 'chevronLeft' ? 'left-4' : 'right-4'
+            )}
+          >
+            <Icon name={dir} size={20} />
+          </button>
+        ))}
+        <div className="absolute bottom-5 left-1/2 flex -translate-x-1/2 gap-1.5">
+          {product.images.map((img, i) => (
+            <span
+              key={`${img}-dot-${i}`}
+              className={cn('h-1.5 rounded-full transition-all duration-300', i === active ? 'w-6 bg-primary' : 'w-1.5 bg-primary/30')}
+            />
+          ))}
+        </div>
+      </div>
     </div>
   );
 }
 
 export default function ProductDetail() {
   const { slug } = useParams();
-  const navigate = useNavigate();
   const product = getProductBySlug(slug);
   const { addToCart, toggleWishlist, isWishlisted, toggleCompare, isCompared } = useCart();
 
   const [activeImage, setActiveImage] = useState(0);
-  const [size, setSize] = useState(RING_SIZES[0]);
+  const [size, setSize] = useState(null);
+  const [sizeError, setSizeError] = useState(false);
+  const [qty, setQty] = useState(1);
   const [added, setAdded] = useState(false);
   const [compareFull, setCompareFull] = useState(false);
   const [copied, setCopied] = useState(false);
-  const [search, setSearch] = useState('');
 
   // Reset gallery/options when navigating to another product
   useEffect(() => {
     setActiveImage(0);
-    setSize(RING_SIZES[0]);
+    setSize(null);
+    setSizeError(false);
+    setQty(1);
+    setAdded(false);
     setCompareFull(false);
   }, [slug]);
 
   if (!product) return <NotFound />;
 
   const category = getCategory(product.category);
+  const style = getRingStyle(product.style);
   const isRing = needsSize(product);
   const wished = isWishlisted(product.id);
-  const total = product.images.length;
+  const compared = isCompared(product.id);
+  const inStock = product.availability === 'In Stock';
+  const hasDiamond = product.carat > 0;
   const related = getProductsByCategory(product.category).filter((p) => p.id !== product.id).slice(0, 4);
 
-  const specs = [
-    isRing && ['Size', RING_SIZES.join(', ')],
-    ['Availability', product.availability],
-    ['Metal', product.metal],
-    product.carat > 0 && ['Diamond Shape', product.shape],
-    product.carat > 0 && ['Total Carat Weight', `${product.carat.toFixed(2)} ct`],
-    product.carat > 0 && ['Clarity / Color', `${product.clarity} / ${product.color}`],
-    product.carat > 0 && ['Certificate', product.certificate],
-    ['SKU', product.sku],
+  const highlights = [
+    { label: 'Metal', value: product.metal, swatch: METAL_COLORS[product.metal] },
+    hasDiamond && { label: 'Carat', value: `${product.carat.toFixed(2)} ct` },
+    hasDiamond && { label: 'Shape', value: product.shape },
+    hasDiamond ? { label: 'Certificate', value: product.certificate } : { label: 'Setting', value: product.setting },
   ].filter(Boolean);
 
-  const showImage = (index) => setActiveImage((index + total) % total);
+  const specs = [
+    ['SKU', product.sku],
+    ['Category', category?.name],
+    style && ['Ring Style', style.name],
+    ['Metal', product.metal],
+    ['Setting Type', product.setting],
+    hasDiamond && ['Diamond Shape', product.shape],
+    hasDiamond && ['Total Carat Weight', `${product.carat.toFixed(2)} ct`],
+    hasDiamond && ['Clarity / Color', `${product.clarity} / ${product.color}`],
+    hasDiamond && ['Certificate', product.certificate],
+    isRing && ['Available Sizes', `${RING_SIZES[0]} – ${RING_SIZES[RING_SIZES.length - 1]}`],
+    ['Availability', product.availability],
+  ].filter(Boolean);
 
   const handleAdd = () => {
-    addToCart(product, 1, isRing ? { size } : {});
+    if (isRing && !size) {
+      setSizeError(true);
+      return;
+    }
+    addToCart(product, qty, isRing ? { size } : {});
     setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    setTimeout(() => setAdded(false), 3500);
+  };
+
+  const handleCompare = () => {
+    const ok = toggleCompare(product.id);
+    setCompareFull(!ok);
+    if (!ok) setTimeout(() => setCompareFull(false), 2500);
   };
 
   const handleShare = async () => {
@@ -85,213 +215,223 @@ export default function ProductDetail() {
     setTimeout(() => setCopied(false), 2000);
   };
 
-  const handleSearch = (e) => {
-    e.preventDefault();
-    navigate(search.trim() ? `/shop?q=${encodeURIComponent(search.trim())}` : '/shop');
-  };
-
   return (
     <>
       <div className="container">
-        {/* Breadcrumb + search */}
-        <div className="flex flex-col gap-4 py-6 md:flex-row md:items-center md:justify-between">
-          <nav aria-label="Breadcrumb" className="text-[13px] text-muted">
-            <Link to="/shop" className="hover:text-accent">All Products</Link> /{' '}
-            <Link to={`/shop/${product.category}`} className="hover:text-accent">{category?.name}</Link> /{' '}
-            <span className="text-primary">{product.name}</span>
-          </nav>
-          <form onSubmit={handleSearch} role="search" className="flex w-full items-center border border-line md:max-w-sm">
-            <input
-              type="search"
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              placeholder="Search..."
-              aria-label="Search products"
-              className="w-full bg-transparent px-4 py-2.5 text-sm outline-none"
-            />
-            <button type="submit" aria-label="Search" className="px-3 text-primary hover:text-accent">
-              <Icon name="search" size={18} />
-            </button>
-          </form>
-        </div>
+        {/* Breadcrumb */}
+        <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 py-6 text-[13px] text-muted">
+          <Link to="/" className="hover:text-primary">Home</Link>
+          <Icon name="chevronRight" size={12} />
+          <Link to={`/shop/${product.category}`} className="hover:text-primary">{category?.name}</Link>
+          <Icon name="chevronRight" size={12} />
+          <span className="text-primary">{product.name}</span>
+        </nav>
 
-        <div className="grid gap-10 pb-[88px] lg:grid-cols-[1.1fr_1fr] lg:gap-16">
-          {/* Gallery */}
-          <div className="self-start lg:sticky lg:top-40">
-            <div className="group relative aspect-square overflow-hidden bg-soft">
-              <img
-                src={product.images[activeImage]}
-                alt={`${product.name} – view ${activeImage + 1}`}
-                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-110"
-              />
-              {product.badge && (
-                <span className="absolute left-4 top-4 bg-white px-2.5 py-1 text-[11px] uppercase tracking-[0.1em] text-primary">
-                  {product.badge}
-                </span>
-              )}
-              {['chevronLeft', 'chevronRight'].map((dir) => (
-                <button
-                  key={dir}
-                  onClick={() => showImage(activeImage + (dir === 'chevronLeft' ? -1 : 1))}
-                  aria-label={dir === 'chevronLeft' ? 'Previous image' : 'Next image'}
-                  className={cn(
-                    'absolute top-1/2 grid h-10 w-10 -translate-y-1/2 place-items-center bg-white/90 text-primary opacity-0 shadow-soft transition hover:bg-white group-hover:opacity-100',
-                    dir === 'chevronLeft' ? 'left-3' : 'right-3'
-                  )}
-                >
-                  <Icon name={dir} size={20} />
-                </button>
-              ))}
-              <span className="absolute bottom-3 right-3 bg-primary/80 px-2 py-0.5 text-xs text-white">
-                {activeImage + 1} / {total}
-              </span>
-            </div>
-
-            <div className="mt-4 grid grid-cols-4 gap-3">
-              {product.images.map((img, i) => (
-                <button
-                  key={img}
-                  onClick={() => setActiveImage(i)}
-                  aria-label={`View image ${i + 1}`}
-                  className={cn(
-                    'aspect-square overflow-hidden border-2 transition',
-                    i === activeImage ? 'border-accent' : 'border-transparent opacity-60 hover:opacity-100'
-                  )}
-                >
-                  <img src={img} alt="" className="h-full w-full object-cover" />
-                </button>
-              ))}
-            </div>
-          </div>
+        <div className="grid gap-10 pb-16 lg:grid-cols-[1.1fr_1fr] lg:gap-12 lg:pb-20">
+          <Gallery product={product} active={activeImage} onChange={setActiveImage} />
 
           {/* Product info */}
           <div>
-            <h1 className="text-[clamp(30px,3.6vw,42px)] font-semibold">{product.name}</h1>
-            <p className="mt-1 text-xs uppercase tracking-[0.16em] text-muted">SKU: {product.sku}</p>
+            <Link
+              to={style ? `/ring-styles/${style.slug}` : `/shop/${product.category}`}
+              className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.25em] text-accent-dark hover:text-primary"
+            >
+              <span className="h-px w-8 bg-accent" />
+              {style ? `${style.name} ${category?.name}` : category?.name}
+            </Link>
 
-            <div className="mt-3 flex items-center gap-0.5 text-accent">
-              {Array.from({ length: 5 }).map((_, i) => (
-                <Icon key={i} name="star" size={14} filled />
-              ))}
-              <span className="ml-2 text-[13px] text-muted">
-                {product.rating} ({product.reviews} reviews)
+            <h1 className="mt-2 text-[30px] leading-[1.1] md:text-[36px]">{product.name}</h1>
+
+            <div className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-2 text-[12px]">
+              <span className="flex items-center gap-1.5">
+                <span className="flex gap-0.5 text-accent">
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <Icon key={i} name="star" size={14} filled={i < Math.round(product.rating)} />
+                  ))}
+                </span>
+                <span className="font-medium text-primary">{product.rating}</span>
+                <span className="text-muted">({product.reviews} reviews)</span>
+              </span>
+              <span className="h-4 w-px bg-line" />
+              <span className="text-muted">SKU {product.sku}</span>
+            </div>
+
+            <div className="mt-5 flex flex-wrap items-center gap-3">
+              <p className="font-heading text-[30px] leading-none text-primary">{formatPrice(product.price)}</p>
+              <span
+                className={cn(
+                  'inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-medium',
+                  inStock ? 'bg-emerald-50 text-emerald-700' : 'bg-amber-50 text-amber-700'
+                )}
+              >
+                <span className={cn('h-1.5 w-1.5 rounded-full', inStock ? 'bg-emerald-500' : 'bg-amber-500')} />
+                {inStock ? 'In stock · ships in 2 days' : 'Made to order · 2–3 weeks'}
               </span>
             </div>
 
-            <p className="mt-5 leading-relaxed text-muted">{product.description}</p>
+            <p className="mt-4 text-[14px] leading-relaxed text-muted">{product.description}</p>
 
-            <p className="my-6 font-heading text-[34px] font-semibold text-primary">
-              {formatPrice(product.price, true)}
-            </p>
+            {/* Highlights */}
+            <dl className="mt-5 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {highlights.map((h) => (
+                <div key={h.label} className="rounded-lg bg-soft px-3 py-2">
+                  <dt className="text-[10px] uppercase tracking-[0.14em] text-muted">{h.label}</dt>
+                  <dd className="mt-0.5 flex items-start gap-1.5 text-[13px] font-medium leading-snug text-primary">
+                    {h.swatch && <span className="mt-[5px] h-2 w-2 shrink-0 rounded-full ring-1 ring-black/10" style={{ background: h.swatch }} />}
+                    <span>{h.value}</span>
+                  </dd>
+                </div>
+              ))}
+            </dl>
 
+            {/* Ring size */}
             {isRing && (
-              <div className="mb-6">
-                <div className="mb-3 flex items-center gap-4">
-                  <label htmlFor="ring-size" className="text-xs font-medium uppercase tracking-[0.16em]">
-                    Size
-                  </label>
-                  <span className="h-px flex-1 bg-line" />
-                  <Link to="/contact" className="text-xs text-muted underline hover:text-accent">
+              <div className="mt-6">
+                <div className="mb-2.5 flex items-center justify-between">
+                  <span className="text-[11px] font-semibold uppercase tracking-[0.18em] text-primary">
+                    Ring Size{size && <span className="ml-2 font-normal normal-case tracking-normal text-muted">— {size}</span>}
+                  </span>
+                  <Link to="/contact" className="text-[12px] text-accent-dark underline-offset-4 hover:underline">
                     Size Guide
                   </Link>
                 </div>
-                <div className="relative max-w-sm">
-                  <select
-                    id="ring-size"
-                    value={size}
-                    onChange={(e) => setSize(e.target.value)}
-                    className="w-full appearance-none border border-line bg-white px-4 py-3 pr-10 outline-none focus:border-accent"
-                  >
-                    {RING_SIZES.map((s) => <option key={s}>{s}</option>)}
-                  </select>
-                  <Icon
-                    name="chevronDown"
-                    size={16}
-                    className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-primary"
-                  />
+                <div className="grid grid-cols-7 gap-1.5">
+                  {RING_SIZES.map((s) => (
+                    <button
+                      key={s}
+                      onClick={() => {
+                        setSize(s);
+                        setSizeError(false);
+                      }}
+                      aria-pressed={size === s}
+                      className={cn(
+                        'rounded-md border py-1.5 text-[12px] transition-colors',
+                        size === s ? 'border-primary bg-primary text-white' : 'border-line text-primary hover:border-primary'
+                      )}
+                    >
+                      {s}
+                    </button>
+                  ))}
                 </div>
+                {sizeError && <p className="mt-2 text-[13px] text-red-600">Please choose a ring size.</p>}
               </div>
             )}
 
-            <div className="space-y-3">
-              <Button onClick={handleAdd} className="w-full sm:w-auto">
-                <Icon name="bag" size={18} />
-                {added ? 'Added to Cart ✓' : 'Add to Cart'}
-              </Button>
-              <Button to="/contact" variant="outline" full>
-                <Icon name="calendar" size={18} />
-                Book an Appointment
-              </Button>
-            </div>
-
-            <div className="mt-6 flex flex-wrap gap-x-7 gap-y-3 text-sm text-primary">
-              <button onClick={() => toggleWishlist(product.id)} className="flex items-center gap-2 hover:text-accent">
-                <Icon name="heart" size={18} filled={wished} className={wished ? 'text-red-700' : ''} />
-                {wished ? 'Added to wishlist' : 'Add to wishlist'}
+            {/* Actions */}
+            <div className="mt-6 flex gap-2.5">
+              <QtyStepper value={qty} onChange={(v) => setQty(Math.max(1, v))} />
+              <button
+                onClick={handleAdd}
+                className={cn(
+                  'flex h-11 flex-1 items-center justify-center gap-2 rounded-full text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors',
+                  added ? 'bg-emerald-700' : 'bg-primary hover:bg-accent-dark'
+                )}
+              >
+                <Icon name={added ? 'check' : 'bag'} size={16} strokeWidth={added ? '2' : '1.5'} />
+                {added ? 'Added to Bag' : 'Add to Bag'}
               </button>
               <button
-                onClick={() => {
-                  const ok = toggleCompare(product.id);
-                  setCompareFull(!ok);
-                  if (!ok) setTimeout(() => setCompareFull(false), 2500);
-                }}
-                className={cn('flex items-center gap-2 hover:text-accent', isCompared(product.id) && 'text-accent-dark')}
+                onClick={() => toggleWishlist(product.id)}
+                aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
+                className={cn(
+                  'grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors',
+                  wished ? 'border-red-200 bg-red-50 text-red-600' : 'border-line text-primary hover:border-primary'
+                )}
               >
-                <Icon name="compare" size={18} />
-                {compareFull ? 'Compare list is full (max 4)' : isCompared(product.id) ? 'Added to compare' : 'Compare'}
-              </button>
-              <button onClick={handleShare} className="flex items-center gap-2 hover:text-accent">
-                <Icon name="share" size={18} />
-                {copied ? 'Link copied' : 'Share'}
+                <Icon name="heart" size={17} filled={wished} />
               </button>
             </div>
+            {added && (
+              <p className="mt-3 animate-fade-up text-[13px] text-muted">
+                {qty} × {product.name}
+                {isRing && size && ` (size ${size})`} added.{' '}
+                <Link to="/cart" className="font-medium text-accent-dark underline-offset-4 hover:underline">
+                  View bag →
+                </Link>
+              </p>
+            )}
 
-            <div className="mt-8 border-b border-line">
+            <Link
+              to="/contact"
+              className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-full border border-primary text-[12px] font-semibold uppercase tracking-[0.18em] text-primary transition-colors hover:bg-primary hover:text-white"
+            >
+              <Icon name="calendar" size={16} />
+              Book an Appointment
+            </Link>
+
+            <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-primary">
+              <button onClick={handleCompare} className={cn('flex items-center gap-2 hover:text-accent-dark', compared && 'text-accent-dark')}>
+                <Icon name="compare" size={16} />
+                {compareFull ? 'Compare list is full (max 4)' : compared ? 'Added to compare' : 'Compare'}
+              </button>
+              <button onClick={handleShare} className="flex items-center gap-2 hover:text-accent-dark">
+                <Icon name="share" size={16} />
+                {copied ? 'Link copied' : 'Share'}
+              </button>
+              <a href={`tel:${SITE.phone.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-accent-dark">
+                <Icon name="phone" size={16} />
+                Ask an expert
+              </a>
+            </div>
+
+            {/* Trust */}
+            <ul className="mt-6 grid grid-cols-3 gap-2">
+              {TRUST.map((t) => (
+                <li key={t.title} className="rounded-lg border border-line p-2.5 text-center">
+                  <Icon name={t.icon} size={17} className="mx-auto text-accent-dark" />
+                  <p className="mt-1.5 text-[11px] font-semibold text-primary">{t.title}</p>
+                  <p className="text-[11px] text-muted">{t.text}</p>
+                </li>
+              ))}
+            </ul>
+
+            {/* Details */}
+            <div className="mt-6 border-t border-line">
               <Accordion title="Specifications" defaultOpen>
-                <dl className="text-sm">
-                  {specs.map(([term, value]) => (
-                    <div key={term} className="grid grid-cols-[140px_1fr] gap-4 border-b border-line py-3 last:border-0">
-                      <dt className="font-medium text-primary">{term}</dt>
-                      <dd className="text-right text-muted">{value}</dd>
+                <dl className="overflow-hidden rounded-lg border border-line text-[13px]">
+                  {specs.map(([term, value], i) => (
+                    <div key={term} className={cn('flex justify-between gap-4 px-3.5 py-2.5', i % 2 === 0 && 'bg-soft/60')}>
+                      <dt className="text-muted">{term}</dt>
+                      <dd className="text-right font-medium text-primary">{value}</dd>
                     </div>
                   ))}
                 </dl>
               </Accordion>
               <Accordion title="Shipping & Returns">
-                <p className="text-sm text-muted">
-                  Complimentary fully insured shipping. Made-to-order pieces ship within 2–3 weeks. Returns and
-                  exchanges are accepted within 30 days in original condition.
+                <p className="text-[14px] leading-relaxed text-muted">
+                  Complimentary, fully insured shipping on orders over {formatPrice(SITE.freeShippingThreshold)}. In-stock pieces
+                  ship within 2 business days; made-to-order pieces within 2–3 weeks. Returns and exchanges are accepted
+                  within 30 days in original condition.
                 </p>
               </Accordion>
               <Accordion title="Care & Warranty">
-                <p className="text-sm text-muted">
-                  Every piece includes a lifetime warranty with complimentary cleaning, prong checks and polishing.
-                  Store separately and avoid contact with harsh chemicals.
+                <p className="text-[14px] leading-relaxed text-muted">
+                  Every piece includes a lifetime warranty with complimentary cleaning, prong checks and polishing. Store
+                  each piece separately and avoid contact with harsh chemicals.
                 </p>
               </Accordion>
             </div>
-
-            <ul className="mt-6 grid gap-2.5 text-sm text-muted sm:grid-cols-3">
-              {[
-                ['truck', 'Free insured shipping'],
-                ['refresh', '30-day returns'],
-                ['shield', 'Lifetime warranty'],
-              ].map(([icon, text]) => (
-                <li key={text} className="flex items-center gap-2">
-                  <Icon name={icon} size={18} className="text-accent" /> {text}
-                </li>
-              ))}
-            </ul>
           </div>
         </div>
       </div>
 
       {related.length > 0 && (
-        <section className="section bg-soft">
+        <section className="bg-soft py-14 lg:py-20">
           <div className="container">
-            <h2 className="mb-9 text-center text-4xl">You May Also Like</h2>
-            <div className="grid grid-cols-2 gap-5 lg:grid-cols-4 lg:gap-7">
-              {related.map((p) => <ProductCard key={p.id} product={p} />)}
+            <div className="mb-10 text-center">
+              <span className="inline-flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent-dark">
+                <span className="h-px w-10 bg-accent" />
+                More {category?.name}
+                <span className="h-px w-10 bg-accent" />
+              </span>
+              <h2 className="mt-3 text-[34px] md:text-[44px]">
+                You May Also <em className="text-accent-dark">Like</em>
+              </h2>
+            </div>
+            <div className="grid grid-cols-2 gap-x-4 gap-y-9 lg:grid-cols-4 lg:gap-x-6">
+              {related.map((p) => (
+                <ProductCard key={p.id} product={p} />
+              ))}
             </div>
           </div>
         </section>
