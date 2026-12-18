@@ -1,11 +1,11 @@
 import { jewelryImage } from '../utils/helpers';
 
 export const CATEGORIES = [
-  { slug: 'engagement-rings', name: 'Engagement Rings', image: jewelryImage('1605100804763-247f67b3557e', 1000, 1000) },
-  { slug: 'wedding-bands', name: 'Wedding Bands', image: jewelryImage('1543294001-f7cd5d7fb516', 1000, 1000) },
-  { slug: 'earrings', name: 'Earrings', image: jewelryImage('1617038220319-276d3cfab638', 1000, 1000) },
-  { slug: 'necklaces', name: 'Necklaces', image: jewelryImage('1599643478518-a784e5dc4c8f', 1000, 1000) },
-  { slug: 'bracelets', name: 'Bracelets', image: jewelryImage('1611591437281-460bfbe1220a', 1000, 1000) },
+  { slug: 'engagement-rings', name: 'Engagement Rings', image: jewelryImage('1605100804763-247f67b3557e', 1000, 1000), description: 'Solitaires, halos and three-stone designs set with certified diamonds, made for the moment you ask.' },
+  { slug: 'wedding-bands', name: 'Wedding Bands', image: jewelryImage('1543294001-f7cd5d7fb516', 1000, 1000), description: 'Classic, eternity and diamond bands crafted to be worn every day, for a lifetime.' },
+  { slug: 'earrings', name: 'Earrings', image: jewelryImage('1617038220319-276d3cfab638', 1000, 1000), description: 'Diamond studs, hoops and drops that add a quiet sparkle to every look.' },
+  { slug: 'necklaces', name: 'Necklaces', image: jewelryImage('1599643478518-a784e5dc4c8f', 1000, 1000), description: 'Solitaire pendants and tennis necklaces designed to sit beautifully close to the heart.' },
+  { slug: 'bracelets', name: 'Bracelets', image: jewelryImage('1611591437281-460bfbe1220a', 1000, 1000), description: 'Tennis bracelets and pavé bangles that catch the light with every movement.' },
 ];
 
 export const getCategory = (slug) => CATEGORIES.find((c) => c.slug === slug);
@@ -26,3 +26,15 @@ export const DIAMOND_SHAPES = [
   { name: 'Trillion', path: 'M24 6l18 32H6z' },
   { name: 'Baguette', path: 'M15 5h18v38H15z' },
 ];
+
+// Engagement ring styles (home "Shop By Ring Style" + /ring-styles/:style page)
+export const RING_STYLES = [
+  { slug: 'solitaire', name: 'Solitaire', text: 'One stone, pure elegance', photo: '1598560917807-1bae44bd2be8', description: 'A single brilliant diamond on a clean band — the timeless choice that lets the stone speak for itself.' },
+  { slug: 'halo', name: 'Halo', text: 'A circle of extra sparkle', photo: '1603561591411-07134e71a2a9', description: 'A frame of smaller diamonds around the centre stone adds brilliance and makes it look even larger.' },
+  { slug: 'split-shank', name: 'Split Shank', text: 'A band that parts in two', photo: '1605100804763-247f67b3557e', description: 'The band divides as it reaches the centre stone, creating an open, dramatic and modern silhouette.' },
+  { slug: 'vintage', name: 'Vintage', text: 'Timeless, detailed charm', photo: '1611955167811-4711904bb9f8', description: 'Milgrain edges, filigree and clustered stones inspired by the romance of the Art Deco and Edwardian eras.' },
+  { slug: 'stackable', name: 'Stackable', text: 'Mix, match & layer', photo: '1543294001-f7cd5d7fb516', description: 'Slim, sparkling bands designed to be worn together — stack them with your engagement ring or on their own.' },
+  { slug: 'cocktail', name: 'Cocktail', text: 'Bold statement stones', photo: '1602751584552-8ba73aad10e1', description: 'Larger, bolder designs with standout stones for the moments you want your ring to be noticed.' },
+];
+
+export const getRingStyle = (slug) => RING_STYLES.find((s) => s.slug === slug);

@@ -1,14 +1,9 @@
+import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon/Icon';
-import { useCart } from '../../../context/CartContext';
+import { MAX_COMPARE, useCart } from '../../../context/CartContext';
+import { METAL_COLORS } from '../../../data/products';
 import { formatPrice, cn } from '../../../utils/helpers';
-
-const METAL_COLORS = {
-  Platinum: '#d9d9dc',
-  'White Gold': '#e8e6e1',
-  'Yellow Gold': '#d4af61',
-  'Rose Gold': '#e2a98f',
-};
 
 const BADGE_STYLES = {
   Bestseller: 'bg-accent text-white',
@@ -16,8 +11,16 @@ const BADGE_STYLES = {
 };
 
 export default function ProductCard({ product }) {
-  const { toggleWishlist, isWishlisted } = useCart();
+  const { toggleWishlist, isWishlisted, toggleCompare, isCompared } = useCart();
+  const [compareFull, setCompareFull] = useState(false);
   const wished = isWishlisted(product.id);
+  const compared = isCompared(product.id);
+
+  const handleCompare = () => {
+    if (toggleCompare(product.id)) return;
+    setCompareFull(true);
+    setTimeout(() => setCompareFull(false), 2200);
+  };
 
   return (
     <article className="group flex flex-col">
@@ -60,6 +63,28 @@ export default function ProductCard({ product }) {
           <Icon name="heart" size={17} filled={wished} />
         </button>
 
+        <button
+          onClick={handleCompare}
+          aria-label={compared ? 'Remove from compare' : 'Add to compare'}
+          aria-pressed={compared}
+          title={compared ? 'Remove from compare' : 'Add to compare'}
+          className={cn(
+            'absolute right-3 top-14 grid h-9 w-9 place-items-center rounded-full shadow-sm backdrop-blur transition-all duration-300 hover:scale-110',
+            compared ? 'bg-primary text-accent' : 'bg-white/90 text-primary hover:text-accent-dark'
+          )}
+        >
+          <Icon name="compare" size={17} />
+        </button>
+
+        {/* Shown briefly when the compare list already holds the maximum */}
+        <span
+          className={cn(
+            'pointer-events-none absolute inset-x-3 bottom-3 rounded-full bg-primary/90 py-2 text-center text-[12px] text-white backdrop-blur transition-all duration-300',
+            compareFull ? 'translate-y-0 opacity-100' : 'translate-y-2 opacity-0'
+          )}
+        >
+          You can compare up to {MAX_COMPARE} pieces
+        </span>
       </div>
 
       <div className="px-1 pt-4">
@@ -67,7 +92,7 @@ export default function ProductCard({ product }) {
           <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-muted">
             <span
               className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
-              style={{ backgroundColor: METAL_COLORS[product.metal] }}
+              style={{ background: METAL_COLORS[product.metal] }}
             />
             {product.metal}
           </span>

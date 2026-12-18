@@ -49,7 +49,7 @@ export default function Testimonials() {
 
         {/* Cards */}
         <div className="grid gap-5 md:grid-cols-3 lg:gap-6">
-          {TESTIMONIALS.map((t, i) => (
+          {TESTIMONIALS.slice(0, 3).map((t, i) => (
             <figure
               key={t.id}
               className={cn(

@@ -27,6 +27,9 @@ function Logo() {
   );
 }
 
+const linkLabel = (link) => (typeof link === 'string' ? link : link.label);
+const linkTo = (link, item) => (typeof link === 'string' ? item.to : link.to);
+
 function MegaMenu({ item }) {
   return (
     // Outer wrapper keeps a hover "bridge" (pt-3) between the nav link and the floating panel
@@ -60,13 +63,13 @@ function MegaMenu({ item }) {
                 </h4>
                 <ul>
                   {col.links.map((link) => (
-                    <li key={link}>
+                    <li key={linkLabel(link)}>
                       <Link
-                        to={item.to}
+                        to={linkTo(link, item)}
                         className="group/link flex items-center py-1 font-heading text-[19px] font-medium text-primary transition-colors hover:text-accent-dark"
                       >
                         <span className="mr-0 h-px w-0 bg-accent transition-all duration-300 group-hover/link:mr-2.5 group-hover/link:w-4" />
-                        {link}
+                        {linkLabel(link)}
                       </Link>
                     </li>
                   ))}
@@ -98,6 +101,8 @@ export default function Header() {
   const [searchOpen, setSearchOpen] = useState(false);
   const [expanded, setExpanded] = useState(null);
   const [scrolled, setScrolled] = useState(false);
+  // Mega menu is hidden right after a link in it is clicked, until the mouse leaves that nav item
+  const [menuClosed, setMenuClosed] = useState(false);
   const searchRef = useRef(null);
   const { cartCount, wishlist } = useCart();
   const { pathname } = useLocation();
@@ -157,7 +162,17 @@ export default function Header() {
           <nav aria-label="Main" className="hidden h-full xl:block">
             <ul className="flex h-full items-center gap-8">
               {MAIN_NAV.map((item) => (
-                <li key={item.label} className="group flex h-full items-center">
+                <li
+                  key={item.label}
+                  className="group flex h-full items-center"
+                  onMouseLeave={() => setMenuClosed(false)}
+                  onClick={(e) => {
+                    const link = e.target.closest('a');
+                    if (!link) return;
+                    setMenuClosed(true);
+                    link.blur(); // otherwise focus-within keeps the menu open
+                  }}
+                >
                   <NavLink
                     to={item.to}
                     className={({ isActive }) =>
@@ -170,7 +185,7 @@ export default function Header() {
                   >
                     {item.label}
                   </NavLink>
-                  {item.columns && <MegaMenu item={item} />}
+                  {item.columns && !menuClosed && <MegaMenu item={item} />}
                 </li>
               ))}
             </ul>
@@ -272,8 +287,8 @@ export default function Header() {
                       <div key={col.title}>
                         <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide3 text-accent">{col.title}</p>
                         {col.links.map((link) => (
-                          <Link key={link} to={item.to} className="block py-1 text-sm text-muted hover:text-primary">
-                            {link}
+                          <Link key={linkLabel(link)} to={linkTo(link, item)} className="block py-1 text-sm text-muted hover:text-primary">
+                            {linkLabel(link)}
                           </Link>
                         ))}
                       </div>

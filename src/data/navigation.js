@@ -1,9 +1,12 @@
+import { RING_STYLES } from './categories';
+
+// A column link is either a label (goes to the menu item's page) or { label, to }
 export const MAIN_NAV = [
   {
     label: 'Engagement Rings',
     to: '/shop/engagement-rings',
     columns: [
-      { title: 'By Style', links: ['Solitaire', 'Halo', 'Three Stone', 'Hidden Halo', 'Vintage'] },
+      { title: 'By Style', links: RING_STYLES.map((st) => ({ label: st.name, to: `/ring-styles/${st.slug}` })) },
       { title: 'By Metal', links: ['Platinum', 'White Gold', 'Yellow Gold', 'Rose Gold'] },
     ],
   },

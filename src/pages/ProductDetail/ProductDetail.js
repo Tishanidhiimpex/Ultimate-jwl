@@ -31,12 +31,12 @@ export default function ProductDetail() {
   const { slug } = useParams();
   const navigate = useNavigate();
   const product = getProductBySlug(slug);
-  const { addToCart, toggleWishlist, isWishlisted } = useCart();
+  const { addToCart, toggleWishlist, isWishlisted, toggleCompare, isCompared } = useCart();
 
   const [activeImage, setActiveImage] = useState(0);
   const [size, setSize] = useState(RING_SIZES[0]);
   const [added, setAdded] = useState(false);
-  const [compared, setCompared] = useState(false);
+  const [compareFull, setCompareFull] = useState(false);
   const [copied, setCopied] = useState(false);
   const [search, setSearch] = useState('');
 
@@ -44,7 +44,7 @@ export default function ProductDetail() {
   useEffect(() => {
     setActiveImage(0);
     setSize(RING_SIZES[0]);
-    setCompared(false);
+    setCompareFull(false);
   }, [slug]);
 
   if (!product) return <NotFound />;
@@ -229,9 +229,16 @@ export default function ProductDetail() {
                 <Icon name="heart" size={18} filled={wished} className={wished ? 'text-red-700' : ''} />
                 {wished ? 'Added to wishlist' : 'Add to wishlist'}
               </button>
-              <button onClick={() => setCompared((c) => !c)} className="flex items-center gap-2 hover:text-accent">
+              <button
+                onClick={() => {
+                  const ok = toggleCompare(product.id);
+                  setCompareFull(!ok);
+                  if (!ok) setTimeout(() => setCompareFull(false), 2500);
+                }}
+                className={cn('flex items-center gap-2 hover:text-accent', isCompared(product.id) && 'text-accent-dark')}
+              >
                 <Icon name="compare" size={18} />
-                {compared ? 'Added to compare' : 'Compare'}
+                {compareFull ? 'Compare list is full (max 4)' : isCompared(product.id) ? 'Added to compare' : 'Compare'}
               </button>
               <button onClick={handleShare} className="flex items-center gap-2 hover:text-accent">
                 <Icon name="share" size={18} />

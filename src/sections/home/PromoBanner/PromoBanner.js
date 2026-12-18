@@ -47,7 +47,7 @@ export default function PromoBanner() {
   }, []);
 
   return (
-    <section className="pb-14 lg:pb-20">
+    <section className="py-14 lg:py-20">
       <div ref={ref} className="container grid gap-5 md:grid-cols-2 lg:h-[460px] lg:gap-6">
         {PROMOS.map((promo, i) => (
           <Link

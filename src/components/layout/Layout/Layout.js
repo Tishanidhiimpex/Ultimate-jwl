@@ -3,6 +3,7 @@ import { Outlet, useLocation } from 'react-router-dom';
 import AnnouncementBar from '../AnnouncementBar/AnnouncementBar';
 import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
+import CompareBar from '../CompareBar/CompareBar';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -20,6 +21,7 @@ export default function Layout() {
         <Outlet />
       </main>
       <Footer />
+      <CompareBar />
     </>
   );
 }

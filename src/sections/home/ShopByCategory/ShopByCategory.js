@@ -6,14 +6,6 @@ import { cn } from '../../../utils/helpers';
 
 const SLIDE_DURATION = 3000; // ms each category stays on the large card
 
-const DESCRIPTIONS = {
-  'engagement-rings': 'Solitaires, halos and three-stone designs set with certified diamonds, made for the moment you ask.',
-  'wedding-bands': 'Classic, eternity and diamond bands crafted to be worn every day, for a lifetime.',
-  earrings: 'Diamond studs, hoops and drops that add a quiet sparkle to every look.',
-  necklaces: 'Solitaire pendants and tennis necklaces designed to sit beautifully close to the heart.',
-  bracelets: 'Tennis bracelets and pavé bangles that catch the light with every movement.',
-};
-
 const SHORT = {
   'wedding-bands': 'Classic and diamond bands',
   earrings: 'Studs, hoops and drops',
@@ -207,7 +199,7 @@ export default function ShopByCategory() {
                     {current.name}
                   </h3>
                   <span className="mt-2 block h-px w-8 bg-accent transition-all duration-500 group-hover:w-20" />
-                  <p className="mt-3 max-w-sm text-[15px] text-white/80">{DESCRIPTIONS[current.slug]}</p>
+                  <p className="mt-3 max-w-sm text-[15px] text-white/80">{current.description}</p>
                   <span className="mt-5 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-primary transition-colors duration-300 group-hover:bg-accent group-hover:text-white">
                     Explore Collection{' '}
                     <Icon name="arrowRight" size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
