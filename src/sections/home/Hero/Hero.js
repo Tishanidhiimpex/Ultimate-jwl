@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import Button from '../../../components/common/Button/Button';
 import { jewelryImage } from '../../../utils/helpers';
 
@@ -5,12 +6,36 @@ import { jewelryImage } from '../../../utils/helpers';
 const HERO_IMAGE = jewelryImage('1529634597503-139d3726fed5', 1920, 1100);
 
 export default function Hero() {
+  const heroRef = useRef(null);
+  const [height, setHeight] = useState(null);
+
+  // Fill exactly the rest of the screen below the announcement bar + header,
+  // whatever the screen size (re-measured on resize).
+  useEffect(() => {
+    const fit = () => {
+      const el = heroRef.current;
+      if (!el) return;
+      const top = el.getBoundingClientRect().top + window.scrollY;
+      setHeight(Math.max(window.innerHeight - top, 480));
+    };
+    fit();
+    window.addEventListener('resize', fit);
+    return () => window.removeEventListener('resize', fit);
+  }, []);
+
   return (
-    <section className="relative flex min-h-[85vh] items-center overflow-hidden bg-primary text-white">
-      <img
-        src={HERO_IMAGE}
-        alt="Couple's hands with wedding rings"
-        className="absolute inset-0 h-full w-full object-cover"
+    <section
+      ref={heroRef}
+      style={height ? { minHeight: height } : undefined}
+      className="relative flex min-h-[85vh] items-center overflow-hidden bg-primary text-white"
+    >
+      {/* Fixed background: the photo stays in place while the content scrolls over it.
+          Phones (esp. iOS) don't support fixed backgrounds, so it scrolls normally there. */}
+      <div
+        role="img"
+        aria-label="Couple's hands with wedding rings"
+        className="absolute inset-0 bg-cover bg-center bg-scroll md:bg-fixed"
+        style={{ backgroundImage: `url(${HERO_IMAGE})` }}
       />
       {/* Soft dark tint on the left only, so the text reads clearly and the photo stays bright */}
       <div className="absolute inset-0 bg-gradient-to-r from-black/65 via-black/30 to-transparent" />
