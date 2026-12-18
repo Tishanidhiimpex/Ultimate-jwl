@@ -3,7 +3,7 @@ import SectionHeading from '../../components/common/SectionHeading/SectionHeadin
 import Button from '../../components/common/Button/Button';
 import { SITE } from '../../constants/site';
 
-const INITIAL = { name: '', email: '', phone: '', message: '' };
+const INITIAL = { name: '', phone: '', email: '', company: '', subject: '', message: '' };
 
 export default function Contact() {
   const [form, setForm] = useState(INITIAL);
@@ -19,10 +19,22 @@ export default function Contact() {
   };
 
   const details = [
-    ['Visit Our Showroom', SITE.address],
-    ['Call Us', <a href={`tel:${SITE.phone.replace(/\s/g, '')}`}>{SITE.phone}</a>],
-    ['Email', <a href={`mailto:${SITE.email}`}>{SITE.email}</a>],
-    ['Hours', 'Mon – Sat: 10:00 AM – 7:00 PM'],
+    ['Stores', SITE.address],
+    [
+      'Hours',
+      SITE.hours.map((h) => (
+        <span key={h.days} className="block">
+          {h.days}: {h.time}
+        </span>
+      )),
+    ],
+    [
+      'Contact',
+      <>
+        <a href={`tel:${SITE.phone.replace(/\s/g, '')}`} className="block">{SITE.phone}</a>
+        <a href={`mailto:${SITE.email}`} className="block">{SITE.email}</a>
+      </>,
+    ],
   ];
 
   return (
@@ -30,8 +42,8 @@ export default function Contact() {
       <div className="container">
         <SectionHeading
           eyebrow="We're Here To Help"
-          title="Book a Consultation"
-          subtitle="Questions about a piece, sizing or a custom design? Our jewelry specialists will get back to you within one business day."
+          title="Contact Us"
+          subtitle="Contact us about anything related to our company or services. We'll do our best to get back to you as soon as possible."
         />
         <div className="grid gap-16 md:grid-cols-[1fr_2fr]">
           <aside className="space-y-5 bg-soft p-9">
@@ -50,12 +62,14 @@ export default function Contact() {
           ) : (
             <form className="grid content-start gap-4" onSubmit={handleSubmit}>
               <div className="grid gap-4 md:grid-cols-2">
-                <input name="name" placeholder="Full name" required value={form.name} onChange={handleChange} className="form-field" />
-                <input name="email" type="email" placeholder="Email" required value={form.email} onChange={handleChange} className="form-field" />
+                <input name="name" placeholder="Name *" required value={form.name} onChange={handleChange} className="form-field" />
+                <input name="phone" type="tel" placeholder="Phone Number" value={form.phone} onChange={handleChange} className="form-field" />
+                <input name="email" type="email" placeholder="Email *" required value={form.email} onChange={handleChange} className="form-field" />
+                <input name="company" placeholder="Company" value={form.company} onChange={handleChange} className="form-field" />
               </div>
-              <input name="phone" type="tel" placeholder="Phone (optional)" value={form.phone} onChange={handleChange} className="form-field" />
-              <textarea name="message" rows="6" placeholder="How can we help?" required value={form.message} onChange={handleChange} className="form-field resize-y" />
-              <Button type="submit" className="justify-self-start">Send Message</Button>
+              <input name="subject" placeholder="Subject *" required value={form.subject} onChange={handleChange} className="form-field" />
+              <textarea name="message" rows="6" placeholder="Question *" required value={form.message} onChange={handleChange} className="form-field resize-y" />
+              <Button type="submit" className="justify-self-start">Submit</Button>
             </form>
           )}
         </div>

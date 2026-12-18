@@ -189,3 +189,16 @@
   0% { transform: translateX(-100%); }
   100% { transform: translateX(400%); }
 }
+
+/* Line icon draws itself, stroke by stroke (Transparency emblem centre) */
+.draw-icon svg :is(path, circle, rect, line):not([stroke-dasharray]) {
+  stroke-dasharray: 160;
+  stroke-dashoffset: 160;
+  animation: icon-draw 1.6s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+}
+@keyframes icon-draw {
+  to { stroke-dashoffset: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .draw-icon svg :is(path, circle, rect, line):not([stroke-dasharray]) { animation: none; stroke-dashoffset: 0; }
+}

@@ -29,7 +29,10 @@ export default function Footer() {
             <span className="mt-2 block text-[10px] uppercase tracking-[0.4em] text-accent">{SITE.tagline}</span>
           </Link>
           <p className="mt-5 max-w-xs leading-relaxed text-white/60">
-            Ethically sourced, certified diamonds crafted into timeless jewelry for every milestone.
+            <span className="text-white/80">{SITE.sisterBrand.name}, our sister brand.</span> {SITE.sisterBrand.text}{' '}
+            <a href={SITE.sisterBrand.url} target="_blank" rel="noreferrer" className="text-accent transition-colors hover:text-champagne">
+              Visit {SITE.sisterBrand.name}
+            </a>
           </p>
 
           <ul className="mt-6 flex gap-2.5">
@@ -37,6 +40,8 @@ export default function Footer() {
               <li key={s.label}>
                 <a
                   href={s.href}
+                  target="_blank"
+                  rel="noreferrer"
                   aria-label={s.label}
                   className="grid h-10 w-10 place-items-center rounded-full border border-white/15 bg-white/[0.04] text-white/80 transition-all duration-500 hover:-translate-y-1 hover:border-accent hover:bg-accent hover:text-noir hover:shadow-[0_10px_30px_-8px_rgba(184,151,90,0.7)]"
                 >
@@ -54,6 +59,10 @@ export default function Footer() {
             <ul className="mt-5 space-y-2.5">
               {col.links.map((link) => (
                 <li key={link.label}>
+                  {/* Rows without a link (store hours) are plain text */}
+                  {!link.to ? (
+                    <span className="text-white/70">{link.label}</span>
+                  ) : (
                   <Link
                     to={link.to}
                     className="group inline-flex items-center gap-0 text-white/70 transition-all duration-300 hover:gap-2 hover:text-champagne"
@@ -61,6 +70,7 @@ export default function Footer() {
                     <span className="h-px w-0 bg-accent transition-all duration-300 group-hover:w-3" />
                     {link.label}
                   </Link>
+                  )}
                 </li>
               ))}
             </ul>
@@ -92,8 +102,9 @@ export default function Footer() {
       <div className="container relative mt-8 flex flex-col items-center justify-between gap-4 border-t border-white/10 py-5 text-[13px] text-white/50 sm:flex-row">
         <p>&copy; {year} {SITE.name}. All rights reserved.</p>
         <div className="flex items-center gap-6">
-          <Link to="/about" className="transition-colors hover:text-champagne">Privacy Policy</Link>
-          <Link to="/about" className="transition-colors hover:text-champagne">Terms of Service</Link>
+          <a href={SITE.sisterBrand.url} target="_blank" rel="noreferrer" className="transition-colors hover:text-champagne">
+            Our sister brand: {SITE.sisterBrand.name}
+          </a>
           <button
             onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
             aria-label="Back to top"

@@ -15,7 +15,7 @@ export default function ShopByStyle() {
       {/* Soft spotlight behind the row */}
       <div className="pointer-events-none absolute left-1/2 top-1/2 h-[460px] w-[960px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent/10 blur-[130px]" />
 
-      <div className="container relative">
+      <div className="relative mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12">
         <div className="mb-14 text-center lg:mb-20">
           <Reveal variant="fade" className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide4 text-accent">
             <span className="h-px w-10 bg-accent" />
@@ -30,7 +30,7 @@ export default function ShopByStyle() {
         </div>
 
         {/* On large screens the circles sit on a gentle wave */}
-        <ul ref={listRef} className="grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-6">
+        <ul ref={listRef} className="grid grid-cols-2 gap-x-5 gap-y-12 sm:grid-cols-3 lg:grid-cols-6 lg:gap-x-8">
           {RING_STYLES.map((style, i) => (
             <li
               key={style.name}
@@ -38,7 +38,7 @@ export default function ShopByStyle() {
               style={{ animationDelay: `${i * 120}ms` }}
             >
               <Link to={`/ring-styles/${style.slug}`} className="group flex flex-col items-center text-center">
-                <span className="relative block w-full max-w-[190px]">
+                <span className="relative block w-full max-w-[240px]">
                   {/* Orbit: dashed ring + gold dot circle the photo on hover */}
                   <span className="absolute -inset-3 rounded-full border border-dashed border-accent/0 transition-colors duration-500 group-hover:animate-spin-slow group-hover:border-accent/50">
                     <span className="absolute left-1/2 top-0 h-2 w-2 -translate-x-1/2 -translate-y-1/2 rounded-full bg-accent opacity-0 shadow-[0_0_12px_rgba(230,207,156,0.9)] transition-opacity duration-500 group-hover:opacity-100" />
@@ -53,10 +53,10 @@ export default function ShopByStyle() {
                   </span>
                 </span>
 
-                <span className="mt-7 font-heading text-[24px] font-normal text-white transition-colors group-hover:text-champagne">
+                <span className="mt-7 font-heading text-[26px] font-normal text-white transition-colors group-hover:text-champagne">
                   {style.name}
                 </span>
-                <span className="mt-1 text-[13px] text-white/50">{style.text}</span>
+                <span className="mt-1 text-[14px] text-white/50">{style.text}</span>
                 <span className="mt-3 flex translate-y-1 items-center gap-1.5 text-[11px] font-semibold uppercase tracking-[0.18em] text-accent opacity-0 transition-all duration-300 group-hover:translate-y-0 group-hover:opacity-100">
                   Explore <Icon name="arrowRight" size={13} />
                 </span>

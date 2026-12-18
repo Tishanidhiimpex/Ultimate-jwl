@@ -1,3 +1,5 @@
+import { SITE } from '../constants/site';
+
 import { RING_STYLES } from './categories';
 
 // A column link is either a label (goes to the menu item's page) or { label, to }
@@ -49,21 +51,19 @@ export const FOOTER_NAV = [
     ],
   },
   {
-    title: 'Customer Care',
+    title: 'Terms & Conditions',
     links: [
-      { label: 'Contact Us', to: '/contact' },
-      { label: 'Shipping & Returns', to: '/contact' },
-      { label: 'Ring Size Guide', to: '/contact' },
-      { label: 'Lifetime Warranty', to: '/contact' },
+      { label: 'Shipping & Pickup', to: '/contact' },
+      { label: 'Returns & Exchanges', to: '/contact' },
+      { label: 'Warranty, Care & Sizing', to: '/contact' },
+      { label: 'Diamond Standards', to: '/about' },
+      { label: 'Terms and Conditions', to: '/contact' },
+      { label: 'Privacy Policy', to: '/contact' },
     ],
   },
+  // Store hours: plain text rows (no link), filled from SITE.hours
   {
-    title: 'Company',
-    links: [
-      { label: 'About Us', to: '/about' },
-      { label: 'Our Craftsmanship', to: '/about' },
-      { label: 'Conflict-Free Promise', to: '/about' },
-      { label: 'Careers', to: '/about' },
-    ],
+    title: 'Store Hours',
+    links: SITE.hours.map((h) => ({ label: `${h.days}: ${h.time}` })),
   },
 ];

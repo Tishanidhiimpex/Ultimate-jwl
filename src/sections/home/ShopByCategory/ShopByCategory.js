@@ -78,7 +78,7 @@ export default function ShopByCategory() {
         Discover
       </span>
 
-      <div className="container relative">
+      <div className="relative mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12">
         {/* Heading: title left, link right */}
         <div className="mb-12 flex flex-col gap-8 md:flex-row md:items-end md:justify-between">
           <div>
@@ -114,7 +114,7 @@ export default function ShopByCategory() {
         </div>
 
         {/* Bento grid: rotating feature + four tiles */}
-        <div ref={gridRef} className="grid grid-cols-2 gap-4 lg:h-[560px] lg:grid-cols-4 lg:grid-rows-2 lg:gap-5">
+        <div ref={gridRef} className="grid grid-cols-2 gap-3 lg:h-[480px] lg:grid-cols-4 lg:grid-rows-2 lg:gap-4">
           {/* ---------- Large rotating card ---------- */}
           <div
             onMouseEnter={() => setPaused(true)}
@@ -122,7 +122,7 @@ export default function ShopByCategory() {
             style={curtain(100).style}
             className={cn(
               curtain(100).className,
-              'group relative col-span-2 aspect-[4/3] overflow-hidden rounded-2xl bg-black lg:row-span-2 lg:aspect-auto'
+              'group relative col-span-2 aspect-[16/10] overflow-hidden rounded-2xl bg-black lg:row-span-2 lg:aspect-auto'
             )}
           >
             <Link to={`/shop/${current.slug}`} className="absolute inset-0" aria-label={`Shop ${current.name}`}>
@@ -157,7 +157,7 @@ export default function ShopByCategory() {
                 {pad(active)} <span className="text-white/50">/ {pad(CATEGORIES.length - 1)}</span>
               </span>
 
-              <span className="absolute right-5 top-5 grid h-11 w-11 place-items-center rounded-full bg-white text-noir shadow-lg transition-all duration-500 group-hover:rotate-[-45deg] group-hover:scale-110 group-hover:bg-accent">
+              <span className="absolute right-4 top-4 grid h-10 w-10 place-items-center rounded-full bg-white text-noir shadow-lg transition-all duration-500 group-hover:rotate-[-45deg] group-hover:scale-110 group-hover:bg-accent">
                 <Icon name="arrowRight" size={18} />
               </span>
 
@@ -165,22 +165,22 @@ export default function ShopByCategory() {
               <div
                 style={{ transitionDelay: wait(900) }}
                 className={cn(
-                  'absolute inset-x-0 bottom-0 p-6 pb-12 text-white transition-all duration-700 ease-out lg:p-9 lg:pb-14',
+                  'absolute inset-x-0 bottom-0 p-5 pb-10 text-white transition-all duration-700 ease-out lg:p-7 lg:pb-11',
                   visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                 )}
               >
                 <div key={active} className="animate-fade-up-slow">
-                  <span className="mb-4 inline-flex items-center gap-2 rounded-full border border-accent/60 bg-black/30 px-3 py-1 text-[10px] font-medium uppercase tracking-wide3 text-accent backdrop-blur">
+                  <span className="mb-3 inline-flex items-center gap-2 rounded-full border border-accent/60 bg-black/30 px-3 py-1 text-[10px] font-medium uppercase tracking-wide3 text-accent backdrop-blur">
                     <span className="relative flex h-1.5 w-1.5">
                       <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent opacity-75" />
                       <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-accent" />
                     </span>
                     {active === 0 ? 'Most Loved' : 'Featured'}
                   </span>
-                  <h3 className="font-heading text-[clamp(30px,3.2vw,46px)] font-light leading-tight text-white">{current.name}</h3>
+                  <h3 className="font-heading text-[clamp(26px,2.5vw,36px)] font-light leading-tight text-white">{current.name}</h3>
                   <span className="mt-2 block h-px w-8 bg-accent transition-all duration-500 group-hover:w-20" />
-                  <p className="mt-3 max-w-sm text-[15px] text-white/70">{current.description}</p>
-                  <span className="mt-6 inline-flex items-center gap-2 rounded-full bg-white px-6 py-3 text-[11px] font-semibold uppercase tracking-[0.18em] text-noir transition-colors duration-300 group-hover:bg-accent">
+                  <p className="mt-2 max-w-sm text-[14px] text-white/70">{current.description}</p>
+                  <span className="mt-4 inline-flex items-center gap-2 rounded-full bg-white px-5 py-2.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-noir transition-colors duration-300 group-hover:bg-accent">
                     Explore Collection{' '}
                     <Icon name="arrowRight" size={14} className="transition-transform duration-300 group-hover:translate-x-1" />
                   </span>
@@ -189,7 +189,7 @@ export default function ShopByCategory() {
             </Link>
 
             {/* Progress bars (clickable) */}
-            <div className="absolute inset-x-6 bottom-5 flex gap-2 lg:inset-x-9">
+            <div className="absolute inset-x-5 bottom-4 flex gap-2 lg:inset-x-7">
               {CATEGORIES.map((cat, i) => (
                 <button
                   key={cat.slug}
@@ -225,7 +225,7 @@ export default function ShopByCategory() {
                 key={cat.slug}
                 to={`/shop/${cat.slug}`}
                 style={reveal.style}
-                className={cn(reveal.className, 'group relative block aspect-square overflow-hidden rounded-2xl bg-black lg:aspect-auto')}
+                className={cn(reveal.className, 'group relative block aspect-[4/3] overflow-hidden rounded-2xl bg-black lg:aspect-auto')}
               >
                 <div {...imageSettle(cardDelay)}>
                   <div className="h-full w-full transition-transform duration-[1400ms] ease-out group-hover:scale-110">
@@ -253,18 +253,18 @@ export default function ShopByCategory() {
                   {pad(index)}
                 </span>
 
-                <span className="absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-white text-noir shadow-lg transition-all duration-500 group-hover:rotate-[-45deg] group-hover:scale-110 group-hover:bg-accent">
+                <span className="absolute right-4 top-4 grid h-9 w-9 place-items-center rounded-full bg-white text-noir shadow-lg transition-all duration-500 group-hover:rotate-[-45deg] group-hover:scale-110 group-hover:bg-accent">
                   <Icon name="arrowRight" size={16} />
                 </span>
 
                 <div
                   style={{ transitionDelay: wait(cardDelay + 700) }}
                   className={cn(
-                    'absolute inset-x-0 bottom-0 p-5 text-white transition-all duration-700 ease-out',
+                    'absolute inset-x-0 bottom-0 p-4 text-white transition-all duration-700 ease-out',
                     visible ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0'
                   )}
                 >
-                  <h3 className="font-heading text-[22px] font-normal leading-tight text-white transition-transform duration-500 group-hover:-translate-y-1 lg:text-[27px]">
+                  <h3 className="font-heading text-[19px] font-normal leading-tight text-white transition-transform duration-500 group-hover:-translate-y-1 lg:text-[22px]">
                     {cat.name}
                   </h3>
                   <span className="mt-2 block h-px w-8 bg-accent transition-all duration-500 group-hover:w-20" />

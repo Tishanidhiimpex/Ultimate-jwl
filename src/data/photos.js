@@ -29,6 +29,28 @@ export const PRODUCT_PHOTOS = {
   23: ["/img/products/EB14Y45750RD70P/1.webp","/img/products/EB14Y45750RD70P/2.webp","/img/products/EB14Y45750RD70P/3.webp","/img/products/EB14Y45750RD70P/4.webp"], // 0.74 ct Round 3/4 Band Eternity Band
   24: ["/img/products/RG14WSPPS300P/1.webp","/img/products/RG14WSPPS300P/2.webp","/img/products/RG14WSPPS300P/3.webp","/img/products/RG14WSPPS300P/4.webp"], // 3.06 ct Pear Special Ring
   25: ["/img/products/RG14Y3EM450CADHBNS/1.webp","/img/products/RG14Y3EM450CADHBNS/2.webp","/img/products/RG14Y3EM450CADHBNS/3.webp"], // 4.65 ct Emerald 3 Stones Ring
+  26: ["/img/products/RG14YSORD300P/1.webp","/img/products/RG14YSORD300P/2.webp","/img/products/RG14YSORD300P/3.webp","/img/products/RG14YSORD300P/4.webp"], // 3.07 ct Round Solitaire Ring
+  27: ["/img/products/RG14WSORD400P/1.webp","/img/products/RG14WSORD400P/2.webp","/img/products/RG14WSORD400P/3.webp"], // 4.11 ct Round Solitaire Ring
+  28: ["/img/products/RG14YSORD100P/1.webp","/img/products/RG14YSORD100P/2.webp","/img/products/RG14YSORD100P/3.webp","/img/products/RG14YSORD100P/4.webp"], // 1 ct Round Solitaire Ring
+  29: ["/img/products/RG14YHHRD200RDP/1.webp","/img/products/RG14YHHRD200RDP/2.webp","/img/products/RG14YHHRD200RDP/3.webp","/img/products/RG14YHHRD200RDP/4.webp"], // 2.49 ct Round Hidden Halo Ring
+  30: ["/img/products/RG14W3RD150RDP/1.webp","/img/products/RG14W3RD150RDP/2.webp","/img/products/RG14W3RD150RDP/3.webp","/img/products/RG14W3RD150RDP/4.webp"], // 1.54 ct Round 3 Stones Ring
+  31: ["/img/products/RG14W3RD100RDP/1.webp","/img/products/RG14W3RD100RDP/2.webp","/img/products/RG14W3RD100RDP/3.webp","/img/products/RG14W3RD100RDP/4.webp"], // 1.48 ct Round 3 Stones Ring
+  32: ["/img/products/RG14W3RD200RDP/1.webp","/img/products/RG14W3RD200RDP/2.webp","/img/products/RG14W3RD200RDP/3.webp"], // 2.03 ct Round 3 Stones Ring
+  33: ["/img/products/RG14W3RD200P/1.webp","/img/products/RG14W3RD200P/2.webp","/img/products/RG14W3RD200P/3.webp","/img/products/RG14W3RD200P/4.webp"], // 2 ct Round 3 Stones Ring
+  34: ["/img/products/RG14WHHRD150RDP/1.webp","/img/products/RG14WHHRD150RDP/2.webp","/img/products/RG14WHHRD150RDP/3.webp","/img/products/RG14WHHRD150RDP/4.webp"], // 1.56 ct Round Hidden Halo Ring
+  35: ["/img/products/RG14WHHRD300RDP/1.webp","/img/products/RG14WHHRD300RDP/2.webp","/img/products/RG14WHHRD300RDP/3.webp","/img/products/RG14WHHRD300RDP/4.webp"], // 3.02 ct Round Hidden Halo Ring
+  36: ["/img/products/RG14WSORD500P/1.webp","/img/products/RG14WSORD500P/2.webp","/img/products/RG14WSORD500P/3.webp","/img/products/RG14WSORD500P/4.webp"], // 5.11 ct Round Solitaire Ring
+  37: ["/img/products/RG14WHHRD500P/1.webp","/img/products/RG14WHHRD500P/2.webp","/img/products/RG14WHHRD500P/3.webp","/img/products/RG14WHHRD500P/4.webp"], // 5.22 ct Round Hidden Halo Ring
+  38: ["/img/products/RG14WHHRD150P/1.webp","/img/products/RG14WHHRD150P/2.webp","/img/products/RG14WHHRD150P/3.webp","/img/products/RG14WHHRD150P/4.webp"], // 1.61 ct Round Hidden Halo Ring
+  39: ["/img/products/RG14WHHRD200P/1.webp","/img/products/RG14WHHRD200P/2.webp","/img/products/RG14WHHRD200P/3.webp","/img/products/RG14WHHRD200P/4.webp"], // 2.11 ct Round Hidden Halo Ring
+  40: ["/img/products/RG14YSORD150P/1.webp","/img/products/RG14YSORD150P/2.webp","/img/products/RG14YSORD150P/3.webp","/img/products/RG14YSORD150P/4.webp"], // 1.5 ct Round Solitaire Ring
+  41: ["/img/products/RG14YHHRD500P/1.webp","/img/products/RG14YHHRD500P/2.webp","/img/products/RG14YHHRD500P/3.webp","/img/products/RG14YHHRD500P/4.webp"], // 5.25 ct Round Hidden Halo Ring
+  42: ["/img/products/RG14WHHRD300P/1.webp","/img/products/RG14WHHRD300P/2.webp","/img/products/RG14WHHRD300P/3.webp","/img/products/RG14WHHRD300P/4.webp"], // 3.2 ct Round Hidden Halo Ring
+  43: ["/img/products/RG14YHHRD200P/1.webp","/img/products/RG14YHHRD200P/2.webp","/img/products/RG14YHHRD200P/3.webp","/img/products/RG14YHHRD200P/4.webp"], // 2.16 ct Round Hidden Halo Ring
+  44: ["/img/products/RG14YSORD500P/1.webp","/img/products/RG14YSORD500P/2.webp","/img/products/RG14YSORD500P/3.webp"], // 5.08 ct Round Solitaire Ring
+  45: ["/img/products/RG18YSPRD75P/1.webp","/img/products/RG18YSPRD75P/2.webp","/img/products/RG18YSPRD75P/3.webp","/img/products/RG18YSPRD75P/4.webp"], // 0.79 ct Round Special Ring
+  46: ["/img/products/RG14YHHRD150P/1.webp","/img/products/RG14YHHRD150P/2.webp","/img/products/RG14YHHRD150P/3.webp","/img/products/RG14YHHRD150P/4.webp"], // 1.59 ct Round Hidden Halo Ring
+  47: ["/img/products/RG14WHHRD100P/1.webp","/img/products/RG14WHHRD100P/2.webp","/img/products/RG14WHHRD100P/3.webp","/img/products/RG14WHHRD100P/4.webp"], // 1.12 ct Round Hidden Halo Ring
 };
 
 // Category cards and mega-menu images, by category slug
@@ -50,10 +72,10 @@ export const RING_STYLE_PHOTOS = {
   cocktail: ["/img/products/RG14W3OV275HMPNS/1.webp","/img/products/RG14W3OV275HMPNS/2.webp","/img/products/RG14W3OV275HMPNS/3.webp","/img/products/RG14W3OV275HMPNS/4.webp"], // 2.95 ct Oval 3 Stones Ring
 };
 
-// Home page hero, promo banners and newsletter
+// Home page hero, consultation cards and newsletter
 export const HOME_PHOTOS = {
   hero: ["/img/products/RG14YHHRAD200RDPNS/1.webp","/img/products/RG14YHHRAD200RDPNS/2.webp","/img/products/RG14YHHRAD200RDPNS/3.webp","/img/products/RG14YHHRAD200RDPNS/4.webp"], // 2.15 ct Radiant Hidden Halo Ring
-  "promo-design": ["/img/products/RG14WSOPR150P/1.webp","/img/products/RG14WSOPR150P/2.webp","/img/products/RG14WSOPR150P/3.webp","/img/products/RG14WSOPR150P/4.webp"], // 1.55 ct Princess Solitaire Ring
-  "promo-gifts": ["/img/products/ER14YHGEM600HBEW/1.webp","/img/products/ER14YHGEM600HBEW/2.webp","/img/products/ER14YHGEM600HBEW/3.webp","/img/products/ER14YHGEM600HBEW/4.webp"], // 6.3 ct Emerald Huggies Earrings
+  "consult-store": ["/img/site/storefront.webp"], // Showroom on W 47th St
+  "consult-virtual": ["/img/site/counter.webp"], // Specialist at the counter
   newsletter: ["/img/products/NK14YST450BEW/1.webp","/img/products/NK14YST450BEW/2.webp","/img/products/NK14YST450BEW/3.webp","/img/products/NK14YST450BEW/4.webp"], // 4.61 ct Mix Station Necklace
 };
