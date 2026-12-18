@@ -13,7 +13,7 @@ import {
   getProductsByCategory,
   getProductsByStyle,
 } from '../../data/products';
-import { cn, formatPrice, jewelryImage } from '../../utils/helpers';
+import { cn, formatPrice } from '../../utils/helpers';
 
 // Checkbox filter groups, in sidebar order
 const FILTER_GROUPS = [
@@ -201,7 +201,7 @@ export default function Shop() {
         title={`${ringStyle.name} Rings`}
         description={ringStyle.description}
         crumbs={[{ label: 'Engagement Rings', to: '/shop/engagement-rings' }, { label: ringStyle.name }]}
-        tabs={RING_STYLES.map((s) => ({ label: s.name, to: `/ring-styles/${s.slug}`, image: jewelryImage(s.photo, 80, 80) }))}
+        tabs={RING_STYLES.map((s) => ({ label: s.name, to: `/ring-styles/${s.slug}`, image: s.image }))}
         searchLabel={`${ringStyle.name.toLowerCase()} rings`}
       />
     );

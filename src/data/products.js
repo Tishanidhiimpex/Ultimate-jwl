@@ -1,4 +1,4 @@
-import { jewelryImage } from '../utils/helpers';
+import { PRODUCT_PHOTOS } from './photos';
 
 const SKU_PREFIX = {
   'engagement-rings': 'ER',
@@ -37,52 +37,6 @@ export const SHAPE_OPTIONS = [
 
 export const CERTIFICATES = ['IGI', 'GIA', 'GCAL', 'Non Cert'];
 
-// Unsplash photo IDs per category (all verified jewelry photos)
-const PHOTOS = {
-  'engagement-rings': [
-    '1598560917807-1bae44bd2be8',
-    '1605100804763-247f67b3557e',
-    '1603561591411-07134e71a2a9',
-    '1602751584552-8ba73aad10e1',
-  ],
-  'wedding-bands': [
-    '1543294001-f7cd5d7fb516',
-    '1631982690223-8aa4be0a2497',
-    '1608042314453-ae338d80c427',
-    '1596944924616-7b38e7cfac36',
-  ],
-  earrings: [
-    '1630019852942-f89202989a59',
-    '1617038220319-276d3cfab638',
-    '1608508644127-ba99d7732fee',
-    '1617038260897-41a1f14a8ca0',
-    '1535632066927-ab7c9ab60908',
-  ],
-  necklaces: [
-    '1589128777073-263566ae5e4d',
-    '1588444837495-c6cfeb53f32d',
-    '1515562141207-7a88fb7ce338',
-    '1599643478518-a784e5dc4c8f',
-    '1611085583191-a3b181a88401',
-    '1610694955371-d4a3e0ce4b52',
-  ],
-  bracelets: [
-    '1573408301185-9146fe634ad0',
-    '1611591437281-460bfbe1220a',
-    '1602173574767-37ac01994b2a',
-    '1633934542430-0905ccb5f050',
-  ],
-};
-
-// Each product gets 4 photos from its category, starting at a different photo
-const photoCounter = {};
-const productImages = (category) => {
-  const pool = PHOTOS[category];
-  const start = photoCounter[category] ?? 0;
-  photoCounter[category] = start + 1;
-  return [0, 1, 2, 3].map((i) => jewelryImage(pool[(start + i) % pool.length], 800, 800));
-};
-
 const product = (id, slug, name, category, price, metal, extra = {}) => ({
   id,
   slug,
@@ -105,10 +59,8 @@ const product = (id, slug, name, category, price, metal, extra = {}) => ({
   description:
     extra.description ??
     'Hand-finished by master jewelers using ethically sourced, certified diamonds. Each piece is inspected for brilliance, symmetry and comfort before it leaves our studio.',
-  // A product can lead with its own cover photo, followed by category photos
-  images: extra.cover
-    ? [jewelryImage(extra.cover, 800, 800), ...productImages(category).slice(0, 3)]
-    : productImages(category),
+  // Photos on a black background, see data/photos.js
+  images: PRODUCT_PHOTOS[id] ?? [],
 });
 
 export const PRODUCTS = [
@@ -125,18 +77,18 @@ export const PRODUCTS = [
   product(11, 'tennis-bracelet', 'Diamond Tennis Bracelet', 'bracelets', 3200, '18k White Gold', { reviews: 64, carat: 4.0, availability: 'In Stock', setting: 'Prong', certificate: 'IGI' }),
   product(12, 'bangle-bracelet', 'Pavé Bangle Bracelet', 'bracelets', 1680, '18k Rose Gold', { carat: 1.2, shape: 'Round', setting: 'Micro Pavé', certificate: 'GCAL' }),
   // Ring styles
-  product(13, 'pave-emerald-solitaire', 'Pavé Emerald Cut Solitaire', 'engagement-rings', 2990, '18k Yellow Gold', { carat: 1.4, shape: 'Emerald', style: 'solitaire', availability: 'In Stock', cover: '1598560917807-1bae44bd2be8', setting: 'Prong', certificate: 'GIA' }),
+  product(13, 'pave-emerald-solitaire', 'Pavé Emerald Cut Solitaire', 'engagement-rings', 2990, '18k Yellow Gold', { carat: 1.4, shape: 'Emerald', style: 'solitaire', availability: 'In Stock', setting: 'Prong', certificate: 'GIA' }),
   product(14, 'bezel-solitaire-ring', 'Bezel Set Solitaire', 'engagement-rings', 1950, '14k White Gold', { carat: 1.0, style: 'solitaire', setting: 'Bezel', certificate: 'IGI' }),
-  product(15, 'cushion-halo-ring', 'Cushion Halo Ring', 'engagement-rings', 3450, '18k Rose Gold', { carat: 1.7, shape: 'Cushion', style: 'halo', availability: 'In Stock', cover: '1603561591411-07134e71a2a9', setting: 'Prong', certificate: 'GIA' }),
+  product(15, 'cushion-halo-ring', 'Cushion Halo Ring', 'engagement-rings', 3450, '18k Rose Gold', { carat: 1.7, shape: 'Cushion', style: 'halo', availability: 'In Stock', setting: 'Prong', certificate: 'GIA' }),
   product(16, 'double-halo-ring', 'Double Halo Ring', 'engagement-rings', 4200, 'Platinum', { carat: 2.0, style: 'halo', shape: 'Cushion Brilliant', setting: 'Micro Pavé', certificate: 'GIA' }),
-  product(17, 'split-shank-halo-ring', 'Split Shank Halo Ring', 'engagement-rings', 3650, '14k Two Tone', { badge: 'New', carat: 1.5, style: 'split-shank', cover: '1605100804763-247f67b3557e', setting: 'Micro Pavé', certificate: 'IGI' }),
+  product(17, 'split-shank-halo-ring', 'Split Shank Halo Ring', 'engagement-rings', 3650, '14k Two Tone', { badge: 'New', carat: 1.5, style: 'split-shank', setting: 'Micro Pavé', certificate: 'IGI' }),
   product(18, 'twisted-split-shank-ring', 'Twisted Split Shank Ring', 'engagement-rings', 2750, '14k Yellow Gold', { carat: 1.2, shape: 'Oval', style: 'split-shank', availability: 'In Stock', setting: 'U Prong', certificate: 'GCAL' }),
   product(19, 'marquise-split-shank-ring', 'Marquise Split Shank Ring', 'engagement-rings', 3990, 'Platinum', { carat: 1.9, shape: 'Marquise', style: 'split-shank', setting: 'Half Bezel - Prong', certificate: 'GIA' }),
-  product(20, 'vintage-cluster-ring', 'Vintage Cluster Ring', 'engagement-rings', 2380, '18k Yellow Gold', { carat: 1.3, shape: 'Marquise', style: 'vintage', cover: '1611955167811-4711904bb9f8', setting: 'Prong', certificate: 'Non Cert' }),
+  product(20, 'vintage-cluster-ring', 'Vintage Cluster Ring', 'engagement-rings', 2380, '18k Yellow Gold', { carat: 1.3, shape: 'Marquise', style: 'vintage', setting: 'Prong', certificate: 'Non Cert' }),
   product(21, 'milgrain-vintage-ring', 'Milgrain Vintage Ring', 'engagement-rings', 3100, 'Platinum', { carat: 1.5, shape: 'Asscher', style: 'vintage', setting: 'Bezel', certificate: 'GIA' }),
   product(22, 'art-deco-emerald-ring', 'Art Deco Emerald Ring', 'engagement-rings', 4450, '18k White Gold', { carat: 2.2, shape: 'Emerald', style: 'vintage', availability: 'In Stock', setting: 'Half Bezel', certificate: 'IGI' }),
-  product(23, 'stackable-pave-bands', 'Stackable Pavé Band Set', 'wedding-bands', 1490, '14k Yellow Gold', { carat: 0.6, style: 'stackable', availability: 'In Stock', cover: '1543294001-f7cd5d7fb516', setting: 'Micro Pavé', certificate: 'IGI' }),
-  product(24, 'blossom-cocktail-ring', 'Blossom Cocktail Ring', 'engagement-rings', 3890, '18k White Gold', { badge: 'New', carat: 2.4, shape: 'Pear', style: 'cocktail', cover: '1602751584552-8ba73aad10e1', setting: 'Bezel - Prong', certificate: 'GCAL' }),
+  product(23, 'stackable-pave-bands', 'Stackable Pavé Band Set', 'wedding-bands', 1490, '14k Yellow Gold', { carat: 0.6, style: 'stackable', availability: 'In Stock', setting: 'Micro Pavé', certificate: 'IGI' }),
+  product(24, 'blossom-cocktail-ring', 'Blossom Cocktail Ring', 'engagement-rings', 3890, '18k White Gold', { badge: 'New', carat: 2.4, shape: 'Pear', style: 'cocktail', setting: 'Bezel - Prong', certificate: 'GCAL' }),
   product(25, 'statement-emerald-ring', 'Statement Emerald Cut Ring', 'engagement-rings', 5200, '18k Yellow Gold - Platinum', { carat: 3.0, shape: 'Emerald', style: 'cocktail', setting: 'Bezel', certificate: 'GIA' }),
 ];
 

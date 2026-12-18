@@ -1,7 +1,7 @@
-import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../../components/common/Icon/Icon';
-import { cn } from '../../../utils/helpers';
+import Reveal from '../../../components/motion/Reveal';
+import SplitText from '../../../components/motion/SplitText';
 
 const FEATURES = [
   { icon: 'diamond', title: 'Certified Diamonds', text: 'Every stone graded by independent gemological labs and shipped with its certificate.' },
@@ -10,80 +10,65 @@ const FEATURES = [
   { icon: 'refresh', title: '30-Day Returns', text: 'Not perfect? Return or exchange within 30 days, no questions asked.' },
 ];
 
+// Cards light up with a soft gold glow that follows the cursor
+const trackCursor = (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--mx', `${e.clientX - r.left}px`);
+  e.currentTarget.style.setProperty('--my', `${e.clientY - r.top}px`);
+};
+
 export default function WhyChooseUs() {
-  const ref = useRef(null);
-  const [visible, setVisible] = useState(false);
-
-  useEffect(() => {
-    if (!('IntersectionObserver' in window)) {
-      setVisible(true);
-      return undefined;
-    }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setVisible(true);
-          observer.disconnect();
-        }
-      },
-      { threshold: 0.2 }
-    );
-    if (ref.current) observer.observe(ref.current);
-    return () => observer.disconnect();
-  }, []);
-
   return (
-    <section className="py-14 lg:py-20">
-      <div ref={ref} className="container grid items-center gap-10 lg:grid-cols-[1.1fr_1.6fr] lg:gap-16">
-        {/* Intro */}
-        <div className={cn('transition-opacity duration-1000', visible ? 'opacity-100' : 'opacity-0')}>
-          <span className="flex items-center gap-3 text-[13px] font-medium uppercase tracking-[0.25em] text-accent-dark">
+    <section className="relative border-t border-white/10 py-20 lg:py-28">
+      <div className="container grid gap-12 lg:grid-cols-[1fr_1.5fr] lg:gap-20">
+        {/* Intro stays in view while the cards scroll past */}
+        <div className="lg:sticky lg:top-32 lg:self-start">
+          <Reveal variant="fade" className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide4 text-accent">
             <span className="h-px w-12 bg-accent" />
             Our Promise
-          </span>
-          <h2 className="mt-5 text-[46px] leading-[1.05] md:text-[64px]">
-            Why <em className="text-accent-dark">Choose</em> Us
-          </h2>
-          <p className="mt-6 max-w-md border-l-2 border-accent/50 pl-5 text-[17px] leading-relaxed text-muted">
-            Every piece is crafted with care, backed by our guarantees and delivered with the attention a lifetime
-            moment deserves.
-          </p>
-          <Link
-            to="/contact"
-            className="group mt-10 inline-flex items-center gap-5 text-[13px] font-semibold uppercase tracking-[0.2em] text-primary"
-          >
-            <span className="border-b border-primary/30 pb-1 transition-colors group-hover:border-accent">
-              Book an Appointment
-            </span>
-            <span className="grid h-14 w-14 place-items-center rounded-full border border-primary/30 transition-all duration-300 group-hover:border-primary group-hover:bg-primary group-hover:text-white">
-              <Icon name="arrowRight" size={18} />
-            </span>
-          </Link>
+          </Reveal>
+          <SplitText
+            as="h2"
+            className="mt-6 text-[clamp(48px,6vw,84px)] font-light leading-[1]"
+            parts={['Why ', { t: 'Choose', c: 'italic text-gold-shimmer' }, ' Us']}
+          />
+          <Reveal as="p" variant="blur" delay={250} className="mt-7 max-w-md border-l border-accent/50 pl-5 text-[16px] leading-relaxed text-white/60">
+            Every piece is crafted with care, backed by our guarantees and delivered with the attention a lifetime moment
+            deserves.
+          </Reveal>
+          <Reveal variant="up" delay={400}>
+            <Link to="/contact" className="group mt-10 inline-flex items-center gap-5 text-[12px] font-semibold uppercase tracking-[0.2em] text-white">
+              <span className="border-b border-white/30 pb-1 transition-colors group-hover:border-accent group-hover:text-champagne">
+                Book an Appointment
+              </span>
+              <span className="grid h-14 w-14 place-items-center rounded-full border border-white/25 transition-all duration-500 group-hover:rotate-[-45deg] group-hover:border-accent group-hover:bg-accent group-hover:text-noir">
+                <Icon name="arrowRight" size={18} />
+              </span>
+            </Link>
+          </Reveal>
         </div>
 
-        {/* Feature cards: navy fill on hover */}
-        <div className="grid gap-4 sm:grid-cols-2 lg:gap-5">
+        {/* Feature cards: staggered columns, cursor glow */}
+        <div className="grid gap-5 sm:grid-cols-2 lg:gap-6">
           {FEATURES.map((f, i) => (
-            <div
-              key={f.title}
-              className={cn(
-                'group relative overflow-hidden rounded-2xl border border-line bg-soft p-7 transition-all duration-500 hover:-translate-y-1 hover:border-primary hover:bg-primary hover:shadow-soft',
-                visible ? 'animate-fade-up-slow' : 'opacity-0'
-              )}
-              style={{ animationDelay: `${150 + i * 120}ms`, animationFillMode: 'backwards' }}
-            >
-              <span className="absolute right-6 top-5 font-heading text-[44px] italic leading-none text-primary/10 transition-colors duration-500 group-hover:text-white/10">
-                0{i + 1}
-              </span>
-              <span className="grid h-14 w-14 place-items-center rounded-full bg-white text-accent-dark shadow-sm transition-all duration-500 group-hover:bg-accent group-hover:text-white">
-                <Icon name={f.icon} size={24} />
-              </span>
-              <h3 className="mt-6 text-[24px] transition-colors duration-500 group-hover:text-white">{f.title}</h3>
-              <span className="mt-3 block h-px w-10 bg-accent transition-all duration-500 group-hover:w-16" />
-              <p className="mt-3 text-[14px] leading-relaxed text-muted transition-colors duration-500 group-hover:text-white/70">
-                {f.text}
-              </p>
-            </div>
+            <Reveal key={f.title} variant={i % 2 ? 'right' : 'left'} delay={i * 120} className={i % 2 ? 'sm:pt-14' : ''}>
+              <div
+                onMouseMove={trackCursor}
+                className="spotlight group relative h-full overflow-hidden rounded-2xl border border-white/10 bg-noir-50 p-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/40 lg:p-9"
+              >
+                <span className="text-outline absolute -right-2 -top-4 font-heading text-[110px] italic leading-none transition-all duration-700 group-hover:[-webkit-text-stroke:1px_rgba(184,151,90,0.45)]">
+                  0{i + 1}
+                </span>
+                <span className="relative grid h-16 w-16 place-items-center rounded-full border border-accent/40 bg-black text-accent transition-all duration-700 group-hover:rotate-[360deg] group-hover:border-accent group-hover:bg-accent group-hover:text-noir">
+                  <Icon name={f.icon} size={26} />
+                </span>
+                <h3 className="relative mt-8 text-[26px] font-normal text-white">{f.title}</h3>
+                <span className="relative mt-3 block h-px w-10 bg-accent transition-all duration-500 group-hover:w-20" />
+                <p className="relative mt-4 text-[14px] leading-relaxed text-white/55 transition-colors duration-500 group-hover:text-white/75">
+                  {f.text}
+                </p>
+              </div>
+            </Reveal>
           ))}
         </div>
       </div>

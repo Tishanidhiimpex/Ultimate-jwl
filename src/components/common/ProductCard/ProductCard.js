@@ -10,7 +10,7 @@ const BADGE_STYLES = {
   New: 'bg-primary text-white',
 };
 
-export default function ProductCard({ product }) {
+export default function ProductCard({ product, dark = false }) {
   const { toggleWishlist, isWishlisted, toggleCompare, isCompared } = useCart();
   const [compareFull, setCompareFull] = useState(false);
   const wished = isWishlisted(product.id);
@@ -24,7 +24,12 @@ export default function ProductCard({ product }) {
 
   return (
     <article className="group flex flex-col">
-      <div className="relative aspect-[4/5] overflow-hidden rounded-2xl bg-soft">
+      <div
+        className={cn(
+          'relative aspect-[4/5] overflow-hidden rounded-2xl',
+          dark ? 'bg-black ring-1 ring-white/10 transition-shadow duration-700 group-hover:shadow-[0_30px_60px_-30px_rgba(184,151,90,0.6)] group-hover:ring-accent/40' : 'bg-soft'
+        )}
+      >
         <Link to={`/product/${product.slug}`} className="block h-full w-full">
           <img
             src={product.images[0]}
@@ -56,8 +61,9 @@ export default function ProductCard({ product }) {
           onClick={() => toggleWishlist(product.id)}
           aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
           className={cn(
-            'absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full bg-white/90 shadow-sm backdrop-blur transition-all duration-300 hover:scale-110',
-            wished ? 'text-red-600' : 'text-primary hover:text-red-600'
+            'absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full shadow-sm backdrop-blur transition-all duration-300 hover:scale-110',
+            dark ? 'border border-white/15 bg-black/50' : 'bg-white/90',
+            wished ? 'text-red-500' : cn(dark ? 'text-white' : 'text-primary', 'hover:text-red-500')
           )}
         >
           <Icon name="heart" size={17} filled={wished} />
@@ -70,7 +76,11 @@ export default function ProductCard({ product }) {
           title={compared ? 'Remove from compare' : 'Add to compare'}
           className={cn(
             'absolute right-3 top-14 grid h-9 w-9 place-items-center rounded-full shadow-sm backdrop-blur transition-all duration-300 hover:scale-110',
-            compared ? 'bg-primary text-accent' : 'bg-white/90 text-primary hover:text-accent-dark'
+            compared
+              ? cn(dark ? 'bg-accent text-noir' : 'bg-primary text-accent')
+              : dark
+                ? 'border border-white/15 bg-black/50 text-white hover:text-accent'
+                : 'bg-white/90 text-primary hover:text-accent-dark'
           )}
         >
           <Icon name="compare" size={17} />
@@ -89,25 +99,30 @@ export default function ProductCard({ product }) {
 
       <div className="px-1 pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em] text-muted">
+          <span className={cn('flex items-center gap-1.5 text-[11px] uppercase tracking-[0.12em]', dark ? 'text-white/50' : 'text-muted')}>
             <span
-              className="h-2.5 w-2.5 rounded-full ring-1 ring-black/10"
+              className={cn('h-2.5 w-2.5 rounded-full ring-1', dark ? 'ring-white/20' : 'ring-black/10')}
               style={{ background: METAL_COLORS[product.metal] }}
             />
             {product.metal}
           </span>
-          <span className="flex items-center gap-1 text-[12px] text-muted">
+          <span className={cn('flex items-center gap-1 text-[12px]', dark ? 'text-white/60' : 'text-muted')}>
             <Icon name="star" size={12} filled className="text-accent" />
             {product.rating}
-            <span className="text-muted/70">({product.reviews})</span>
+            <span className={dark ? 'text-white/40' : 'text-muted/70'}>({product.reviews})</span>
           </span>
         </div>
-        <h3 className="mt-2 text-[21px] leading-snug">
-          <Link to={`/product/${product.slug}`} className="transition-colors hover:text-accent-dark">
+        <h3 className={cn('mt-2 text-[21px] leading-snug', dark && 'font-normal text-white')}>
+          <Link
+            to={`/product/${product.slug}`}
+            className={cn('transition-colors', dark ? 'hover:text-champagne' : 'hover:text-accent-dark')}
+          >
             {product.name}
           </Link>
         </h3>
-        <span className="mt-1 block font-medium text-primary">{formatPrice(product.price)}</span>
+        <span className={cn('mt-1 block font-medium', dark ? 'tracking-wide text-accent' : 'text-primary')}>
+          {formatPrice(product.price)}
+        </span>
       </div>
     </article>
   );

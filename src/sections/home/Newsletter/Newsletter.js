@@ -1,13 +1,23 @@
 import { useState } from 'react';
 import Icon from '../../../components/common/Icon/Icon';
-import { jewelryImage } from '../../../utils/helpers';
+import LuxeButton from '../../../components/common/LuxeButton/LuxeButton';
+import Reveal from '../../../components/motion/Reveal';
+import SplitText from '../../../components/motion/SplitText';
+import useScrollFx from '../../../components/motion/useScrollFx';
+import { HOME_PHOTOS } from '../../../data/photos';
 
-const NEWSLETTER_IMAGE = jewelryImage('1599643478518-a784e5dc4c8f', 900, 800);
+const NEWSLETTER_IMAGE = HOME_PHOTOS.newsletter[0];
 const PERKS = ['Early access to new collections', 'Private event invitations', 'Members-only offers'];
 
 export default function Newsletter() {
   const [email, setEmail] = useState('');
   const [submitted, setSubmitted] = useState(false);
+
+  // Slow parallax on the photo
+  const imageRef = useScrollFx((el, rect, vh) => {
+    const offset = (rect.top + rect.height / 2 - vh / 2) / vh;
+    el.style.transform = `translate3d(0, ${offset * -50}px, 0) scale(1.15)`;
+  });
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -18,79 +28,90 @@ export default function Newsletter() {
   };
 
   return (
-    <section className="py-14 lg:py-20">
+    <section className="py-20 lg:py-28">
       <div className="container">
-        <div className="group grid overflow-hidden rounded-3xl bg-primary lg:grid-cols-[1fr_1.15fr]">
-          {/* Photo */}
-          <div className="relative h-60 overflow-hidden sm:h-72 lg:h-auto">
-            <img
-              src={NEWSLETTER_IMAGE}
-              alt=""
-              loading="lazy"
-              className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-primary/60 to-transparent lg:bg-gradient-to-l lg:from-primary/50" />
-          </div>
+        <Reveal variant="scale" duration={1200}>
+          {/* A beam of gold light travels around the card's edge */}
+          <div className="glow-border rounded-3xl bg-white/10">
+            <div className="group grid overflow-hidden rounded-[calc(1.5rem-1px)] bg-noir lg:grid-cols-[1fr_1.15fr]">
+              {/* Photo */}
+              <div className="relative h-64 overflow-hidden bg-black sm:h-80 lg:h-auto">
+                <div ref={imageRef} className="absolute inset-0 will-change-transform" style={{ transform: 'scale(1.15)' }}>
+                  <img
+                    src={NEWSLETTER_IMAGE}
+                    alt=""
+                    loading="lazy"
+                    className="h-full w-full object-cover transition-transform duration-[1400ms] ease-out group-hover:scale-105"
+                  />
+                </div>
+                <div className="absolute inset-0 bg-gradient-to-t from-noir to-transparent lg:bg-gradient-to-l lg:from-noir lg:via-noir/20" />
+              </div>
 
-          {/* Content */}
-          <div className="relative px-7 py-12 text-white md:px-12 lg:px-16 lg:py-16">
-            <span className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent">
-              <span className="h-px w-10 bg-accent" />
-              Newsletter
-            </span>
-            <h2 className="mt-4 text-[36px] leading-[1.1] text-white md:text-[48px]">
-              Join Our <em className="text-accent">Inner Circle</em>
-            </h2>
-            <p className="mt-4 max-w-md leading-relaxed text-white/70">
-              Be the first to know about new collections, private events and exclusive offers.
-            </p>
+              {/* Content */}
+              <div className="relative px-7 py-14 text-white md:px-12 lg:px-16 lg:py-20">
+                <div className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/15 blur-[100px]" />
 
-            <ul className="mt-6 space-y-2.5">
-              {PERKS.map((perk) => (
-                <li key={perk} className="flex items-center gap-3 text-[14px] text-white/85">
-                  <span className="grid h-5 w-5 place-items-center rounded-full bg-accent/20 text-accent">
-                    <Icon name="check" size={12} strokeWidth="2.5" />
-                  </span>
-                  {perk}
-                </li>
-              ))}
-            </ul>
-
-            {submitted ? (
-              <p className="mt-9 flex items-center gap-3 rounded-full border border-accent/50 bg-accent/10 px-6 py-4 text-accent">
-                <Icon name="check" size={18} strokeWidth="2" />
-                Thank you for subscribing! Watch your inbox.
-              </p>
-            ) : (
-              <form
-                onSubmit={handleSubmit}
-                className="mt-9 flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:border sm:border-white/20 sm:bg-white/5 sm:p-1.5 sm:focus-within:border-accent"
-              >
-                <label htmlFor="newsletter-email" className="sr-only">Email address</label>
-                <span className="hidden pl-4 text-white/50 sm:block">
-                  <Icon name="mail" size={18} />
-                </span>
-                <input
-                  id="newsletter-email"
-                  type="email"
-                  required
-                  placeholder="Enter your email address"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
-                  className="flex-1 rounded-full border border-white/20 bg-white/5 px-5 py-3.5 text-white outline-none placeholder:text-white/50 focus:border-accent sm:border-0 sm:bg-transparent sm:px-3 sm:py-2"
+                <Reveal variant="fade" className="relative flex items-center gap-3 text-[11px] font-medium uppercase tracking-[0.3em] text-accent">
+                  <span className="h-px w-10 bg-accent" />
+                  Newsletter
+                </Reveal>
+                <SplitText
+                  as="h2"
+                  className="relative mt-5 text-[clamp(36px,4vw,54px)] font-light leading-[1.08]"
+                  parts={['Join Our ', { t: 'Inner Circle', c: 'italic text-gold-shimmer' }]}
                 />
-                <button
-                  type="submit"
-                  className="flex items-center justify-center gap-2 rounded-full bg-accent px-7 py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-accent-dark"
-                >
-                  Subscribe
-                  <Icon name="arrowRight" size={15} />
-                </button>
-              </form>
-            )}
-            <p className="mt-4 text-[12px] text-white/45">We respect your privacy. Unsubscribe at any time.</p>
+                <Reveal as="p" variant="blur" delay={200} className="relative mt-5 max-w-md leading-relaxed text-white/60">
+                  Be the first to know about new collections, private events and exclusive offers.
+                </Reveal>
+
+                <ul className="relative mt-7 space-y-3">
+                  {PERKS.map((perk, i) => (
+                    <Reveal as="li" key={perk} variant="left" delay={300 + i * 110} className="flex items-center gap-3 text-[14px] text-white/80">
+                      <span className="grid h-6 w-6 place-items-center rounded-full border border-accent/40 bg-accent/10 text-accent">
+                        <Icon name="check" size={12} strokeWidth="2.5" />
+                      </span>
+                      {perk}
+                    </Reveal>
+                  ))}
+                </ul>
+
+                <Reveal variant="up" delay={600} className="relative">
+                  {submitted ? (
+                    <p className="mt-10 flex animate-fade-up items-center gap-3 rounded-full border border-accent/50 bg-accent/10 px-6 py-4 text-champagne">
+                      <Icon name="check" size={18} strokeWidth="2" />
+                      Thank you for subscribing! Watch your inbox.
+                    </p>
+                  ) : (
+                    <form
+                      onSubmit={handleSubmit}
+                      className="mt-10 flex flex-col gap-3 transition-colors sm:flex-row sm:items-center sm:gap-0 sm:rounded-full sm:border sm:border-white/15 sm:bg-white/[0.04] sm:p-1.5 sm:focus-within:border-accent"
+                    >
+                      <label htmlFor="newsletter-email" className="sr-only">
+                        Email address
+                      </label>
+                      <span className="hidden pl-4 text-white/40 sm:block">
+                        <Icon name="mail" size={18} />
+                      </span>
+                      <input
+                        id="newsletter-email"
+                        type="email"
+                        required
+                        placeholder="Enter your email address"
+                        value={email}
+                        onChange={(e) => setEmail(e.target.value)}
+                        className="flex-1 rounded-full border border-white/15 bg-white/[0.04] px-5 py-3.5 text-white outline-none placeholder:text-white/40 focus:border-accent sm:border-0 sm:bg-transparent sm:px-3 sm:py-2"
+                      />
+                      <LuxeButton type="submit" className="px-7 py-3.5">
+                        Subscribe
+                      </LuxeButton>
+                    </form>
+                  )}
+                  <p className="mt-4 text-[12px] text-white/40">We respect your privacy. Unsubscribe at any time.</p>
+                </Reveal>
+              </div>
+            </div>
           </div>
-        </div>
+        </Reveal>
       </div>
     </section>
   );

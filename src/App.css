@@ -37,4 +37,155 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+
+  /* Animated gold gradient text */
+  .text-gold-shimmer {
+    background-image: linear-gradient(110deg, #9c7c43 0%, #e6cf9c 18%, #b8975a 36%, #f5e7c4 50%, #b8975a 64%, #e6cf9c 82%, #9c7c43 100%);
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: ux-shimmer 7s linear infinite;
+  }
+
+  /* Hollow (stroked) display text */
+  .text-outline {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(255, 255, 255, 0.07);
+  }
+  .text-outline-gold {
+    color: transparent;
+    -webkit-text-stroke: 1px rgba(184, 151, 90, 0.75);
+  }
+}
+
+/* ============================================================
+   Dark theme (home page) and motion system
+   ============================================================ */
+
+/* Headings turn white inside the dark theme; :where() keeps specificity low
+   so Tailwind text-* utilities still win. */
+:where(.theme-dark) :is(h1, h2, h3, h4) {
+  color: #fff;
+}
+
+/* Fine film grain over the dark page for a printed, luxurious texture */
+.grain::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0.045;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* --- Reveal on scroll (see components/motion/Reveal.js) --- */
+.reveal {
+  --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+  opacity: 0;
+  transition:
+    opacity var(--dur, 1s) var(--ease) var(--delay, 0ms),
+    transform var(--dur, 1s) var(--ease) var(--delay, 0ms),
+    filter var(--dur, 1s) var(--ease) var(--delay, 0ms),
+    clip-path var(--dur, 1.3s) cubic-bezier(0.77, 0, 0.18, 1) var(--delay, 0ms);
+}
+.reveal[data-v='up'] { transform: translate3d(0, 44px, 0); }
+.reveal[data-v='left'] { transform: translate3d(-56px, 0, 0); }
+.reveal[data-v='right'] { transform: translate3d(56px, 0, 0); }
+.reveal[data-v='scale'] { transform: scale(0.9); }
+.reveal[data-v='blur'] { transform: translate3d(0, 24px, 0); filter: blur(14px); }
+.reveal[data-v='clip'] { opacity: 1; clip-path: inset(100% 0 0 0); }
+.reveal[data-v='clip-x'] { opacity: 1; clip-path: inset(0 100% 0 0); }
+.reveal.is-in { opacity: 1; transform: none; filter: none; }
+.reveal.is-in[data-v^='clip'] { clip-path: inset(0 0 0 0); }
+
+/* --- Word-by-word heading reveal (see components/motion/SplitText.js) --- */
+.split-word {
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  padding: 0 0.08em 0.12em 0;
+  margin: 0 -0.08em -0.12em 0;
+}
+.split-word > span {
+  display: inline-block;
+  transform: translate3d(0, 115%, 0) rotate(6deg);
+  transform-origin: left bottom;
+  transition: transform 1.15s cubic-bezier(0.2, 0.75, 0.2, 1);
+  transition-delay: calc(var(--base, 0ms) + var(--i, 0) * var(--step, 70ms));
+}
+.split.is-in .split-word > span { transform: none; }
+
+/* --- Curtain wipe for image cards --- */
+.curtain {
+  clip-path: inset(100% 0 0 0 round 1rem);
+  transition: clip-path 1.4s cubic-bezier(0.77, 0, 0.18, 1) var(--delay, 0ms);
+}
+.curtain.is-in { clip-path: inset(0 0 0 0 round 1rem); }
+
+/* --- Section "opens" as it scrolls in (see components/motion/Unfold.js) --- */
+.unfold {
+  --q: calc(1 - var(--p, 1));
+  clip-path: inset(calc(var(--q) * 6%) calc(var(--q) * 5%) round calc(var(--q) * 56px));
+}
+
+/* --- Cursor spotlight on cards --- */
+.spotlight { position: relative; isolation: isolate; }
+.spotlight::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  border-radius: inherit;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.5s;
+  background: radial-gradient(420px circle at var(--mx, 50%) var(--my, 50%), rgba(184, 151, 90, 0.2), transparent 45%);
+}
+.spotlight:hover::before { opacity: 1; }
+
+/* --- Rotating gold light around a card's edge --- */
+.glow-border {
+  position: relative;
+  overflow: hidden;
+  padding: 1px;
+}
+.glow-border::before {
+  content: '';
+  position: absolute;
+  inset: -150%;
+  background: conic-gradient(from 0deg, transparent 0 68%, rgba(230, 207, 156, 0.9) 82%, transparent 92%);
+  animation: ux-spin 9s linear infinite;
+}
+.glow-border > * { position: relative; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal,
+  .split-word > span,
+  .curtain {
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+    filter: none !important;
+    clip-path: none !important;
+  }
+  .unfold { clip-path: none; }
+  .animate-marquee,
+  .animate-shimmer,
+  .animate-float,
+  .animate-spin-slow,
+  .glow-border::before { animation: none !important; }
+}
+
+@keyframes ux-shimmer {
+  from { background-position: 200% 0; }
+  to { background-position: -200% 0; }
+}
+@keyframes ux-spin {
+  to { transform: rotate(360deg); }
+}
+@keyframes sweep {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(400%); }
 }

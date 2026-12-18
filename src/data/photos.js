@@ -1,0 +1,59 @@
+// Product photography shot on a black background (served from public/img/products).
+// Each entry is a list of photos: the first is the main photo, the rest are other angles.
+// To change a photo, drop new files into public/img/products/<SKU>/ and update the path here.
+
+// Products, by product id (see data/products.js)
+export const PRODUCT_PHOTOS = {
+  1: ["/img/products/RG14WSORD150P/1.webp","/img/products/RG14WSORD150P/2.webp","/img/products/RG14WSORD150P/3.webp","/img/products/RG14WSORD150P/4.webp"], // 1.55 ct Round Solitaire Ring
+  2: ["/img/products/RG14WHHOV100RDPNS/1.webp","/img/products/RG14WHHOV100RDPNS/2.webp","/img/products/RG14WHHOV100RDPNS/3.webp","/img/products/RG14WHHOV100RDPNS/4.webp"], // 1.07 ct Oval Hidden Halo Ring
+  3: ["/img/products/RG14Y3EM100PNS/1.webp","/img/products/RG14Y3EM100PNS/2.webp","/img/products/RG14Y3EM100PNS/3.webp","/img/products/RG14Y3EM100PNS/4.webp"], // 1.26 ct Emerald 3 Stones Ring
+  4: ["/img/products/RG14YHHMQ400RDPNS/1.webp","/img/products/RG14YHHMQ400RDPNS/2.webp","/img/products/RG14YHHMQ400RDPNS/3.webp","/img/products/RG14YHHMQ400RDPNS/4.webp"], // 4.2 ct Marquise Hidden Halo Ring
+  5: ["/img/products/EB18WRD40P/1.webp","/img/products/EB18WRD40P/2.webp","/img/products/EB18WRD40P/3.webp","/img/products/EB18WRD40P/4.webp"], // 0.46 ct Round Eternity Band
+  6: ["/img/products/EB14YHFEM100UPEW/1.webp","/img/products/EB14YHFEM100UPEW/2.webp","/img/products/EB14YHFEM100UPEW/3.webp","/img/products/EB14YHFEM100UPEW/4.webp"], // 1.06 ct Emerald Half Eternity Eternity Band
+  7: ["/img/products/ER14WSDRD200P/1.webp","/img/products/ER14WSDRD200P/2.webp","/img/products/ER14WSDRD200P/3.webp","/img/products/ER14WSDRD200P/4.webp"], // 2.04 ct Round Studs Earrings
+  8: ["/img/products/ER14YHPRD200P/1.webp","/img/products/ER14YHPRD200P/2.webp","/img/products/ER14YHPRD200P/3.webp","/img/products/ER14YHPRD200P/4.webp"], // 2.17 ct Round Hoops Earrings
+  9: ["/img/products/PD14WSORD300P/1.webp","/img/products/PD14WSORD300P/2.webp","/img/products/PD14WSORD300P/3.webp","/img/products/PD14WSORD300P/4.webp"], // 3.07 ct Round Solitaire Pendant
+  10: ["/img/products/NK14WTSRD900P/1.webp","/img/products/NK14WTSRD900P/2.webp","/img/products/NK14WTSRD900P/3.webp","/img/products/NK14WTSRD900P/4.webp"], // 9.17 ct Round Tennis Necklace
+  11: ["/img/products/BC14WTSRD1550B/1.webp","/img/products/BC14WTSRD1550B/2.webp","/img/products/BC14WTSRD1550B/3.webp"], // 20.13 ct Round Tennis Bracelet
+  12: ["/img/products/BC14WBG150BIN/1.webp","/img/products/BC14WBG150BIN/2.webp","/img/products/BC14WBG150BIN/3.webp"], // 1.52 ct Mix Bangles Bracelet
+  13: ["/img/products/RG14YSOEM200PNS/1.webp","/img/products/RG14YSOEM200PNS/2.webp","/img/products/RG14YSOEM200PNS/3.webp","/img/products/RG14YSOEM200PNS/4.webp"], // 2.01 ct Emerald Solitaire Ring
+  14: ["/img/products/RG14WSORD100P/1.webp","/img/products/RG14WSORD100P/2.webp","/img/products/RG14WSORD100P/3.webp","/img/products/RG14WSORD100P/4.webp"], // 1.01 ct Round Solitaire Ring
+  15: ["/img/products/RG14WHHBECU200RDP/1.webp","/img/products/RG14WHHBECU200RDP/2.webp","/img/products/RG14WHHBECU200RDP/3.webp","/img/products/RG14WHHBECU200RDP/4.webp"], // 2.18 ct Cushion Brilliant Hidden Halo Ring
+  16: ["/img/products/RG14WHHBECU500RDPNS/1.webp","/img/products/RG14WHHBECU500RDPNS/2.webp","/img/products/RG14WHHBECU500RDPNS/3.webp","/img/products/RG14WHHBECU500RDPNS/4.webp"], // 5.13 ct Cushion Brilliant Hidden Halo Ring
+  17: ["/img/products/RG14WSPBECU300MQPNS/1.webp","/img/products/RG14WSPBECU300MQPNS/2.webp","/img/products/RG14WSPBECU300MQPNS/3.webp","/img/products/RG14WSPBECU300MQPNS/4.webp"], // 3.38 ct Cushion Brilliant Special Ring
+  18: ["/img/products/RG14YSOOV300BPEW/1.webp","/img/products/RG14YSOOV300BPEW/2.webp","/img/products/RG14YSOOV300BPEW/3.webp","/img/products/RG14YSOOV300BPEW/4.webp"], // 3.12 ct Oval Solitaire Ring
+  19: ["/img/products/RG14WSOMQ150PNS/1.webp","/img/products/RG14WSOMQ150PNS/2.webp","/img/products/RG14WSOMQ150PNS/3.webp","/img/products/RG14WSOMQ150PNS/4.webp"], // 1.56 ct Marquise Solitaire Ring
+  20: ["/img/products/RG14WSPMQ200RDPNS/1.webp","/img/products/RG14WSPMQ200RDPNS/2.webp","/img/products/RG14WSPMQ200RDPNS/3.webp","/img/products/RG14WSPMQ200RDPNS/4.webp"], // 2 ct Marquise Special Ring
+  21: ["/img/products/RG14WSOAS150PNS/1.webp","/img/products/RG14WSOAS150PNS/2.webp","/img/products/RG14WSOAS150PNS/3.webp"], // 1.53 ct Asscher Solitaire Ring
+  22: ["/img/products/RG14WHHEM275BAGHBNS/1.webp","/img/products/RG14WHHEM275BAGHBNS/2.webp","/img/products/RG14WHHEM275BAGHBNS/3.webp","/img/products/RG14WHHEM275BAGHBNS/4.webp"], // 2.83 ct Emerald Hidden Halo Ring
+  23: ["/img/products/EB14Y45750RD70P/1.webp","/img/products/EB14Y45750RD70P/2.webp","/img/products/EB14Y45750RD70P/3.webp","/img/products/EB14Y45750RD70P/4.webp"], // 0.74 ct Round 3/4 Band Eternity Band
+  24: ["/img/products/RG14WSPPS300P/1.webp","/img/products/RG14WSPPS300P/2.webp","/img/products/RG14WSPPS300P/3.webp","/img/products/RG14WSPPS300P/4.webp"], // 3.06 ct Pear Special Ring
+  25: ["/img/products/RG14Y3EM450CADHBNS/1.webp","/img/products/RG14Y3EM450CADHBNS/2.webp","/img/products/RG14Y3EM450CADHBNS/3.webp"], // 4.65 ct Emerald 3 Stones Ring
+};
+
+// Category cards and mega-menu images, by category slug
+export const CATEGORY_PHOTOS = {
+  "engagement-rings": ["/img/products/RG14YHHRAD150RDPNS/1.webp","/img/products/RG14YHHRAD150RDPNS/2.webp","/img/products/RG14YHHRAD150RDPNS/3.webp","/img/products/RG14YHHRAD150RDPNS/4.webp"], // 1.61 ct Radiant Hidden Halo Ring
+  "wedding-bands": ["/img/products/EB18YRD50P/1.webp","/img/products/EB18YRD50P/2.webp","/img/products/EB18YRD50P/3.webp","/img/products/EB18YRD50P/4.webp"], // 0.52 ct Round Eternity Band
+  earrings: ["/img/products/ER14WHN400PNS/1.webp","/img/products/ER14WHN400PNS/2.webp","/img/products/ER14WHN400PNS/3.webp","/img/products/ER14WHN400PNS/4.webp"], // 4.27 ct Mix Hanging Earrings
+  necklaces: ["/img/products/NK14WRVRD950RDP/1.webp","/img/products/NK14WRVRD950RDP/2.webp","/img/products/NK14WRVRD950RDP/3.webp","/img/products/NK14WRVRD950RDP/4.webp"], // 9.89 ct Round Riviera Necklace
+  bracelets: ["/img/products/BC14YTSRD1550P/1.webp","/img/products/BC14YTSRD1550P/2.webp","/img/products/BC14YTSRD1550P/3.webp"], // 17.34 ct Round Tennis Bracelet
+};
+
+// Ring style circles, by style slug
+export const RING_STYLE_PHOTOS = {
+  solitaire: ["/img/products/RG14YSORAD150PNS/1.webp","/img/products/RG14YSORAD150PNS/2.webp","/img/products/RG14YSORAD150PNS/3.webp","/img/products/RG14YSORAD150PNS/4.webp"], // 1.59 ct Radiant Solitaire Ring
+  halo: ["/img/products/RG14YHHRD200RDP/1.webp","/img/products/RG14YHHRD200RDP/2.webp","/img/products/RG14YHHRD200RDP/3.webp","/img/products/RG14YHHRD200RDP/4.webp"], // 2.49 ct Round Hidden Halo Ring
+  "split-shank": ["/img/products/RG14RSPCU300RDBNS/1.webp","/img/products/RG14RSPCU300RDBNS/2.webp","/img/products/RG14RSPCU300RDBNS/3.webp","/img/products/RG14RSPCU300RDBNS/4.webp"], // 3.13 ct Cushion Special Ring
+  vintage: ["/img/products/RG14YSPBECU300MQPNS/1.webp","/img/products/RG14YSPBECU300MQPNS/2.webp","/img/products/RG14YSPBECU300MQPNS/3.webp","/img/products/RG14YSPBECU300MQPNS/4.webp"], // 3.25 ct Cushion Brilliant Special Ring
+  stackable: ["/img/products/EB14W45750RD50UP/1.webp","/img/products/EB14W45750RD50UP/2.webp","/img/products/EB14W45750RD50UP/3.webp","/img/products/EB14W45750RD50UP/4.webp"], // 0.51 ct Round 3/4 Band Eternity Band
+  cocktail: ["/img/products/RG14W3OV275HMPNS/1.webp","/img/products/RG14W3OV275HMPNS/2.webp","/img/products/RG14W3OV275HMPNS/3.webp","/img/products/RG14W3OV275HMPNS/4.webp"], // 2.95 ct Oval 3 Stones Ring
+};
+
+// Home page hero, promo banners and newsletter
+export const HOME_PHOTOS = {
+  hero: ["/img/products/RG14YHHRAD200RDPNS/1.webp","/img/products/RG14YHHRAD200RDPNS/2.webp","/img/products/RG14YHHRAD200RDPNS/3.webp","/img/products/RG14YHHRAD200RDPNS/4.webp"], // 2.15 ct Radiant Hidden Halo Ring
+  "promo-design": ["/img/products/RG14WSOPR150P/1.webp","/img/products/RG14WSOPR150P/2.webp","/img/products/RG14WSOPR150P/3.webp","/img/products/RG14WSOPR150P/4.webp"], // 1.55 ct Princess Solitaire Ring
+  "promo-gifts": ["/img/products/ER14YHGEM600HBEW/1.webp","/img/products/ER14YHGEM600HBEW/2.webp","/img/products/ER14YHGEM600HBEW/3.webp","/img/products/ER14YHGEM600HBEW/4.webp"], // 6.3 ct Emerald Huggies Earrings
+  newsletter: ["/img/products/NK14YST450BEW/1.webp","/img/products/NK14YST450BEW/2.webp","/img/products/NK14YST450BEW/3.webp","/img/products/NK14YST450BEW/4.webp"], // 4.61 ct Mix Station Necklace
+};
