@@ -50,9 +50,11 @@ const linkTo = (link, item) => (typeof link === 'string' ? item.to : link.to);
 function MegaMenu({ item }) {
   return (
     // Outer wrapper keeps a hover "bridge" (pt-3) between the nav link and the floating panel
-    <div className="invisible absolute inset-x-0 top-full hidden pt-3 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 xl:block">
+    <div className="pointer-events-none invisible absolute inset-x-0 top-full hidden pt-3 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 xl:block">
+      {/* Thin hover bridge between the nav link and the card */}
+      <span className="pointer-events-auto absolute inset-x-0 top-0 mx-auto h-3 max-w-5xl" />
       {/* Dark glass card */}
-      <div className="relative mx-auto max-w-5xl translate-y-3 overflow-hidden rounded-2xl border border-white/10 bg-noir/90 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl transition-transform duration-500 group-focus-within:translate-y-0 group-hover:translate-y-0">
+      <div className="pointer-events-auto relative mx-auto max-w-5xl translate-y-3 overflow-hidden rounded-2xl border border-white/10 bg-noir/90 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl transition-transform duration-500 group-focus-within:translate-y-0 group-hover:translate-y-0">
         <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
         <span className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-accent/10 blur-[90px]" />
 
@@ -156,6 +158,7 @@ export default function Header() {
   // Mega menu is hidden right after a link in it is clicked, until the mouse leaves that nav item
   const [menuClosed, setMenuClosed] = useState(false);
   const searchRef = useRef(null);
+  const navRef = useRef(null);
   const { cartCount, wishlist } = useCart();
   const { pathname } = useLocation();
   const navigate = useNavigate();
@@ -193,11 +196,26 @@ export default function Header() {
       if (e.key === 'Escape') {
         setSearchOpen(false);
         setDrawerOpen(false);
+        if (navRef.current?.contains(document.activeElement)) document.activeElement.blur();
       }
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [searchOpen]);
+
+  // A click outside the nav drops the focus that keeps a dropdown open
+  useEffect(() => {
+    const onDown = (e) => {
+      const nav = navRef.current;
+      if (nav && !nav.contains(e.target) && nav.contains(document.activeElement)) document.activeElement.blur();
+    };
+    document.addEventListener('mousedown', onDown);
+    document.addEventListener('touchstart', onDown, { passive: true });
+    return () => {
+      document.removeEventListener('mousedown', onDown);
+      document.removeEventListener('touchstart', onDown);
+    };
+  }, []);
 
   const handleSearch = (e) => {
     e.preventDefault();
@@ -223,7 +241,7 @@ export default function Header() {
           <Logo />
 
           {/* Desktop navigation */}
-          <nav aria-label="Main" className="hidden h-full xl:block">
+          <nav ref={navRef} aria-label="Main" className="hidden h-full xl:block">
             <ul className="flex h-full items-center gap-8">
               {MAIN_NAV.map((item, i) => (
                 <li
