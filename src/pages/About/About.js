@@ -13,7 +13,6 @@ const STATS = [
 export default function About() {
   return (
     <>
-    {/* add  */}
       <section className="section">
         <div className="container grid items-center gap-10 lg:grid-cols-2 lg:gap-[72px]">
           <img
