@@ -89,7 +89,7 @@ export default function Hero() {
 
         <Reveal variant="up" delay={1300} className="mt-11 flex flex-wrap gap-4">
           <LuxeButton to="/shop/engagement-rings">Shop Engagement</LuxeButton>
-          <LuxeButton to="/contact" variant="ghost" arrow={false}>
+          <LuxeButton to="/book-an-appointment" variant="ghost" arrow={false}>
             Book an Appointment
           </LuxeButton>
         </Reveal>

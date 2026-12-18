@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link, NavLink, useParams, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
 import ProductCard from '../../components/common/ProductCard/ProductCard';
+import Reveal from '../../components/motion/Reveal';
+import useInView from '../../components/motion/useInView';
 import NotFound from '../NotFound/NotFound';
 import ShopStories from '../../sections/shop/ShopStories/ShopStories';
 import { CATEGORIES, RING_STYLES, getCategory, getRingStyle } from '../../data/categories';
@@ -69,7 +71,12 @@ function Accordion({ title, children }) {
         <span className="font-heading text-[20px] text-white">{title}</span>
         <Icon name="chevronDown" size={16} className={cn('text-white/55 transition-transform duration-300', open && 'rotate-180')} />
       </button>
-      {open && <div className="mt-4">{children}</div>}
+      {/* grid-rows 0fr -> 1fr animates the height smoothly */}
+      <div className={cn('grid transition-[grid-template-rows,opacity] duration-500 ease-out', open ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0')}>
+        <div className="overflow-hidden">
+          <div className="pt-4">{children}</div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -185,6 +192,38 @@ function PriceRange({ bounds, value, onChange }) {
 }
 
 // One page for every product listing: all jewelry, a category, a ring style or a search
+// Number that rolls smoothly to its new value
+function RollingCount({ value }) {
+  const [shown, setShown] = useState(value);
+  const fromRef = useRef(value);
+  useEffect(() => {
+    const from = fromRef.current;
+    if (from === value) return undefined;
+    let frame;
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min((now - start) / 500, 1);
+      const v = Math.round(from + (value - from) * (1 - Math.pow(1 - t, 3)));
+      setShown(v);
+      fromRef.current = v;
+      if (t < 1) frame = requestAnimationFrame(tick);
+    };
+    frame = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(frame);
+  }, [value]);
+  return <span className="tabular-nums text-champagne">{shown}</span>;
+}
+
+// Product card that rises in when it scrolls into view, staggered across the row
+function CardReveal({ index, columns, children }) {
+  const [ref, inView] = useInView({ threshold: 0.12 });
+  return (
+    <div ref={ref} className={inView ? "animate-rise" : "opacity-0"} style={{ animationDelay: `${(index % columns) * 90}ms` }}>
+      {children}
+    </div>
+  );
+}
+
 export default function Shop() {
   const { category, style } = useParams();
   const [searchParams] = useSearchParams();
@@ -236,6 +275,7 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
   const [sort, setSort] = useState('featured');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [price, setPrice] = useState(null); // null = full range
+  const [columns, setColumns] = useState(4); // products per row on large screens
 
   // Slider limits: this page's cheapest and most expensive piece
   const bounds = useMemo(() => {
@@ -298,9 +338,9 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
   return (
     <>
       {/* Header */}
-      <section className="bg-noir-100 pb-10 pt-8 lg:pb-12">
+      <section data-no-reveal className="bg-noir-100 pb-10 pt-8 lg:pb-12">
         <div className="container">
-          <nav aria-label="Breadcrumb" className="flex flex-wrap items-center gap-2 text-[13px] text-white/55">
+          <nav aria-label="Breadcrumb" className="flex animate-fade-up flex-wrap items-center gap-2 text-[13px] text-white/55">
             <Link to="/" className="hover:text-white">Home</Link>
             {crumbs.map((c) => (
               <span key={c.label} className="flex items-center gap-2">
@@ -317,20 +357,22 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
           <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
               <span className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent">
-                <span className="h-px w-10 bg-accent" />
+                <span className="h-px w-10 origin-left animate-line-grow bg-accent" />
                 {eyebrow}
               </span>
-              <h1 className="mt-3 text-[44px] leading-[1.05] md:text-[60px]">
+              <h1 className="mt-3 animate-rise text-[44px] leading-[1.05] md:text-[60px]" style={{ animationDelay: '150ms' }}>
                 {plainTitle ? title : <StyledTitle text={title} />}
               </h1>
             </div>
-            <p className="max-w-md border-l-2 border-accent/50 pl-4 leading-relaxed text-white/55">{description}</p>
+            <Reveal as="p" variant="blur" delay={300} className="max-w-md border-l-2 border-accent/50 pl-4 leading-relaxed text-white/55">
+              {description}
+            </Reveal>
           </div>
 
           {/* Style tabs */}
           <ul className="no-scrollbar -mx-1 mt-9 flex gap-3 overflow-x-auto px-1 pb-1">
-            {tabs.map((t) => (
-              <li key={t.to} className="shrink-0">
+            {tabs.map((t, i) => (
+              <li key={t.to} className="shrink-0 animate-rise" style={{ animationDelay: `${400 + i * 70}ms` }}>
                 <NavLink
                   to={t.to}
                   end={t.end}
@@ -374,6 +416,7 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
             )}
           />
           <aside
+            data-lenis-prevent
             className={cn(
               'fixed inset-y-0 left-0 z-50 w-[300px] max-w-[85vw] overflow-y-auto bg-noir-50 px-6 pb-8 transition-transform duration-300',
               // Desktop: sticks below the header and scrolls on its own, without moving the page
@@ -448,18 +491,37 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
                   </select>
                   <Icon name="chevronDown" size={14} className="pointer-events-none absolute right-4 text-white" />
                 </label>
+                {/* Grid size: 3 or 4 per row (desktop) */}
+                <div className="relative hidden rounded-full border border-white/10 bg-noir-50 p-1 xl:flex" role="group" aria-label="Products per row">
+                  <span className={cn('absolute inset-y-1 w-10 rounded-full bg-accent transition-transform duration-500 ease-out', columns === 4 ? 'translate-x-10' : 'translate-x-0')} />
+                  {[3, 4].map((n) => (
+                    <button
+                      key={n}
+                      onClick={() => setColumns(n)}
+                      aria-pressed={columns === n}
+                      aria-label={`${n} per row`}
+                      className={cn('relative grid h-9 w-10 place-items-center transition-colors duration-300', columns === n ? 'text-noir' : 'text-white/60 hover:text-white')}
+                    >
+                      <span className="flex gap-[3px]">
+                        {Array.from({ length: n }).map((_, k) => (
+                          <span key={k} className="h-3.5 w-[3px] rounded-full bg-current" />
+                        ))}
+                      </span>
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
             <div className="mt-5 flex flex-wrap items-center gap-2">
               <span className="mr-2 text-[13px] text-white/55">
-                {products.length} {products.length === 1 ? 'piece' : 'pieces'}
+                <RollingCount value={products.length} /> {products.length === 1 ? 'piece' : 'pieces'}
               </span>
               {activeChips.map((chip) => (
                 <button
                   key={`${chip.key}-${chip.label}`}
                   onClick={() => removeChip(chip)}
-                  className="flex items-center gap-1.5 rounded-full bg-white/5 py-1.5 pl-3.5 pr-2.5 text-[13px] text-white transition-colors hover:bg-accent hover:text-noir"
+                  className="chip-pop flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent/10 py-1.5 pl-3.5 pr-2.5 text-[13px] text-white transition-colors hover:bg-accent hover:text-noir"
                 >
                   {chip.label}
                   <Icon name="close" size={13} />
@@ -468,14 +530,22 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
             </div>
 
             {products.length ? (
-              <div className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:gap-x-5 xl:grid-cols-4">
-                {products.map((p) => (
-                  <ProductCard key={p.id} product={p} />
+              // data-no-reveal: the grid animates itself. The key changes with filters/sort/price, so the
+              // cards reshuffle in with a fresh staggered entrance (typing in search does not re-trigger it).
+              <div
+                data-no-reveal
+                key={`${sort}|${JSON.stringify(filters)}|${price}|${columns}`}
+                className={cn('mt-8 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:gap-x-5', columns === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}
+              >
+                {products.map((p, i) => (
+                  <CardReveal key={p.id} index={i} columns={columns}>
+                    <ProductCard product={p} />
+                  </CardReveal>
                 ))}
               </div>
             ) : (
               <div className="mt-8 rounded-2xl border border-dashed border-white/10 px-6 py-20 text-center">
-                <Icon name="diamond" size={34} className="mx-auto text-accent" />
+                <Icon name="diamond" size={34} className="soft-glow mx-auto text-accent" />
                 <p className="mt-4 font-heading text-[26px] text-white">Nothing matches your filters</p>
                 <p className="mt-2 text-white/55">Try removing a filter or searching for something else.</p>
                 <button

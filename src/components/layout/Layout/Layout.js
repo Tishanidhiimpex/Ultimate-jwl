@@ -4,18 +4,21 @@ import AnnouncementBar from '../AnnouncementBar/AnnouncementBar';
 import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
 import CompareBar from '../CompareBar/CompareBar';
-import { CursorFollower, PageCurtain, useAutoReveal } from '../../motion/SiteMotion';
+import { CursorFollower, PageCurtain, scrollToTop, useAutoReveal, useMagnetic, useSmoothScroll } from '../../motion/SiteMotion';
 
 export default function Layout() {
   const { pathname } = useLocation();
 
   // Scroll to top on every route change
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: 'instant' });
+    scrollToTop(true);
   }, [pathname]);
 
   // Inner pages: headings, text, images and list items animate in as they scroll into view
   useAutoReveal(pathname);
+  // Gliding scroll on desktop, and buttons/icons that lean toward the pointer
+  useSmoothScroll();
+  useMagnetic();
 
   return (
     <>

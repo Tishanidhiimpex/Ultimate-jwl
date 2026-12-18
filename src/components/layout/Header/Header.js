@@ -6,11 +6,12 @@ import { getCategory } from '../../../data/categories';
 import { SITE } from '../../../constants/site';
 import { useCart } from '../../../context/CartContext';
 import { cn } from '../../../utils/helpers';
+import { setScrollLocked } from '../../motion/SiteMotion';
 
 function CountBadge({ value }) {
   if (!value) return null;
   return (
-    <span className="absolute -right-2 -top-1.5 h-4 min-w-4 animate-fade-up rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 text-noir">
+    <span key={value} className="badge-bump absolute -right-2 -top-1.5 h-4 min-w-4 rounded-full bg-accent px-1 text-center text-[10px] font-semibold leading-4 text-noir">
       {value}
     </span>
   );
@@ -19,10 +20,10 @@ function CountBadge({ value }) {
 function Logo() {
   return (
     <Link to="/" className="group flex animate-fade-down flex-col leading-none" aria-label={`${SITE.name} home`}>
-      <span className="font-heading text-[24px] font-medium uppercase tracking-[0.14em] text-white transition-colors duration-500 group-hover:text-champagne sm:text-[28px]">
+      <span className="whitespace-nowrap font-heading text-[22px] font-medium uppercase tracking-[0.12em] text-white transition-colors duration-500 group-hover:text-champagne sm:text-[24px] 2xl:text-[28px] 2xl:tracking-[0.14em]">
         {SITE.name}
       </span>
-      <span className="mt-1 flex items-center gap-2 text-[9px] uppercase tracking-[0.42em] text-accent">
+      <span className="mt-1 flex items-center gap-2 whitespace-nowrap text-[8px] uppercase tracking-[0.38em] text-accent 2xl:text-[9px] 2xl:tracking-[0.42em]">
         <span className="h-px w-0 bg-accent transition-all duration-500 group-hover:w-4" />
         {SITE.tagline}
       </span>
@@ -48,11 +49,12 @@ const linkLabel = (link) => (typeof link === 'string' ? link : link.label);
 const linkTo = (link, item) => (typeof link === 'string' ? item.to : link.to);
 
 function MegaMenu({ item }) {
+  const wide = item.columns.length > 2; // e.g. Jewelry: Rings / Earrings / Necklaces / Bracelets
   return (
     // Outer wrapper keeps a hover "bridge" (pt-3) between the nav link and the floating panel
     <div className="invisible absolute inset-x-0 top-full hidden pt-3 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 xl:block">
       {/* Dark glass card */}
-      <div className="relative mx-auto max-w-5xl translate-y-3 overflow-hidden rounded-2xl border border-white/10 bg-noir/90 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl transition-transform duration-500 group-focus-within:translate-y-0 group-hover:translate-y-0">
+      <div className={`relative mx-auto ${wide ? 'max-w-7xl' : 'max-w-5xl'} translate-y-3 overflow-hidden rounded-2xl border border-white/10 bg-noir/90 shadow-[0_40px_90px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl transition-transform duration-500 group-focus-within:translate-y-0 group-hover:translate-y-0`}>
         <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
         <span className="pointer-events-none absolute -left-24 -top-24 h-64 w-64 rounded-full bg-accent/10 blur-[90px]" />
 
@@ -73,9 +75,9 @@ function MegaMenu({ item }) {
             </Link>
           </div>
 
-          <div className="flex gap-12 border-l border-white/10 pl-10">
+          <div className={`flex border-l border-white/10 pl-10 ${wide ? 'gap-8' : 'gap-12'}`}>
             {item.columns.map((col) => (
-              <div key={col.title}>
+              <div key={col.title} className={wide ? 'min-w-0 flex-1' : undefined}>
                 <h4 className="mb-4 border-b border-accent/30 pb-2 font-body text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
                   {col.title}
                 </h4>
@@ -84,7 +86,7 @@ function MegaMenu({ item }) {
                     <li key={linkLabel(link)}>
                       <Link
                         to={linkTo(link, item)}
-                        className="group/link flex items-center py-1 font-heading text-[19px] text-white/80 transition-colors hover:text-champagne"
+                        className={`group/link flex items-center py-1 font-heading text-white/80 transition-colors hover:text-champagne ${wide ? 'text-[17px]' : 'text-[19px]'}`}
                       >
                         <span className="mr-0 h-px w-0 bg-accent transition-all duration-300 group-hover/link:mr-2.5 group-hover/link:w-4" />
                         {linkLabel(link)}
@@ -98,7 +100,7 @@ function MegaMenu({ item }) {
 
           <Link to={item.to} className="group/card relative block aspect-[4/5] overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
             <img
-              src={getCategory(item.to.split('/').pop())?.image}
+              src={item.image || getCategory(item.to.split('/').pop())?.image}
               alt=""
               className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-110"
             />
@@ -184,6 +186,7 @@ export default function Header() {
   // Lock page scroll while the mobile drawer is open
   useEffect(() => {
     document.body.style.overflow = drawerOpen ? 'hidden' : '';
+    setScrollLocked(drawerOpen);
   }, [drawerOpen]);
 
   // Focus search input when opened; close search/drawer with Escape
@@ -219,12 +222,12 @@ export default function Header() {
           hidden && !searchOpen ? '-translate-y-full' : 'translate-y-0'
         )}
       >
-        <div className={cn('container flex items-center justify-between gap-6 transition-[height] duration-500', scrolled ? 'h-[68px]' : 'h-20')}>
+        <div className={cn('container flex items-center justify-between gap-4 transition-[height] duration-500 2xl:gap-6', scrolled ? 'h-[68px]' : 'h-20')}>
           <Logo />
 
           {/* Desktop navigation */}
           <nav aria-label="Main" className="hidden h-full xl:block">
-            <ul className="flex h-full items-center gap-8">
+            <ul className="flex h-full items-center gap-5 2xl:gap-8">
               {MAIN_NAV.map((item, i) => (
                 <li
                   key={item.label}
@@ -240,11 +243,20 @@ export default function Header() {
                     link.blur(); // otherwise focus-within keeps the menu open
                   }}
                 >
+                  {/* External site (e.g. Watches): plain link, same underline + roll effect */}
+                  {item.href ? (
+                    <a
+                      href={item.href}
+                      className="relative flex items-center gap-1 whitespace-nowrap py-2 text-[13.5px] font-normal tracking-[0.03em] text-white/80 after:absolute after:inset-x-0 after:bottom-0 after:mx-auto after:h-px after:w-0 after:bg-gradient-to-r after:from-transparent after:via-accent after:to-transparent after:transition-all after:duration-500 group-hover:after:w-full 2xl:gap-1.5 2xl:text-[14px]"
+                    >
+                      <RollText>{item.label}</RollText>
+                    </a>
+                  ) : (
                   <NavLink
                     to={item.to}
                     className={({ isActive }) =>
                       cn(
-                        'relative flex items-center gap-1.5 py-2 text-[14px] font-normal tracking-[0.04em] text-white/80',
+                        'relative flex items-center gap-1 whitespace-nowrap py-2 text-[13.5px] font-normal tracking-[0.03em] text-white/80 2xl:gap-1.5 2xl:text-[14px]',
                         'after:absolute after:inset-x-0 after:bottom-0 after:mx-auto after:h-px after:bg-gradient-to-r after:from-transparent after:via-accent after:to-transparent after:transition-all after:duration-500',
                         isActive ? 'after:w-full' : 'after:w-0 group-hover:after:w-full'
                       )
@@ -259,6 +271,7 @@ export default function Header() {
                       </>
                     )}
                   </NavLink>
+                  )}
                   {item.columns && !menuClosed && <MegaMenu item={item} />}
                   {item.links && !menuClosed && <DropMenu item={item} />}
                 </li>
@@ -267,22 +280,22 @@ export default function Header() {
           </nav>
 
           {/* Actions */}
-          <div className="flex animate-fade-down items-center gap-5" style={{ animationDelay: '500ms' }}>
-            <button onClick={() => setSearchOpen((o) => !o)} aria-label="Search" className={iconClass}>
+          <div className="flex shrink-0 animate-fade-down items-center gap-4 2xl:gap-5" style={{ animationDelay: '500ms' }}>
+            <button onClick={() => setSearchOpen((o) => !o)} aria-label="Search" data-magnetic="0.45" className={iconClass}>
               <Icon name={searchOpen ? 'close' : 'search'} />
             </button>
-            <Link to="/account" aria-label="Account" className={cn(iconClass, 'hidden sm:block')}>
+            <Link to="/account" aria-label="Account" data-magnetic="0.45" className={cn(iconClass, 'hidden sm:block')}>
               <Icon name="user" />
             </Link>
-            <Link to="/wishlist" aria-label="Wishlist" className={iconClass}>
+            <Link to="/wishlist" aria-label="Wishlist" data-magnetic="0.45" className={iconClass}>
               <Icon name="heart" />
               <CountBadge value={wishlist.length} />
             </Link>
-            <Link to="/cart" aria-label="Shopping bag" className={iconClass}>
+            <Link to="/cart" aria-label="Shopping bag" data-magnetic="0.45" className={iconClass}>
               <Icon name="bag" />
               <CountBadge value={cartCount} />
             </Link>
-            <button onClick={() => setDrawerOpen(true)} aria-label="Open menu" className={cn(iconClass, 'xl:hidden')}>
+            <button onClick={() => setDrawerOpen(true)} aria-label="Open menu" data-magnetic="0.45" className={cn(iconClass, 'xl:hidden')}>
               <Icon name="menu" size={24} />
             </button>
           </div>
@@ -344,7 +357,7 @@ export default function Header() {
             </button>
           </div>
 
-          <ul className="relative flex-1 overflow-y-auto px-6 py-2">
+          <ul data-lenis-prevent className="relative flex-1 overflow-y-auto px-6 py-2">
             {MAIN_NAV.map((item, i) => (
               <li
                 key={item.label}
@@ -352,14 +365,20 @@ export default function Header() {
                 style={{ transitionDelay: drawerOpen ? `${150 + i * 60}ms` : '0ms' }}
               >
                 <div className="flex items-center justify-between">
-                  <NavLink
-                    to={item.to}
-                    className={({ isActive }) =>
-                      cn('flex-1 py-4 font-heading text-[22px]', isActive ? 'italic text-champagne' : 'text-white')
-                    }
-                  >
-                    {item.label}
-                  </NavLink>
+                  {item.href ? (
+                    <a href={item.href} className="flex-1 py-4 font-heading text-[22px] text-white">
+                      {item.label}
+                    </a>
+                  ) : (
+                    <NavLink
+                      to={item.to}
+                      className={({ isActive }) =>
+                        cn('flex-1 py-4 font-heading text-[22px]', isActive ? 'italic text-champagne' : 'text-white')
+                      }
+                    >
+                      {item.label}
+                    </NavLink>
+                  )}
                   {(item.columns || item.links) && (
                     <button
                       onClick={() => setExpanded((e) => (e === item.label ? null : item.label))}
@@ -406,7 +425,7 @@ export default function Header() {
             <a href={`tel:${SITE.phone.replace(/\s/g, '')}`} className="flex items-center gap-2 hover:text-champagne">
               <Icon name="phone" size={16} className="text-accent" /> {SITE.phone}
             </a>
-            <Link to="/contact" className="flex items-center gap-2 hover:text-champagne">
+            <Link to="/book-an-appointment" className="flex items-center gap-2 hover:text-champagne">
               <Icon name="calendar" size={16} className="text-accent" /> Book an Appointment
             </Link>
           </div>

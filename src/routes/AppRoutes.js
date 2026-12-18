@@ -12,6 +12,11 @@ import OurStory from '../pages/OurStory/OurStory';
 import TestimonialsPage from '../pages/Testimonials/Testimonials';
 import Education from '../pages/Education/Education';
 import PriceBeat from '../pages/PriceBeat/PriceBeat';
+import NaturalDiamonds from '../pages/NaturalDiamonds/NaturalDiamonds';
+import LabGrownDiamonds from '../pages/LabGrownDiamonds/LabGrownDiamonds';
+import Journal from '../pages/Journal/Journal';
+import JournalArticle from '../pages/Journal/JournalArticle';
+import BookAppointment from '../pages/BookAppointment/BookAppointment';
 import Contact from '../pages/Contact/Contact';
 import NotFound from '../pages/NotFound/NotFound';
 
@@ -34,7 +39,12 @@ export default function AppRoutes() {
         <Route path="testimonials" element={<TestimonialsPage />} />
         <Route path="education" element={<Education />} />
         <Route path="price-beat-program" element={<PriceBeat />} />
+        <Route path="natural-diamonds" element={<NaturalDiamonds />} />
+        <Route path="lab-grown-diamonds" element={<LabGrownDiamonds />} />
+        <Route path="journal" element={<Journal />} />
+        <Route path="journal/:slug" element={<JournalArticle />} />
         <Route path="contact" element={<Contact />} />
+        <Route path="book-an-appointment" element={<BookAppointment />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>

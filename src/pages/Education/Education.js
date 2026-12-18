@@ -4,7 +4,11 @@ import Icon from '../../components/common/Icon/Icon';
 import LuxeButton from '../../components/common/LuxeButton/LuxeButton';
 import Reveal from '../../components/motion/Reveal';
 import SplitText from '../../components/motion/SplitText';
+import Sparkles from '../../components/motion/Sparkles';
+import { spotlight, trackSpot } from '../../components/motion/Spotlight';
 import useInView from '../../components/motion/useInView';
+import useScrollFx from '../../components/motion/useScrollFx';
+import { scrollToElement } from '../../components/motion/SiteMotion';
 import { DIAMOND_SHAPES } from '../../data/categories';
 import { cn, jewelryImage } from '../../utils/helpers';
 
@@ -221,10 +225,44 @@ const COMPARE = [
 // ---------------------------------------------------------------------------
 // Shared bits
 // ---------------------------------------------------------------------------
+// Gold rule that wipes open from the centre, with a slowly turning diamond in the middle
+function GoldRule() {
+  return (
+    <div className="mx-auto mb-8 flex w-56 items-center justify-center gap-3">
+      <Reveal variant="clip-x" duration={1200} className="h-px flex-1 [transform:scaleX(-1)]">
+        <span className="block h-full w-full bg-gradient-to-l from-transparent to-accent" />
+      </Reveal>
+      <span className="h-2 w-2 shrink-0 animate-spin-slow border border-accent bg-accent/30 shadow-[0_0_12px_rgba(230,207,156,0.8)] motion-reduce:animate-none" />
+      <Reveal variant="clip-x" duration={1200} className="h-px flex-1">
+        <span className="block h-full w-full bg-gradient-to-r from-accent to-transparent" />
+      </Reveal>
+    </div>
+  );
+}
+
+// Twinkling glints over a featured diamond
+const GLINT_SPOTS = [
+  { x: 32, y: 30, size: 18, delay: 0 },
+  { x: 70, y: 42, size: 12, delay: 800 },
+  { x: 48, y: 70, size: 15, delay: 1600 },
+];
+
+// Card with a rotating glow border and a cursor spotlight inside
+function GlowCard({ className, children }) {
+  return (
+    <div className="glow-border rounded-3xl bg-white/10">
+      <div onMouseMove={trackSpot} className={cn('relative overflow-hidden rounded-[calc(1.5rem-1px)]', className)}>
+        <span className="pointer-events-none absolute inset-0" style={{ backgroundImage: spotlight(0.1) }} />
+        {children}
+      </div>
+    </div>
+  );
+}
+
 function SectionTitle({ numeral, title, children, id }) {
   return (
     <div id={id} className="scroll-mt-40 text-center">
-      <Reveal variant="fade" className="mx-auto mb-8 h-px w-40 bg-gradient-to-r from-transparent via-accent to-transparent" />
+      <GoldRule />
       <SplitText
         as="h2"
         className="text-[clamp(38px,4.6vw,62px)] font-light leading-[1.05]"
@@ -243,8 +281,13 @@ function SectionTitle({ numeral, title, children, id }) {
 // Sections
 // ---------------------------------------------------------------------------
 function Hero() {
+  // Scroll parallax: as the hero leaves, the framed title sinks, shrinks a little and fades
+  const ref = useScrollFx((el, rect) => {
+    el.style.setProperty('--hp', Math.min(1, Math.max(0, -rect.top / rect.height)).toFixed(3));
+  });
+
   return (
-    <section className="relative flex min-h-[78vh] items-center justify-center overflow-hidden bg-black py-28">
+    <section ref={ref} onMouseMove={trackSpot} className="relative flex min-h-[78vh] items-center justify-center overflow-hidden bg-black py-28">
       {/* Smoky, slowly moving light */}
       <div className="pointer-events-none absolute inset-0">
         <div className="smoke absolute -left-[10%] top-[5%] h-[70%] w-[60%] rounded-full bg-white/10 blur-[110px]" />
@@ -252,8 +295,26 @@ function Hero() {
         <div className="smoke absolute bottom-[-20%] left-[25%] h-[60%] w-[55%] rounded-full bg-[#8a2b10]/30 blur-[140px]" style={{ animationDelay: '-12s' }} />
       </div>
       <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_30%,rgba(0,0,0,0.75)_80%)]" />
+      {/* Gold light that follows the cursor */}
+      <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: spotlight(0.14, 520) }} />
 
-      <div className="relative mx-6 w-full max-w-3xl">
+      <div
+        className="relative mx-6 w-full max-w-3xl will-change-transform"
+        style={{
+          transform: 'translate3d(0, calc(var(--hp, 0) * 140px), 0) scale(calc(1 - var(--hp, 0) * 0.08))',
+          opacity: 'calc(1 - var(--hp, 0) * 1.3)',
+        }}
+      >
+        {/* Glints twinkling on the corners of the frame */}
+        <Sparkles
+          always
+          spots={[
+            { x: -2, y: -4, size: 22, delay: 1400 },
+            { x: 101, y: 12, size: 14, delay: 2200 },
+            { x: 96, y: 104, size: 18, delay: 3000 },
+            { x: 6, y: 92, size: 12, delay: 3800 },
+          ]}
+        />
         {/* Three offset frames draw themselves in */}
         {[0, 1, 2].map((i) => (
           <span
@@ -342,8 +403,38 @@ function FourCsNav() {
     return () => io.disconnect();
   }, []);
 
+  // Gold bar under the menu fills as you read from Color down to the end of Carat
+  const bar = useRef(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const first = document.getElementById('sec-color');
+      const last = document.getElementById('sec-carat');
+      if (!first || !last || !bar.current) return;
+      const top = first.getBoundingClientRect().top;
+      const total = last.getBoundingClientRect().bottom - top;
+      const p = Math.min(1, Math.max(0, (window.innerHeight * 0.5 - top) / total));
+      bar.current.style.transform = `scaleX(${p})`;
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener('scroll', onScroll);
+      window.removeEventListener('resize', onScroll);
+    };
+  }, []);
+
   return (
     <div className="sticky top-0 z-30 border-y border-white/10 bg-noir/85 backdrop-blur-xl">
+      <span className="absolute inset-x-0 -bottom-px h-px">
+        <span ref={bar} className="block h-full origin-left bg-gradient-to-r from-accent via-champagne to-accent shadow-[0_0_10px_rgba(230,207,156,0.8)]" style={{ transform: 'scaleX(0)' }} />
+      </span>
       <nav aria-label="The 4Cs" className="container flex items-center justify-center gap-2 py-3 sm:gap-4">
         {FOUR_CS.map((c, i) => (
           <a
@@ -351,7 +442,7 @@ function FourCsNav() {
             href={`#sec-${c.id}`}
             onClick={(e) => {
               e.preventDefault();
-              document.getElementById(`sec-${c.id}`)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+              scrollToElement(document.getElementById(`sec-${c.id}`), -70);
             }}
             className={cn(
               'relative rounded-full px-4 py-2 text-[12px] font-medium uppercase tracking-[0.25em] transition-colors duration-300 sm:px-6',
@@ -387,7 +478,10 @@ function ColorSection() {
           {/* Live diamond */}
           <div className="relative mx-auto w-56 sm:w-64">
             <div className="absolute inset-0 rounded-full blur-[60px] transition-colors duration-500" style={{ background: `${colorTint(index)}55` }} />
-            <BrilliantTop id="color" tint={colorTint(index)} edge={mix('9aa3ad', 'a8873b', index / 22)} className="relative w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.8)]" />
+            <div className="relative">
+              <BrilliantTop id="color" tint={colorTint(index)} edge={mix('9aa3ad', 'a8873b', index / 22)} className="relative w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.8)]" />
+              <Sparkles always spots={GLINT_SPOTS} />
+            </div>
             <p className="mt-6 text-center">
               <span className="font-heading text-[56px] leading-none text-champagne">{COLOR_LETTERS[index]}</span>
               <span className="mt-1 block text-[11px] uppercase tracking-[0.3em] text-white/55">{group.label}</span>
@@ -614,12 +708,13 @@ function CaratSection() {
         </SectionTitle>
 
         <Reveal variant="scale" duration={1200} className="mx-auto mt-16 max-w-4xl">
-          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-noir-100 to-black p-8 md:p-12">
-            <div className="grid items-center gap-10 md:grid-cols-[1fr_1fr]">
+          <GlowCard className="bg-gradient-to-b from-noir-100 to-black p-8 md:p-12">
+            <div className="relative grid items-center gap-10 md:grid-cols-[1fr_1fr]">
               {/* Diamond grows with the slider */}
               <div className="grid h-64 place-items-center">
-                <div className="transition-all duration-700 ease-out" style={{ width: `${(c.mm / maxMm) * 220}px` }}>
+                <div className="relative transition-all duration-700 ease-out" style={{ width: `${(c.mm / maxMm) * 220}px` }}>
                   <BrilliantTop id="carat" className="w-full drop-shadow-[0_0_40px_rgba(230,207,156,0.35)]" />
+                  <Sparkles always spots={GLINT_SPOTS} />
                 </div>
               </div>
 
@@ -664,7 +759,7 @@ function CaratSection() {
             </div>
 
             {/* All sizes side by side, to scale */}
-            <div className="mt-10 flex items-end justify-center gap-6 border-t border-white/10 pt-8 sm:gap-10">
+            <div className="relative mt-10 flex items-end justify-center gap-6 border-t border-white/10 pt-8 sm:gap-10">
               {CARATS.map((x, k) => (
                 <button key={x.ct} onClick={() => setI(k)} className="group flex flex-col items-center gap-3" aria-label={`${x.ct} carat`}>
                   <span className={cn('block transition-transform duration-500', k === i ? 'scale-110' : 'opacity-60 group-hover:opacity-100')} style={{ width: `${x.mm * 6}px` }}>
@@ -674,7 +769,7 @@ function CaratSection() {
                 </button>
               ))}
             </div>
-          </div>
+          </GlowCard>
         </Reveal>
       </div>
     </section>
@@ -890,7 +985,7 @@ function NotAllEqualSection() {
     <section className="py-24 lg:py-32">
       <div className="container">
         <div className="text-center">
-          <Reveal variant="fade" className="mx-auto mb-8 h-px w-40 bg-gradient-to-r from-transparent via-accent to-transparent" />
+          <GoldRule />
           <SplitText as="h2" className="text-[clamp(34px,4vw,56px)] font-light leading-[1.1]" parts={['But not all diamonds are equal… ', { br: true }, { t: 'Even if they have the same grade', c: 'italic text-gold-shimmer' }]} />
         </div>
 
@@ -912,11 +1007,12 @@ function NotAllEqualSection() {
 
         {/* Try the tones on one diamond */}
         <Reveal variant="scale" className="mx-auto mt-12 max-w-3xl">
-          <div className="grid items-center gap-8 rounded-3xl border border-white/10 bg-noir-50 p-8 md:grid-cols-[200px_1fr]">
-            <div className="mx-auto w-44">
-              <BrilliantTop id="tone" tint={tone.tint} edge={tone.edge} haze={tone.haze} className="w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.8)]" />
+          <GlowCard className="grid items-center gap-8 bg-noir-50 p-8 md:grid-cols-[200px_1fr]">
+            <div className="relative mx-auto w-44">
+              <BrilliantTop id="tone" tint={tone.tint} edge={tone.edge} haze={tone.haze} className="w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.8)] transition-transform duration-700 hover:rotate-[30deg]" />
+              <Sparkles always spots={GLINT_SPOTS} />
             </div>
-            <div>
+            <div className="relative">
               <div className="flex flex-wrap gap-2">
                 {TONES.map((t) => (
                   <button
@@ -936,7 +1032,7 @@ function NotAllEqualSection() {
                 {tone.text}
               </p>
             </div>
-          </div>
+          </GlowCard>
         </Reveal>
 
         <Reveal variant="up" className="mt-14 text-center">

@@ -265,9 +265,9 @@
   pointer-events: none;
   display: grid;
   place-items: center;
-  width: 38px;
-  height: 38px;
-  margin: -19px 0 0 -19px;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
   border-radius: 9999px;
   border: 1px solid rgba(184, 151, 90, 0.7);
   color: #0a0a0b;
@@ -276,8 +276,8 @@
   text-transform: uppercase;
   transition: width 0.35s, height 0.35s, margin 0.35s, background-color 0.35s, border-color 0.35s, opacity 0.3s, font-size 0.2s;
 }
-.cursor-ring.is-link { width: 58px; height: 58px; margin: -29px 0 0 -29px; background: rgba(184, 151, 90, 0.12); border-color: rgba(230, 207, 156, 0.9); }
-.cursor-ring.is-view { width: 50px; height: 50px; margin: -25px 0 0 -25px; background: rgba(230, 207, 156, 0.55); border-color: rgba(230, 207, 156, 0.9); backdrop-filter: blur(2px); font-size: 8px; font-weight: 600; letter-spacing: 0.15em; }
+.cursor-ring.is-link { width: 26px; height: 26px; margin: -13px 0 0 -13px; background: rgba(184, 151, 90, 0.08); border-color: rgba(230, 207, 156, 0.85); }
+.cursor-ring.is-view { width: 36px; height: 36px; margin: -18px 0 0 -18px; background: rgba(230, 207, 156, 0.55); border-color: rgba(230, 207, 156, 0.9); backdrop-filter: blur(2px); font-size: 6.5px; font-weight: 600; letter-spacing: 0.1em; }
 .cursor-ring.is-hidden, .cursor-dot.is-hidden { opacity: 0; }
 .cursor-dot {
   position: fixed;
@@ -321,3 +321,48 @@
 @media (prefers-reduced-motion: reduce) {
   .ray-run, .smoke, .frame-draw { animation: none; }
 }
+
+/* Smooth scrolling (Lenis) */
+html.lenis, html.lenis body { height: auto; }
+.lenis.lenis-smooth { scroll-behavior: auto !important; }
+.lenis.lenis-smooth [data-lenis-prevent] { overscroll-behavior: contain; }
+.lenis.lenis-stopped { overflow: hidden; }
+
+/* Magnetic elements ease back smoothly */
+[data-magnetic] { transition: transform 0.45s cubic-bezier(0.2, 0.7, 0.2, 1), background-color 0.4s, color 0.4s, border-color 0.4s, box-shadow 0.4s; will-change: transform; }
+
+/* Wishlist heart pop + burst, and count badge bump */
+@keyframes heart-pop { 0% { transform: scale(1); } 35% { transform: scale(1.4); } 60% { transform: scale(0.9); } 100% { transform: scale(1); } }
+.heart-pop { animation: heart-pop 0.6s cubic-bezier(0.2, 0.7, 0.2, 1); }
+@keyframes heart-burst { from { transform: scale(0.6); opacity: 0.9; } to { transform: scale(2.2); opacity: 0; } }
+.heart-burst { animation: heart-burst 0.7s ease-out forwards; }
+@keyframes badge-bump { 0% { transform: scale(0.4); } 55% { transform: scale(1.35); } 100% { transform: scale(1); } }
+.badge-bump { animation: badge-bump 0.5s cubic-bezier(0.2, 0.7, 0.2, 1); }
+
+@media (prefers-reduced-motion: reduce) {
+  .heart-pop, .heart-burst, .badge-bump { animation: none; }
+}
+
+/* Diamond glints: four-point stars that twinkle over jewellery on hover (components/motion/Sparkles.js) */
+@keyframes glint {
+  0%, 100% { transform: scale(0) rotate(0deg); opacity: 0; }
+  45% { transform: scale(1) rotate(45deg); opacity: 1; }
+  70% { transform: scale(0.4) rotate(90deg); opacity: 0.6; }
+}
+.glint { opacity: 0; }
+.group:hover .glint { animation: glint 1.6s ease-in-out infinite; }
+
+/* <Sparkles always />: twinkles all the time, not only on hover */
+.glints-always .glint { animation: glint 2.4s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .group:hover .glint,
+  .glints-always .glint { animation: none; }
+}
+
+/* Shop page */
+@keyframes chip-pop { 0% { transform: scale(0.6); opacity: 0; } 70% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); } }
+.chip-pop { animation: chip-pop 0.45s cubic-bezier(0.2, 0.7, 0.2, 1) both; }
+@keyframes soft-glow { 0%, 100% { filter: drop-shadow(0 0 0 rgba(230, 207, 156, 0)); } 50% { filter: drop-shadow(0 0 14px rgba(230, 207, 156, 0.8)); } }
+.soft-glow { animation: soft-glow 2.6s ease-in-out infinite; }
+@media (prefers-reduced-motion: reduce) { .chip-pop, .soft-glow { animation: none; } }

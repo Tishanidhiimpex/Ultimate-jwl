@@ -352,7 +352,7 @@ export default function ProductDetail() {
             )}
 
             <Link
-              to="/contact"
+              to="/book-an-appointment"
               className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-full border border-white/40 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-accent hover:text-noir hover:border-accent"
             >
               <Icon name="calendar" size={16} />

@@ -6,6 +6,7 @@ import Reveal from '../../components/motion/Reveal';
 import SplitText from '../../components/motion/SplitText';
 import useInView from '../../components/motion/useInView';
 import useScrollFx, { clamp01 } from '../../components/motion/useScrollFx';
+import useMarqueeBoost from '../../components/motion/useMarqueeBoost';
 import { CATEGORY_PHOTOS, RING_STYLE_PHOTOS } from '../../data/photos';
 import { cn, jewelryImage } from '../../utils/helpers';
 
@@ -220,10 +221,11 @@ function Hero() {
 }
 
 function ValuesMarquee() {
+  const marqueeRef = useMarqueeBoost();
   const items = ['Legacy', 'Transparent', 'Exclusive', 'Ethical', 'Since 1959'];
   return (
     <section aria-hidden="true" className="relative overflow-hidden border-y border-white/10 bg-noir py-6">
-      <div className="flex w-max animate-marquee">
+      <div ref={marqueeRef} className="flex w-max animate-marquee">
         {[0, 1].map((copy) => (
           <ul key={copy} className="flex shrink-0 items-center">
             {items.concat(items).map((item, i) => (
@@ -255,7 +257,7 @@ function HowWeStarted() {
           </Reveal>
         </div>
         <ScrollLitText
-          className="font-heading text-[clamp(30px,3.4vw,50px)] font-light leading-[1.2] text-white"
+          className="self-center font-heading text-[clamp(22px,2.2vw,32px)] font-light leading-[1.35] text-white"
           text="Welcome to our clear, bright world of transparent pricing, superior customer service, and above all else, diamonds without any compromise."
         />
       </div>
@@ -328,15 +330,15 @@ function PillarRow({ pillar, index }) {
       <span className="absolute left-4 top-12 -translate-x-1/2 md:left-1/2 md:top-1/2 md:-translate-y-1/2">
         <span className={cn('relative block h-3 w-3 rounded-full border border-accent bg-noir transition-all duration-700', inView && 'scale-125 bg-accent shadow-[0_0_20px_rgba(230,207,156,0.9)]')} />
       </span>
-      <span className={cn('absolute left-12 top-0 text-[10px] uppercase tracking-[0.35em] text-accent transition-all duration-700 md:left-1/2 md:-translate-x-1/2', inView ? 'opacity-100' : 'opacity-0')}>
+      <span className={cn('absolute left-12 top-0 bg-noir px-2 text-[10px] uppercase tracking-[0.35em] text-accent transition-all duration-700 md:left-1/2 md:-translate-x-1/2', inView ? 'opacity-100' : 'opacity-0')}>
         {pillar.tag}
       </span>
 
       <div className={cn('flex items-center gap-6 transition-all duration-1000 ease-out md:justify-end md:pr-6', inView ? 'translate-x-0 opacity-100' : cn('opacity-0', fromLeft ? '-translate-x-12' : 'translate-x-12'))}>
-        <span className="grid h-20 w-20 shrink-0 place-items-center rounded-full border border-accent/30 bg-black text-accent shadow-[inset_0_0_30px_rgba(184,151,90,0.15)]">
-          <LineIcon d={pillar.icon} draw={inView} className="h-10 w-10" />
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-accent/30 bg-black text-accent shadow-[inset_0_0_30px_rgba(184,151,90,0.15)]">
+          <LineIcon d={pillar.icon} draw={inView} className="h-6 w-6" />
         </span>
-        <h3 className="font-heading text-[clamp(28px,3vw,40px)] font-light uppercase leading-[1.05] tracking-[0.04em] text-white md:text-right">{pillar.title}</h3>
+        <h3 className="font-heading text-[clamp(16px,1.4vw,20px)] font-normal uppercase leading-[1.2] tracking-[0.08em] text-white md:text-right">{pillar.title}</h3>
       </div>
 
       <p

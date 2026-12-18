@@ -21,7 +21,7 @@ const PROMISES = [
     title: 'Your Moment, Planned',
     text: 'Planning a proposal or a surprise? Tell us your idea and our specialists will help with the ring, the timing and every little detail.',
     photo: '1460978812857-470ed1c77af0',
-    link: { label: 'Book an Appointment', to: '/contact' },
+    link: { label: 'Book an Appointment', to: '/book-an-appointment' },
   },
 ];
 

@@ -80,7 +80,7 @@ export function ComparePicker({ open, onClose }) {
           </div>
         </div>
 
-        <ul className="flex-1 overflow-y-auto px-3 py-3">
+        <ul data-lenis-prevent className="flex-1 overflow-y-auto px-3 py-3">
           {list.map((p) => {
             const added = compare.includes(p.id);
             const disabled = full && !added;

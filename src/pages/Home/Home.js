@@ -8,7 +8,6 @@ import ShopByStyle from '../../sections/home/ShopByStyle/ShopByStyle';
 import PromoBanner from '../../sections/home/PromoBanner/PromoBanner';
 import WhyChooseUs from '../../sections/home/WhyChooseUs/WhyChooseUs';
 import Testimonials from '../../sections/home/Testimonials/Testimonials';
-import Newsletter from '../../sections/home/Newsletter/Newsletter';
 import { HowItWorks, InstagramFeed, Transparency } from '../../sections/home/Transparency/Transparency';
 
 // The home page uses a dark theme so jewellery photographed on black blends into the page.
@@ -28,7 +27,6 @@ export default function Home() {
       <WhyChooseUs />
       <Testimonials />
       <InstagramFeed />
-      <Newsletter />
     </div>
   );
 }

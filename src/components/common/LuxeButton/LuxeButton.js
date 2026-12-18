@@ -27,13 +27,13 @@ export default function LuxeButton({ to, variant = 'gold', arrow = true, classNa
 
   if (to) {
     return (
-      <Link to={to} className={classes} {...rest}>
+      <Link to={to} data-magnetic="0.25" className={classes} {...rest}>
         {content}
       </Link>
     );
   }
   return (
-    <button className={classes} {...rest}>
+    <button data-magnetic="0.25" className={classes} {...rest}>
       {content}
     </button>
   );

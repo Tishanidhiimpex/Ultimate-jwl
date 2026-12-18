@@ -90,7 +90,9 @@ export default function ShopByShape() {
     const wrap = pinWrapRef.current;
     if (pin && wrap && max > 0) {
       const wrapTop = wrap.getBoundingClientRect().top + window.scrollY;
-      window.scrollTo({ top: wrapTop - pin.top + (target / max) * pin.distance, behavior: 'smooth' });
+      const top = wrapTop - pin.top + (target / max) * pin.distance;
+      if (window.__lenis) window.__lenis.scrollTo(top);
+      else window.scrollTo({ top, behavior: 'smooth' });
     } else
       el.scrollBy({
         left: direction * el.clientWidth * 0.8,

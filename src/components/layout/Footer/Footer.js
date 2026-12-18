@@ -1,6 +1,8 @@
+import { useEffect, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../common/Icon/Icon';
 import Reveal from '../../motion/Reveal';
+import { scrollToTop } from '../../motion/SiteMotion';
 import { FOOTER_NAV } from '../../../data/navigation';
 import { SITE, SOCIAL_LINKS } from '../../../constants/site';
 
@@ -18,6 +20,46 @@ function Seal({ id, ring, label }) {
       </svg>
       <span className="font-heading text-[9.5px] leading-tight text-champagne">{label}</span>
     </span>
+  );
+}
+
+// Back-to-top button wrapped in a gold ring that fills as the page is scrolled
+function BackToTop() {
+  const ringRef = useRef(null);
+  useEffect(() => {
+    let frame = 0;
+    const update = () => {
+      frame = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const p = max > 0 ? window.scrollY / max : 0;
+      if (ringRef.current) ringRef.current.style.strokeDashoffset = String(1 - p);
+    };
+    const onScroll = () => {
+      if (!frame) frame = requestAnimationFrame(update);
+    };
+    update();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+    };
+  }, []);
+
+  return (
+    <button
+      onClick={() => scrollToTop()}
+      aria-label="Back to top"
+      data-magnetic="0.4"
+      className="group relative grid h-11 w-11 place-items-center rounded-full text-accent hover:bg-accent hover:text-noir"
+    >
+      <svg viewBox="0 0 44 44" className="absolute inset-0 h-full w-full -rotate-90" aria-hidden="true">
+        <circle cx="22" cy="22" r="21" fill="none" stroke="rgba(184,151,90,0.25)" strokeWidth="1" />
+        <circle ref={ringRef} cx="22" cy="22" r="21" fill="none" stroke="#e6cf9c" strokeWidth="1.5" strokeLinecap="round" pathLength="1" strokeDasharray="1" strokeDashoffset="1" />
+      </svg>
+      <Icon name="arrowUp" size={16} className="relative transition-transform duration-500 group-hover:-translate-y-1" />
+    </button>
   );
 }
 
@@ -127,13 +169,7 @@ export default function Footer() {
           <a href={SITE.sisterBrand.url} target="_blank" rel="noreferrer" className="transition-colors hover:text-champagne">
             Our sister brand: {SITE.sisterBrand.name}
           </a>
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
-            aria-label="Back to top"
-            className="group grid h-10 w-10 place-items-center rounded-full border border-accent/40 text-accent transition-all duration-500 hover:border-accent hover:bg-accent hover:text-noir"
-          >
-            <Icon name="arrowUp" size={16} className="transition-transform duration-500 group-hover:-translate-y-1" />
-          </button>
+          <BackToTop />
         </div>
       </div>
     </footer>

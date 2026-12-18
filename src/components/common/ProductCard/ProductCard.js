@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon/Icon';
+import Sparkles from '../../motion/Sparkles';
 import { MAX_COMPARE, useCart } from '../../../context/CartContext';
 import { METAL_COLORS } from '../../../data/products';
 import { formatPrice, cn } from '../../../utils/helpers';
@@ -14,6 +15,7 @@ const BADGE_STYLES = {
 export default function ProductCard({ product, dark = true }) {
   const { toggleWishlist, isWishlisted, toggleCompare, isCompared } = useCart();
   const [compareFull, setCompareFull] = useState(false);
+  const [pop, setPop] = useState(0); // counts wishlist adds, to replay the heart animation
   const wished = isWishlisted(product.id);
   const compared = isCompared(product.id);
 
@@ -55,6 +57,8 @@ export default function ProductCard({ product, dark = true }) {
         {dark && (
           <span className="pointer-events-none absolute inset-0 z-10 bg-[radial-gradient(circle_at_var(--gx,50%)_var(--gy,0%),rgba(255,255,255,0.12),transparent_45%)] opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
         )}
+        {/* Diamond glints twinkle while hovering */}
+        {dark && <Sparkles />}
         <Link to={`/product/${product.slug}`} className="block h-full w-full">
           <img
             src={product.images[0]}
@@ -83,7 +87,10 @@ export default function ProductCard({ product, dark = true }) {
         )}
 
         <button
-          onClick={() => toggleWishlist(product.id)}
+          onClick={() => {
+            if (!wished) setPop((p) => p + 1);
+            toggleWishlist(product.id);
+          }}
           aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
           className={cn(
             'absolute right-3 top-3 grid h-9 w-9 place-items-center rounded-full shadow-sm backdrop-blur transition-all duration-300 hover:scale-110',
@@ -91,7 +98,11 @@ export default function ProductCard({ product, dark = true }) {
             wished ? 'text-red-500' : cn(dark ? 'text-white' : 'text-primary', 'hover:text-red-500')
           )}
         >
-          <Icon name="heart" size={17} filled={wished} />
+          {/* Gold-red burst ring + heart pop when added to the wishlist */}
+          {pop > 0 && wished && <span key={`b${pop}`} className="heart-burst pointer-events-none absolute inset-0 rounded-full border-2 border-red-400" />}
+          <span key={`h${pop}`} className={cn('grid place-items-center', pop > 0 && wished && 'heart-pop')}>
+            <Icon name="heart" size={17} filled={wished} />
+          </span>
         </button>
 
         <button

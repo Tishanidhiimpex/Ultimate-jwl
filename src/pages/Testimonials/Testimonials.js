@@ -181,7 +181,7 @@ export default function Testimonials() {
         </div>
 
         <Reveal variant="up" className="mt-16 text-center">
-          <LuxeButton to="/contact">Book an Appointment</LuxeButton>
+          <LuxeButton to="/book-an-appointment">Book an Appointment</LuxeButton>
         </Reveal>
       </section>
     </div>

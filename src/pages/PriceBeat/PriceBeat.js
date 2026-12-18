@@ -137,7 +137,7 @@ function VirtualConsultation() {
                 <p className="mt-5 max-w-md text-[17px] leading-relaxed text-white/70">
                   Even if you're in a different time zone, our diamond specialists are ready to meet with you virtually.
                 </p>
-                <LuxeButton to="/contact" className="mt-8">
+                <LuxeButton to="/book-an-appointment" className="mt-8">
                   Book Appointment
                 </LuxeButton>
               </div>

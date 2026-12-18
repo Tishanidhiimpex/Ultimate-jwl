@@ -37,7 +37,7 @@ export default function WhyChooseUs() {
             deserves.
           </Reveal>
           <Reveal variant="up" delay={400}>
-            <Link to="/contact" className="group mt-10 inline-flex items-center gap-5 text-[12px] font-semibold uppercase tracking-[0.2em] text-white">
+            <Link to="/book-an-appointment" className="group mt-10 inline-flex items-center gap-5 text-[12px] font-semibold uppercase tracking-[0.2em] text-white">
               <span className="border-b border-white/30 pb-1 transition-colors group-hover:border-accent group-hover:text-champagne">
                 Book an Appointment
               </span>

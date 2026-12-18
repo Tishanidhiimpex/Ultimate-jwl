@@ -155,3 +155,89 @@ export function CursorFollower() {
     </>
   );
 }
+
+/* ------------------------------------------------------------------ */
+/* Smooth (inertial) scrolling on desktop                              */
+/* ------------------------------------------------------------------ */
+// Phones keep native touch scrolling. Inner scroll areas can opt out with data-lenis-prevent.
+export function useSmoothScroll() {
+  useEffect(() => {
+    const fine = window.matchMedia?.('(pointer: fine)').matches;
+    if (!fine || reducedMotion()) return undefined;
+
+    let lenis;
+    let frame = 0;
+    let cancelled = false;
+    import('lenis').then(({ default: Lenis }) => {
+      if (cancelled) return;
+      lenis = new Lenis({ lerp: 0.1, smoothWheel: true, anchors: true });
+      window.__lenis = lenis;
+      const raf = (time) => {
+        lenis.raf(time);
+        frame = requestAnimationFrame(raf);
+      };
+      frame = requestAnimationFrame(raf);
+    });
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(frame);
+      lenis?.destroy();
+      delete window.__lenis;
+    };
+  }, []);
+}
+
+// Scroll helpers that work with or without smooth scrolling
+export const scrollToTop = (immediate = false) => {
+  if (window.__lenis) window.__lenis.scrollTo(0, { immediate, force: true });
+  else window.scrollTo({ top: 0, behavior: immediate ? 'instant' : 'smooth' });
+};
+export const scrollToElement = (el, offset = -70) => {
+  if (!el) return;
+  if (window.__lenis) window.__lenis.scrollTo(el, { offset });
+  else window.scrollTo({ top: el.getBoundingClientRect().top + window.scrollY + offset, behavior: 'smooth' });
+};
+export const setScrollLocked = (locked) => {
+  if (!window.__lenis) return;
+  if (locked) window.__lenis.stop();
+  else window.__lenis.start();
+};
+
+/* ------------------------------------------------------------------ */
+/* Magnetic elements: anything with data-magnetic leans toward the pointer */
+/* ------------------------------------------------------------------ */
+export function useMagnetic() {
+  useEffect(() => {
+    if (!window.matchMedia?.('(pointer: fine)').matches || reducedMotion()) return undefined;
+    let current = null;
+
+    const reset = (el) => {
+      if (el) el.style.transform = '';
+    };
+    const onMove = (e) => {
+      const el = e.target.closest?.('[data-magnetic]');
+      if (el !== current) {
+        reset(current);
+        current = el;
+      }
+      if (!el) return;
+      const r = el.getBoundingClientRect();
+      const strength = Number(el.dataset.magnetic) || 0.3;
+      const dx = (e.clientX - (r.left + r.width / 2)) * strength;
+      const dy = (e.clientY - (r.top + r.height / 2)) * strength;
+      el.style.transform = `translate3d(${dx}px, ${dy}px, 0)`;
+    };
+    const onLeaveWindow = () => {
+      reset(current);
+      current = null;
+    };
+
+    document.addEventListener('mousemove', onMove, { passive: true });
+    document.documentElement.addEventListener('mouseleave', onLeaveWindow);
+    return () => {
+      document.removeEventListener('mousemove', onMove);
+      document.documentElement.removeEventListener('mouseleave', onLeaveWindow);
+      reset(current);
+    };
+  }, []);
+}

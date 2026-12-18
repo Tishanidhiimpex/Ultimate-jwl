@@ -1,13 +1,15 @@
 import Icon from '../../../components/common/Icon/Icon';
+import useMarqueeBoost from '../../../components/motion/useMarqueeBoost';
 import { cn } from '../../../utils/helpers';
 
 const ITEMS = ['Certified Diamonds', 'Lifetime Warranty', 'Free Insured Shipping', '30-Day Returns', 'Conflict-Free Promise'];
 
 // Endless band of our promises. Two copies of the list scroll by half their width, so the loop is seamless.
 export default function PromiseMarquee() {
+  const marqueeRef = useMarqueeBoost(); // runs faster while the page is scrolled
   return (
     <section aria-label="Our promises" className="relative overflow-hidden border-y border-white/10 bg-noir py-7">
-      <div className="flex w-max animate-marquee hover:[animation-play-state:paused]">
+      <div ref={marqueeRef} className="flex w-max animate-marquee hover:[animation-play-state:paused]">
         {[0, 1].map((copy) => (
           <ul key={copy} aria-hidden={copy === 1} className="flex shrink-0 items-center">
             {ITEMS.map((item, i) => (

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../../components/common/Icon/Icon';
 import Reveal from '../../../components/motion/Reveal';
+import Sparkles from '../../../components/motion/Sparkles';
 import SplitText from '../../../components/motion/SplitText';
 import useScrollFx from '../../../components/motion/useScrollFx';
 import { CATEGORIES } from '../../../data/categories';
@@ -151,6 +152,7 @@ export default function ShopByCategory() {
 
               {/* Light streak + gold frame on hover */}
               <span className="pointer-events-none absolute inset-y-0 -left-3/4 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-all duration-1000 ease-out group-hover:left-[130%]" />
+              <Sparkles spots={[{ x: 42, y: 22, size: 22, delay: 0 }, { x: 58, y: 32, size: 14, delay: 600 }, { x: 47, y: 40, size: 17, delay: 1100 }]} />
               <span className="pointer-events-none absolute inset-3 rounded-xl border border-accent/70 opacity-0 transition-all duration-500 group-hover:inset-4 group-hover:opacity-100" />
 
               <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-black/40 px-3 py-1 text-[11px] font-medium tracking-[0.15em] text-white backdrop-blur-md">
@@ -235,6 +237,7 @@ export default function ShopByCategory() {
                 <div className="absolute inset-0 bg-gradient-to-t from-black/90 via-black/20 to-transparent transition-colors duration-500 group-hover:from-black" />
 
                 <span className="pointer-events-none absolute inset-y-0 -left-3/4 w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/25 to-transparent transition-all duration-1000 ease-out group-hover:left-[130%]" />
+                <Sparkles />
                 <span className="pointer-events-none absolute inset-3 rounded-xl border border-accent/70 opacity-0 transition-all duration-500 group-hover:inset-4 group-hover:opacity-100" />
                 {/* Gold outline marks the category currently shown on the large card */}
                 <span

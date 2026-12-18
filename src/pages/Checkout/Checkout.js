@@ -4,6 +4,7 @@ import Icon from '../../components/common/Icon/Icon';
 import { SITE } from '../../constants/site';
 import { useCart } from '../../context/CartContext';
 import { cn, formatPrice } from '../../utils/helpers';
+import { scrollToTop } from '../../components/motion/SiteMotion';
 
 const COUNTRIES = ['India', 'United States', 'United Kingdom', 'United Arab Emirates', 'Canada', 'Australia'];
 
@@ -185,7 +186,7 @@ export default function Checkout() {
     setOrder(placed);
     addOrder(placed);
     clearCart();
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
   };
 
   /* Order placed */
@@ -370,7 +371,7 @@ export default function Checkout() {
           <span className="mt-3 block h-px w-10 bg-accent" />
 
           {/* Inner padding keeps the qty badges and prices clear of the scroll box edges */}
-          <ul className="no-scrollbar -mx-2 mt-4 max-h-[320px] space-y-4 overflow-y-auto px-2 pb-1 pt-3">
+          <ul className="no-scrollbar -mx-2 mt-4 max-h-[320px] space-y-4 overflow-y-auto px-2 pb-1 pt-3" data-lenis-prevent>
             {items.map((item) => (
               <li key={item.key} className="flex items-center gap-4">
                 <span className="relative shrink-0">
