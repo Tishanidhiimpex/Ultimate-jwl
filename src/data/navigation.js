@@ -46,9 +46,27 @@ export const MAIN_NAV = [
     href: 'https://ultimatewatch.co/',
   },
   {
-    // Sister brand (external site)
-    label: SITE.sisterBrand.name,
+    // Sister brand: every link opens ateila.com in a new tab
+    label: 'Ateila',
     href: SITE.sisterBrand.url,
+    // Same large menu as the shop categories, with its own words and photo
+    eyebrow: 'Our sister brand',
+    description: 'Lab-grown diamonds in tarnish-resistant sterling silver and solid 10k gold. Studs from $225, tennis bracelets from $1,000.',
+    cta: 'Visit ateila.com',
+    image: '/img/site/ateila-necklaces.webp',
+    cardEyebrow: 'Lab-grown',
+    cardTitle: 'Discover Ateila',
+    columns: [
+      {
+        title: 'Shop',
+        links: [
+          { label: 'Diamond Studs', href: 'https://ateila.com/collections/lab-grown-diamond-studs/' },
+          { label: 'Tennis Bracelets', href: 'https://ateila.com/collections/lab-grown-diamond-tennis-bracelets/' },
+          { label: 'Hoops and Huggies', href: 'https://ateila.com/collections/hoops-and-huggies/' },
+          { label: 'Pendants', href: 'https://ateila.com/collections/pendants/' },
+        ],
+      },
+    ],
   },
   { label: 'Journal', to: '/journal' },
   // Wedding bands, earrings, necklaces and bracelets live under Jewelry; the footer still links each one

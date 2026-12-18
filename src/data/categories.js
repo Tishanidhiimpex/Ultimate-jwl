@@ -10,7 +10,8 @@ export const CATEGORIES = [
 
 export const getCategory = (slug) => CATEGORIES.find((c) => c.slug === slug);
 
-// Diamond shapes: `path` is an SVG outline drawn in a 48×48 box.
+// Diamond shapes: `path` is a plain outline in a 48×48 box. The shaded stone icons are drawn by
+// components/common/ShapeIcon from the shape name (a new shape needs a cut there too).
 // To add a shape, just add a new line here — the slider adapts automatically.
 export const DIAMOND_SHAPES = [
   { name: 'Round', path: 'M24 6a18 18 0 1 0 0 36a18 18 0 1 0 0-36z' },

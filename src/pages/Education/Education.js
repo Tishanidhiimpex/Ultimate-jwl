@@ -10,6 +10,7 @@ import useInView from '../../components/motion/useInView';
 import useScrollFx from '../../components/motion/useScrollFx';
 import { scrollToElement } from '../../components/motion/SiteMotion';
 import { DIAMOND_SHAPES } from '../../data/categories';
+import ShapeIcon from '../../components/common/ShapeIcon/ShapeIcon';
 import { cn, jewelryImage } from '../../utils/helpers';
 
 // Paste the YouTube embed link of "Ultimate Diamond on CNBC" here,
@@ -791,15 +792,11 @@ function ShapesSection() {
               >
                 <span className="relative grid h-24 w-24 place-items-center rounded-full bg-black shadow-[inset_0_0_30px_rgba(184,151,90,0.12)]">
                   <span className="absolute inset-0 rounded-full border border-dashed border-accent/0 transition-colors duration-500 group-hover:animate-spin-slow group-hover:border-accent/50" />
-                  <svg viewBox="0 0 48 48" className="h-14 w-14 fill-accent/10 stroke-champagne stroke-[1.2] transition-transform duration-500 group-hover:scale-110" aria-hidden="true">
-                    <path
-                      d={s.path}
-                      pathLength="1"
-                      strokeDasharray="1"
-                      strokeDashoffset={inView ? 0 : 1}
-                      style={{ transition: `stroke-dashoffset 1.4s cubic-bezier(0.65,0,0.35,1) ${300 + i * 90}ms` }}
-                    />
-                  </svg>
+                  <ShapeIcon
+                    shape={s.name}
+                    className={cn('h-16 w-16 transition-all duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110 group-hover:drop-shadow-[0_0_14px_rgba(230,207,156,0.55)]', inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
+                    style={{ transitionDelay: inView ? `${300 + i * 90}ms` : '0ms' }}
+                  />
                 </span>
                 <span className="mt-5 font-heading text-[24px] text-white">{s.name}</span>
                 <span className="mt-3 border-b border-accent/40 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent transition-colors group-hover:border-champagne group-hover:text-champagne">

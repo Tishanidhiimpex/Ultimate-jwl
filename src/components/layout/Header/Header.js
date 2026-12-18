@@ -45,8 +45,25 @@ function RollText({ children, active }) {
   );
 }
 
+// A menu link: an outside site (href, new tab) or a page of this site (to)
+function MenuLink({ link, className, children, end, ...rest }) {
+  if (link.href) {
+    return (
+      <a href={link.href} target="_blank" rel="noopener noreferrer" className={typeof className === 'function' ? className({ isActive: false }) : className} {...rest}>
+        {typeof children === 'function' ? children({ isActive: false }) : children}
+      </a>
+    );
+  }
+  return (
+    <NavLink to={link.to} end={end} className={className} {...rest}>
+      {children}
+    </NavLink>
+  );
+}
+
 const linkLabel = (link) => (typeof link === 'string' ? link : link.label);
-const linkTo = (link, item) => (typeof link === 'string' ? item.to : link.to);
+// A column link as MenuLink takes it: a label alone goes to the menu item's own page
+const linkTarget = (link, item) => (typeof link === 'string' ? { to: item.to, href: item.href } : link);
 
 function MegaMenu({ item }) {
   const wide = item.columns.length > 2; // e.g. Jewelry: Rings / Earrings / Necklaces / Bracelets
@@ -62,19 +79,19 @@ function MegaMenu({ item }) {
 
         <div className="relative grid grid-cols-[230px_1fr_250px] gap-10 p-8">
           <div className="flex flex-col">
-            <span className="text-[10px] font-medium uppercase tracking-wide4 text-accent">Curated for you</span>
+            <span className="text-[10px] font-medium uppercase tracking-wide4 text-accent">{item.eyebrow || 'Curated for you'}</span>
             <p className="mt-3 font-heading text-[34px] font-light italic leading-[1.1] text-white">{item.label}</p>
             <span className="mt-4 h-px w-10 bg-accent" />
             <p className="mt-4 text-[14px] leading-relaxed text-white/55">
-              Handpicked designs crafted with certified, conflict-free diamonds.
+              {item.description || 'Handpicked designs crafted with certified, conflict-free diamonds.'}
             </p>
-            <Link
-              to={item.to}
+            <MenuLink
+              link={item}
               className="group/cta mt-auto inline-flex items-center gap-2 self-start rounded-full bg-accent px-6 py-3 text-[11px] font-medium uppercase tracking-[0.18em] text-noir transition-colors hover:bg-champagne"
             >
-              Shop all
-              <Icon name="arrowRight" size={14} className="transition-transform group-hover/cta:translate-x-1" />
-            </Link>
+              {item.cta || 'Shop all'}
+              <Icon name="arrowRight" size={14} className={cn('transition-transform group-hover/cta:translate-x-1', item.href && '-rotate-45')} />
+            </MenuLink>
           </div>
 
           <div className={`flex border-l border-white/10 pl-10 ${wide ? 'gap-8' : 'gap-12'}`}>
@@ -86,13 +103,13 @@ function MegaMenu({ item }) {
                 <ul>
                   {col.links.map((link) => (
                     <li key={linkLabel(link)}>
-                      <Link
-                        to={linkTo(link, item)}
+                      <MenuLink
+                        link={linkTarget(link, item)}
                         className={`group/link flex items-center py-1 font-heading text-white/80 transition-colors hover:text-champagne ${wide ? 'text-[17px]' : 'text-[19px]'}`}
                       >
                         <span className="mr-0 h-px w-0 bg-accent transition-all duration-300 group-hover/link:mr-2.5 group-hover/link:w-4" />
                         {linkLabel(link)}
-                      </Link>
+                      </MenuLink>
                     </li>
                   ))}
                 </ul>
@@ -100,7 +117,7 @@ function MegaMenu({ item }) {
             ))}
           </div>
 
-          <Link to={item.to} className="group/card relative block aspect-[4/5] overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
+          <MenuLink link={item} className="group/card relative block aspect-[4/5] overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
             <img
               src={item.image || getCategory(item.to.split('/').pop())?.image}
               alt=""
@@ -109,10 +126,10 @@ function MegaMenu({ item }) {
             <div className="absolute inset-0 bg-gradient-to-t from-black via-black/20 to-transparent" />
             <span className="pointer-events-none absolute inset-3 rounded-lg border border-accent/0 transition-all duration-500 group-hover/card:inset-2 group-hover/card:border-accent/60" />
             <div className="absolute inset-x-5 bottom-5 text-white">
-              <span className="text-[10px] font-medium uppercase tracking-wide3 text-accent">New Season</span>
-              <p className="mt-1 font-heading text-xl leading-snug">Discover the {item.label} edit</p>
+              <span className="text-[10px] font-medium uppercase tracking-wide3 text-accent">{item.cardEyebrow || 'New Season'}</span>
+              <p className="mt-1 font-heading text-xl leading-snug">{item.cardTitle || `Discover the ${item.label} edit`}</p>
             </div>
-          </Link>
+          </MenuLink>
         </div>
       </div>
     </div>
@@ -123,16 +140,16 @@ function MegaMenu({ item }) {
 function DropMenu({ item }) {
   return (
     <div className="invisible absolute left-1/2 top-full hidden -translate-x-1/2 pt-3 opacity-0 transition-all duration-300 group-focus-within:visible group-focus-within:opacity-100 group-hover:visible group-hover:opacity-100 xl:block">
-      <ul className="relative w-64 translate-y-3 overflow-hidden rounded-2xl border border-white/10 bg-noir/95 p-3 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl transition-transform duration-500 group-focus-within:translate-y-0 group-hover:translate-y-0">
+      <ul className={cn('relative w-64 translate-y-3  overflow-hidden rounded-2xl border border-white/10 bg-noir/95 p-3 shadow-[0_30px_70px_-20px_rgba(0,0,0,0.9)] backdrop-blur-2xl transition-transform duration-500 group-focus-within:translate-y-0 group-hover:translate-y-0')}>
         <span className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-accent to-transparent" />
         {item.links.map((link, i) => (
           <li
-            key={link.to}
+            key={link.to || link.href}
             className="translate-x-2 opacity-0 transition-all duration-500 group-hover:translate-x-0 group-hover:opacity-100"
             style={{ transitionDelay: `${80 + i * 60}ms` }}
           >
-            <NavLink
-              to={link.to}
+            <MenuLink
+              link={link}
               end
               className={({ isActive }) =>
                 cn(
@@ -142,8 +159,8 @@ function DropMenu({ item }) {
               }
             >
               {link.label}
-              <Icon name="arrowRight" size={14} className="-translate-x-2 text-accent opacity-0 transition-all duration-300 group-hover/link:translate-x-0 group-hover/link:opacity-100" />
-            </NavLink>
+              <Icon name="arrowRight" size={14} className={cn('text-accent transition-all duration-300 group-hover/link:translate-x-0 group-hover/link:opacity-100', link.href ? '-rotate-45 opacity-60' : '-translate-x-2 opacity-0')} />
+            </MenuLink>
           </li>
         ))}
       </ul>
@@ -261,17 +278,8 @@ export default function Header() {
                     link.blur(); // otherwise focus-within keeps the menu open
                   }}
                 >
-                  {/* External site (e.g. Watches): plain link, same underline + roll effect */}
-                  {item.href ? (
-                    <a
-                      href={item.href}
-                      className="relative flex items-center gap-1 whitespace-nowrap py-2 text-[13.5px] font-normal tracking-[0.03em] text-white/80 after:absolute after:inset-x-0 after:bottom-0 after:mx-auto after:h-px after:w-0 after:bg-gradient-to-r after:from-transparent after:via-accent after:to-transparent after:transition-all after:duration-500 group-hover:after:w-full 2xl:gap-1.5 2xl:text-[14px]"
-                    >
-                      <RollText>{item.label}</RollText>
-                    </a>
-                  ) : (
-                  <NavLink
-                    to={item.to}
+                  <MenuLink
+                    link={item}
                     className={({ isActive }) =>
                       cn(
                         'relative flex items-center gap-1 whitespace-nowrap py-2 text-[13.5px] font-normal tracking-[0.03em] text-white/80 2xl:gap-1.5 2xl:text-[14px]',
@@ -288,8 +296,7 @@ export default function Header() {
                         )}
                       </>
                     )}
-                  </NavLink>
-                  )}
+                  </MenuLink>
                   {item.columns && !menuClosed && <MegaMenu item={item} />}
                   {item.links && !menuClosed && <DropMenu item={item} />}
                 </li>
@@ -383,20 +390,14 @@ export default function Header() {
                 style={{ transitionDelay: drawerOpen ? `${150 + i * 60}ms` : '0ms' }}
               >
                 <div className="flex items-center justify-between">
-                  {item.href ? (
-                    <a href={item.href} className="flex-1 py-4 font-heading text-[22px] text-white">
-                      {item.label}
-                    </a>
-                  ) : (
-                    <NavLink
-                      to={item.to}
-                      className={({ isActive }) =>
-                        cn('flex-1 py-4 font-heading text-[22px]', isActive ? 'italic text-champagne' : 'text-white')
-                      }
-                    >
-                      {item.label}
-                    </NavLink>
-                  )}
+                  <MenuLink
+                    link={item}
+                    className={({ isActive }) =>
+                      cn('flex-1 py-4 font-heading text-[22px]', isActive ? 'italic text-champagne' : 'text-white')
+                    }
+                  >
+                    {item.label}
+                  </MenuLink>
                   {(item.columns || item.links) && (
                     <button
                       onClick={() => setExpanded((e) => (e === item.label ? null : item.label))}
@@ -414,22 +415,23 @@ export default function Header() {
                 {item.links && expanded === item.label && (
                   <div className="animate-fade-up pb-4">
                     {item.links.map((link) => (
-                      <Link key={link.to} to={link.to} className="flex items-center gap-2 py-1.5 text-sm text-white/60 hover:text-champagne">
+                      <MenuLink key={link.to || link.href} link={link} className="flex items-center gap-2 py-1.5 text-sm text-white/60 hover:text-champagne">
                         <span className="h-px w-3 bg-accent/60" />
                         {link.label}
-                      </Link>
+                      </MenuLink>
                     ))}
                   </div>
                 )}
                 {item.columns && expanded === item.label && (
                   <div className="grid animate-fade-up grid-cols-2 gap-4 pb-5">
+                    {item.description && item.href && <p className="col-span-2 text-[13px] leading-relaxed text-white/55">{item.description}</p>}
                     {item.columns.map((col) => (
                       <div key={col.title}>
                         <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide3 text-accent">{col.title}</p>
                         {col.links.map((link) => (
-                          <Link key={linkLabel(link)} to={linkTo(link, item)} className="block py-1 text-sm text-white/55 hover:text-champagne">
+                          <MenuLink key={linkLabel(link)} link={linkTarget(link, item)} className="block py-1 text-sm text-white/55 hover:text-champagne">
                             {linkLabel(link)}
-                          </Link>
+                          </MenuLink>
                         ))}
                       </div>
                     ))}

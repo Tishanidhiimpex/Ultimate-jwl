@@ -7,6 +7,7 @@ import Unfold from '../../../components/motion/Unfold';
 import useInView from '../../../components/motion/useInView';
 import useScrollFx, { clamp01 } from '../../../components/motion/useScrollFx';
 import { DIAMOND_SHAPES } from '../../../data/categories';
+import ShapeIcon from '../../../components/common/ShapeIcon/ShapeIcon';
 import { cn } from '../../../utils/helpers';
 
 const AUTO_SLIDE_MS = 2500; // time between automatic slides
@@ -238,16 +239,13 @@ export default function ShopByShape() {
                       {/* Glow rises from the bottom on hover */}
                       <span className="pointer-events-none absolute inset-x-0 bottom-0 h-0 bg-gradient-to-t from-accent/20 to-transparent transition-all duration-700 group-hover:h-full" />
 
-                      {/* Shape: dashed ring spins and the outline redraws on hover */}
+                      {/* Shape: dashed ring spins and the stone tilts and sparkles on hover */}
                       <span className="relative grid h-24 w-24 place-items-center rounded-full bg-black shadow-[inset_0_0_30px_rgba(184,151,90,0.12)]">
                         <span className="absolute inset-0 rounded-full border border-dashed border-accent/0 transition-colors duration-500 group-hover:animate-spin-slow group-hover:border-accent/60" />
-                        <svg
-                          viewBox="0 0 48 48"
-                          aria-hidden="true"
-                          className="h-12 w-12 fill-none stroke-accent stroke-[1.3] transition-all duration-500 group-hover:scale-110 group-hover:stroke-champagne group-hover:drop-shadow-[0_0_8px_rgba(230,207,156,0.7)]"
-                        >
-                          <path d={shape.path} pathLength="1" strokeDasharray="1" className="group-hover:animate-draw" />
-                        </svg>
+                        <ShapeIcon
+                          shape={shape.name}
+                          className="h-16 w-16 transition-all duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:drop-shadow-[0_0_14px_rgba(230,207,156,0.55)]"
+                        />
                       </span>
 
                       <span className="relative mt-5 font-heading text-[22px] font-normal leading-none text-white">{shape.name}</span>
