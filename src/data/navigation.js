@@ -105,12 +105,12 @@ export const FOOTER_NAV = [
   {
     title: 'Terms & Conditions',
     links: [
-      { label: 'Shipping & Pickup', to: '/contact' },
-      { label: 'Returns & Exchanges', to: '/contact' },
-      { label: 'Warranty, Care & Sizing', to: '/contact' },
-      { label: 'Diamond Standards', to: '/about' },
-      { label: 'Terms and Conditions', to: '/contact' },
-      { label: 'Privacy Policy', to: '/contact' },
+      { label: 'Shipping & Pickup', to: '/policies/shipping-pickup' },
+      { label: 'Returns & Exchanges', to: '/policies/returns-exchanges' },
+      { label: 'Warranty, Care & Sizing', to: '/policies/warranty-care-sizing' },
+      { label: 'Diamond Standards', to: '/policies/diamond-standards' },
+      { label: 'Terms and Conditions', to: '/policies/terms-and-conditions' },
+      { label: 'Privacy Policy', to: '/policies/privacy-policy' },
     ],
   },
   // Store hours: plain text rows (no link), filled from SITE.hours

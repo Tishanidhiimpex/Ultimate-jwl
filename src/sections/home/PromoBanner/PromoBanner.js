@@ -18,7 +18,7 @@ const CONSULTATIONS = [
     title: 'Visit Our Showroom',
     text: "See diamonds up close at our 47th Street showroom, in the heart of New York's Diamond District.",
     cta: 'Visit In-Store',
-    to: '/contact',
+    to: '/book-an-appointment?meeting=in-person',
     image: HOME_PHOTOS['consult-store'][0],
   },
   {
@@ -26,7 +26,7 @@ const CONSULTATIONS = [
     title: 'Consult From Home',
     text: 'A live video call with a diamond specialist. Every stone under the loupe, wherever you are.',
     cta: 'Book a Call',
-    to: '/contact',
+    to: '/book-an-appointment?meeting=virtual',
     image: HOME_PHOTOS['consult-virtual'][0],
   },
 ];
@@ -134,7 +134,7 @@ export default function PromoBanner() {
           <Timeline />
 
           <Link
-            to="/shop/engagement-rings"
+            to="/book-an-appointment"
             className="group mt-12 inline-flex items-center gap-4 text-[12px] font-semibold uppercase tracking-[0.2em] text-white transition-colors hover:text-champagne"
           >
             <span className="grid h-12 w-12 place-items-center rounded-full border border-accent/60 transition-all duration-500 group-hover:rotate-[-45deg] group-hover:bg-accent group-hover:text-noir">

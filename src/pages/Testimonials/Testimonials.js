@@ -3,6 +3,7 @@ import LuxeButton from '../../components/common/LuxeButton/LuxeButton';
 import Reveal from '../../components/motion/Reveal';
 import SplitText from '../../components/motion/SplitText';
 import useInView from '../../components/motion/useInView';
+import { REVIEW_LINKS } from '../../constants/site';
 import { cn, jewelryImage } from '../../utils/helpers';
 
 // Couple stories. `photo` is an Unsplash photo id used as a placeholder:
@@ -84,10 +85,10 @@ export function TestimonialsHero() {
           <ul className="mt-10 flex flex-wrap gap-3">
             {RATINGS.map((r, i) => (
               <Reveal as="li" key={r.name} variant="up" delay={800 + i * 120}>
-                <span className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] py-2 pl-2 pr-5 transition-colors hover:border-accent/50">
+                <a href={REVIEW_LINKS[r.name]} aria-label={`Ultimate Diamond on ${r.name}`} className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] py-2 pl-2 pr-5 transition-colors hover:border-accent/50">
                   <span className="grid h-9 w-9 place-items-center rounded-full bg-accent font-heading text-[14px] text-noir">{r.score}</span>
                   <span className="text-[12px] uppercase tracking-[0.2em] text-white/75">{r.name}</span>
-                </span>
+                </a>
               </Reveal>
             ))}
           </ul>

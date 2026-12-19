@@ -82,7 +82,8 @@ function Accordion({ title, children }) {
 }
 
 function FilterGroup({ group, selected, counts, onToggle }) {
-  const [showAll, setShowAll] = useState(false);
+  // Start opened if a ticked option sits in the hidden part (e.g. arriving from a shape link)
+  const [showAll, setShowAll] = useState(() => selected.some((o) => group.options.indexOf(o) >= VISIBLE_OPTIONS));
   const hidden = group.options.length - VISIBLE_OPTIONS;
   const options = showAll || hidden <= 0 ? group.options : group.options.slice(0, VISIBLE_OPTIONS);
 
@@ -215,6 +216,87 @@ function RollingCount({ value }) {
 }
 
 // Product card that rises in when it scrolls into view, staggered across the row
+// Sort dropdown styled like the rest of the site (the browser's own <select> list can't be styled)
+function SortMenu({ value, onChange }) {
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const entries = Object.entries(SORT_OPTIONS);
+
+  // Close on a click outside or Escape
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', away);
+    document.addEventListener('touchstart', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', away);
+      document.removeEventListener('touchstart', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  const pick = (key) => {
+    onChange(key);
+    setOpen(false);
+  };
+
+  return (
+    <div ref={ref} className="relative flex-1 sm:flex-none">
+      <button
+        type="button"
+        onClick={() => setOpen((o) => !o)}
+        aria-haspopup="listbox"
+        aria-expanded={open}
+        className={cn(
+          'flex w-full items-center gap-1.5 rounded-full border bg-noir-50 py-3 pl-5 pr-4 text-[13px] text-white/55 transition-colors duration-300 sm:min-w-[230px]',
+          open ? 'border-accent/60' : 'border-white/10 hover:border-white/25'
+        )}
+      >
+        Sort:
+        <span className="font-medium text-white">{SORT_OPTIONS[value].label}</span>
+        <Icon name="chevronDown" size={14} className={cn('ml-auto text-accent transition-transform duration-300', open && 'rotate-180')} />
+      </button>
+
+      <ul
+        role="listbox"
+        aria-label="Sort products"
+        className={cn(
+          'absolute right-0 top-full z-30 mt-2 w-full min-w-[230px] origin-top overflow-hidden rounded-2xl border border-white/10 bg-noir-100/95 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-all duration-300',
+          open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-2 scale-95 opacity-0'
+        )}
+      >
+        {entries.map(([key, opt], i) => {
+          const on = key === value;
+          return (
+            <li key={key} role="option" aria-selected={on}>
+              <button
+                type="button"
+                tabIndex={open ? 0 : -1}
+                onClick={() => pick(key)}
+                onKeyDown={(e) => {
+                  if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+                  e.preventDefault();
+                  const items = e.currentTarget.closest('ul').querySelectorAll('button');
+                  items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+                }}
+                className={cn(
+                  'flex w-full items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left text-[13px] outline-none transition-colors duration-200',
+                  on ? 'bg-accent/15 text-champagne' : 'text-white/75 hover:bg-white/[0.06] hover:text-white focus-visible:bg-white/[0.06] focus-visible:text-white'
+                )}
+              >
+                {opt.label}
+                {on && <Icon name="check" size={14} className="text-accent" />}
+              </button>
+            </li>
+          );
+        })}
+      </ul>
+    </div>
+  );
+}
+
 function CardReveal({ index, columns, children }) {
   const [ref, inView] = useInView({ threshold: 0.12 });
   return (
@@ -228,6 +310,10 @@ export default function Shop() {
   const { category, style } = useParams();
   const [searchParams] = useSearchParams();
   const q = searchParams.get('q') || '';
+  // ?shape=Pear (from the "Shop by Shape" cards) starts with that shape ticked
+  const shapeParam = (searchParams.get('shape') || '').toLowerCase();
+  const shape = SHAPE_OPTIONS.find((s) => s.toLowerCase() === shapeParam);
+  const initialFilters = shape ? { ...EMPTY_FILTERS, shape: [shape] } : EMPTY_FILTERS;
 
   if (style) {
     const ringStyle = getRingStyle(style);
@@ -252,9 +338,10 @@ export default function Shop() {
 
   return (
     <Listing
-      key={`category-${category}-${q}`}
+      key={`category-${category}-${q}-${shape || ''}`}
       products={getProductsByCategory(category)}
       initialQuery={q}
+      initialFilters={initialFilters}
       eyebrow={q ? 'Search' : 'Collection'}
       title={q ? `Results for “${q}”` : name}
       plainTitle={Boolean(q)}
@@ -269,13 +356,12 @@ export default function Shop() {
   );
 }
 
-function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, plainTitle, description, crumbs, tabs, searchLabel }) {
-  const [filters, setFilters] = useState(EMPTY_FILTERS);
+function Listing({ products: pageProducts, initialQuery = '', initialFilters = EMPTY_FILTERS, eyebrow, title, plainTitle, description, crumbs, tabs, searchLabel }) {
+  const [filters, setFilters] = useState(initialFilters);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState('featured');
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [price, setPrice] = useState(null); // null = full range
-  const [columns, setColumns] = useState(4); // products per row on large screens
 
   // Slider limits: this page's cheapest and most expensive piece
   const bounds = useMemo(() => {
@@ -478,38 +564,7 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
                   <Icon name="menu" size={16} />
                   Filters{activeChips.length > 0 && ` (${activeChips.length})`}
                 </button>
-                <label className="relative flex flex-1 items-center rounded-full border border-white/10 bg-noir-50 pl-5 pr-10 text-[13px] text-white/55 sm:flex-none">
-                  Sort:
-                  <select
-                    value={sort}
-                    onChange={(e) => setSort(e.target.value)}
-                    className="cursor-pointer appearance-none bg-transparent py-3 pl-1.5 font-medium text-white outline-none"
-                  >
-                    {Object.entries(SORT_OPTIONS).map(([key, opt]) => (
-                      <option key={key} value={key}>{opt.label}</option>
-                    ))}
-                  </select>
-                  <Icon name="chevronDown" size={14} className="pointer-events-none absolute right-4 text-white" />
-                </label>
-                {/* Grid size: 3 or 4 per row (desktop) */}
-                <div className="relative hidden rounded-full border border-white/10 bg-noir-50 p-1 xl:flex" role="group" aria-label="Products per row">
-                  <span className={cn('absolute inset-y-1 w-10 rounded-full bg-accent transition-transform duration-500 ease-out', columns === 4 ? 'translate-x-10' : 'translate-x-0')} />
-                  {[3, 4].map((n) => (
-                    <button
-                      key={n}
-                      onClick={() => setColumns(n)}
-                      aria-pressed={columns === n}
-                      aria-label={`${n} per row`}
-                      className={cn('relative grid h-9 w-10 place-items-center transition-colors duration-300', columns === n ? 'text-noir' : 'text-white/60 hover:text-white')}
-                    >
-                      <span className="flex gap-[3px]">
-                        {Array.from({ length: n }).map((_, k) => (
-                          <span key={k} className="h-3.5 w-[3px] rounded-full bg-current" />
-                        ))}
-                      </span>
-                    </button>
-                  ))}
-                </div>
+                <SortMenu value={sort} onChange={setSort} />
               </div>
             </div>
 
@@ -534,11 +589,11 @@ function Listing({ products: pageProducts, initialQuery = '', eyebrow, title, pl
               // cards reshuffle in with a fresh staggered entrance (typing in search does not re-trigger it).
               <div
                 data-no-reveal
-                key={`${sort}|${JSON.stringify(filters)}|${price}|${columns}`}
-                className={cn('mt-8 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:gap-x-5', columns === 4 ? 'xl:grid-cols-4' : 'xl:grid-cols-3')}
+                key={`${sort}|${JSON.stringify(filters)}|${price}`}
+                className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:gap-x-5 xl:grid-cols-4"
               >
                 {products.map((p, i) => (
-                  <CardReveal key={p.id} index={i} columns={columns}>
+                  <CardReveal key={p.id} index={i} columns={4}>
                     <ProductCard product={p} />
                   </CardReveal>
                 ))}

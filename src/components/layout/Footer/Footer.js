@@ -66,7 +66,7 @@ function BackToTop() {
 export default function Footer() {
   const year = new Date().getFullYear();
   const contacts = [
-    { icon: 'pin', label: SITE.address },
+    { icon: 'pin', label: SITE.address, href: SITE.mapUrl },
     { icon: 'mail', label: SITE.email, href: `mailto:${SITE.email}` },
     { icon: 'phone', label: SITE.phone, href: `tel:${SITE.phone.replace(/\s/g, '')}` },
   ];

@@ -40,3 +40,18 @@ export default function useScrollFx(onFrame) {
 }
 
 export const clamp01 = (n) => Math.min(Math.max(n, 0), 1);
+
+// Eases in and out (0..1 -> 0..1), so scroll-driven motion starts and stops gently
+export const easeInOut = (t) => t * t * (3 - 2 * t);
+
+// Inverse of easeInOut: which input gives this output (e.g. where to scroll for an arrow click)
+export const uneaseInOut = (y) => {
+  let lo = 0;
+  let hi = 1;
+  for (let i = 0; i < 24; i++) {
+    const mid = (lo + hi) / 2;
+    if (easeInOut(mid) < y) lo = mid;
+    else hi = mid;
+  }
+  return (lo + hi) / 2;
+};

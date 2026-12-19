@@ -447,3 +447,8 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .animate-heartbeat { animation: none; }
 }
+
+/* Journal lead story: the photo opens upward like a curtain */
+.journal-curtain { animation: journal-curtain 1.3s cubic-bezier(0.77, 0, 0.18, 1) both; }
+@keyframes journal-curtain { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
+@media (prefers-reduced-motion: reduce) { .journal-curtain { animation: none; } }

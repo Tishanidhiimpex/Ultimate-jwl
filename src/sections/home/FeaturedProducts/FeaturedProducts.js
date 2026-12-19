@@ -5,7 +5,7 @@ import Icon from '../../../components/common/Icon/Icon';
 import Reveal from '../../../components/motion/Reveal';
 import SplitText from '../../../components/motion/SplitText';
 import useInView from '../../../components/motion/useInView';
-import { clamp01 } from '../../../components/motion/useScrollFx';
+import { clamp01, easeInOut, uneaseInOut } from '../../../components/motion/useScrollFx';
 import { PRODUCTS } from '../../../data/products';
 import { cn } from '../../../utils/helpers';
 
@@ -13,6 +13,11 @@ const LIMIT = 10;
 
 // Large screens with motion on: the section holds still and page scroll moves the row
 const PIN_QUERY = '(min-width: 1024px) and (prefers-reduced-motion: no-preference)';
+
+// Pinned row feel
+const SCROLL_RATIO = 1.25; // page scroll per px of sideways travel (> 1 = calmer)
+const HOLD = 0.18; // share of the viewport the section rests still at the start and at the end
+const DAMPING = 0.14; // how quickly the row catches up with the page each frame (lower = softer)
 
 // Arrow-state updater that keeps the old object when nothing changed (no re-render per frame)
 const edges = (atStart, atEnd) => (prev) => (prev.atStart === atStart && prev.atEnd === atEnd ? prev : { ...prev, atStart, atEnd });
@@ -63,7 +68,7 @@ export default function FeaturedProducts() {
   const wrapRef = useRef(null);
   const sectionRef = useRef(null);
   const thumbRef = useRef(null);
-  const [pin, setPin] = useState(null); // { distance, top, height, thumb } while on
+  const [pin, setPin] = useState(null); // { distance, travel, hold, top, height, thumb } while on
   const pinned = pin !== null;
 
   useEffect(() => {
@@ -80,7 +85,9 @@ export default function FeaturedProducts() {
       // Centred below the header when it fits, otherwise its bottom meets the screen's
       const top = height <= vh - header ? Math.max(header, (vh - height) / 2) : vh - height;
       const thumb = Math.max((track.clientWidth / (track.clientWidth + distance)) * 100, 8);
-      return setPin(distance > 0 ? { distance, top, height, thumb } : null);
+      const travel = Math.round(distance * SCROLL_RATIO);
+      const hold = Math.round(vh * HOLD);
+      return setPin(distance > 0 ? { distance, travel, hold, top, height, thumb } : null);
     };
     measure();
     window.addEventListener('resize', measure);
@@ -90,12 +97,11 @@ export default function FeaturedProducts() {
   useEffect(() => {
     if (!pin) return undefined;
     let frame = 0;
-    const run = () => {
-      frame = 0;
-      const wrap = wrapRef.current;
+    let target = 0; // where the page scroll says the row should be (0..1)
+    let p = null; // where the row is drawn; glides towards target so wheel steps feel smooth
+    const draw = () => {
       const track = trackRef.current;
-      if (!wrap || !track) return;
-      const p = clamp01((pin.top - wrap.getBoundingClientRect().top) / pin.distance);
+      if (!track) return;
       track.style.transform = `translate3d(${-p * pin.distance}px, 0, 0)`;
       if (thumbRef.current) thumbRef.current.style.left = `${p * (100 - pin.thumb)}%`;
       setRail(edges(p < 0.01, p > 0.99));
@@ -108,6 +114,16 @@ export default function FeaturedProducts() {
         card.style.transform = q < 1 ? `translateY(${(1 - q) * 28}px)` : '';
         card.style.opacity = q < 1 ? String(0.25 + 0.75 * q) : '';
       });
+    };
+    const run = () => {
+      frame = 0;
+      const wrap = wrapRef.current;
+      if (!wrap) return;
+      target = easeInOut(clamp01((pin.top - wrap.getBoundingClientRect().top - pin.hold) / pin.travel));
+      const diff = target - (p ?? target);
+      p = p === null || Math.abs(diff * pin.distance) < 0.5 ? target : p + diff * DAMPING;
+      draw();
+      if (p !== target) frame = requestAnimationFrame(run);
     };
     const schedule = () => {
       if (!frame) frame = requestAnimationFrame(run);
@@ -132,9 +148,15 @@ export default function FeaturedProducts() {
   const slide = (dir) => {
     const el = trackRef.current;
     if (!el) return;
-    // Pinned: one pixel of page scroll moves the row one pixel
-    if (pinned) window.scrollBy({ top: dir * el.clientWidth * 0.8, behavior: 'smooth' });
-    else el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
+    const wrap = wrapRef.current;
+    if (pinned && wrap) {
+      // Pinned: scroll the page to the point where the row has moved one screen along
+      const now = clamp01((pin.top - wrap.getBoundingClientRect().top - pin.hold) / pin.travel);
+      const goal = clamp01(easeInOut(now) + (dir * el.clientWidth * 0.8) / pin.distance);
+      const top = wrap.getBoundingClientRect().top + window.scrollY - pin.top + pin.hold + uneaseInOut(goal) * pin.travel;
+      if (window.__lenis) window.__lenis.scrollTo(top);
+      else window.scrollTo({ top, behavior: 'smooth' });
+    } else el.scrollBy({ left: dir * el.clientWidth * 0.8, behavior: 'smooth' });
   };
 
   // Move the gold pill under the active tab
@@ -149,7 +171,7 @@ export default function FeaturedProducts() {
   }, [tab]);
 
   return (
-    <div ref={wrapRef} style={pin ? { height: pin.height + pin.distance } : undefined}>
+    <div ref={wrapRef} style={pin ? { height: pin.height + pin.travel + pin.hold * 2 } : undefined}>
       <section
         ref={sectionRef}
         onMouseMove={(e) => {
@@ -231,7 +253,7 @@ export default function FeaturedProducts() {
             <div className="relative h-px flex-1 bg-white/10">
               <span
                 ref={thumbRef}
-                className="absolute -top-px h-[2px] rounded-full bg-gradient-to-r from-accent-dark to-champagne transition-[left] duration-150"
+                className={cn('absolute -top-px h-[2px] rounded-full bg-gradient-to-r from-accent-dark to-champagne', !pinned && 'transition-[left] duration-150')}
                 style={pinned ? { width: `${pin.thumb}%` } : { width: `${rail.thumb}%`, left: `${rail.progress * (100 - rail.thumb)}%` }}
               />
             </div>

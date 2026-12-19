@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
 import LuxeButton from '../../components/common/LuxeButton/LuxeButton';
@@ -10,6 +10,7 @@ import useInView from '../../components/motion/useInView';
 import useScrollFx, { clamp01 } from '../../components/motion/useScrollFx';
 import useMarqueeBoost from '../../components/motion/useMarqueeBoost';
 import { CATEGORY_PHOTOS, RING_STYLE_PHOTOS } from '../../data/photos';
+import { REVIEW_LINKS } from '../../constants/site';
 import { cn, jewelryImage } from '../../utils/helpers';
 
 // ---------------------------------------------------------------------------
@@ -18,8 +19,11 @@ import { cn, jewelryImage } from '../../utils/helpers';
 const CONTACT = { email: 'hello@ultimatediamond.com', phone: '646-366-8018' };
 
 // Paste the YouTube embed link of "What Makes Ultimate Diamond Different" here,
-// e.g. 'https://www.youtube.com/embed/VIDEO_ID'. Until then the play button is hidden.
-const VIDEO_URL = '';
+// It starts on its own (muted, as browsers require) once the card scrolls into view, and loops.
+const VIDEO_ID = 'RQ6M1RtwyA8';
+// controls=0 hides YouTube's bar (progress line, buttons); our own sound button sits on top instead.
+// enablejsapi lets the page tell the player to mute, unmute and switch captions off.
+const VIDEO_URL = `https://www.youtube.com/embed/${VIDEO_ID}?rel=0&modestbranding=1&playsinline=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1`;
 
 const HERO_IMAGE = jewelryImage('1534430480872-3498386e7856', 1920, 1200); // New York skyline
 const VIDEO_POSTER = jewelryImage('1485871981521-5b1fd3805eee', 1600, 900); // Midtown at golden hour
@@ -107,13 +111,7 @@ const CONSULTATIONS = [
 function LineIcon({ d, className, draw }) {
   return (
     <svg viewBox="0 0 48 48" aria-hidden="true" className={cn('fill-none stroke-current stroke-[1.3]', className)} strokeLinecap="round" strokeLinejoin="round">
-      <path
-        d={d}
-        pathLength="1"
-        strokeDasharray="1"
-        strokeDashoffset={draw ? 0 : 1}
-        style={{ transition: 'stroke-dashoffset 1.6s cubic-bezier(0.65, 0, 0.35, 1)' }}
-      />
+      <path d={d} pathLength="1" strokeDasharray="1" strokeDashoffset={draw ? 0 : 1} style={{ transition: 'stroke-dashoffset 1.6s cubic-bezier(0.65, 0, 0.35, 1)' }} />
     </svg>
   );
 }
@@ -160,12 +158,7 @@ function ScrollLitText({ text, className }) {
   return (
     <p ref={ref} className={className} aria-label={text}>
       {words.map((w, i) => (
-        <span
-          key={i}
-          aria-hidden="true"
-          className="transition-[opacity,color] duration-300"
-          style={{ opacity: `clamp(0.15, calc(var(--sp, 1) * ${words.length + 4} - ${i}), 1)` }}
-        >
+        <span key={i} aria-hidden="true" className="transition-[opacity,color] duration-300" style={{ opacity: `clamp(0.15, calc(var(--sp, 1) * ${words.length + 4} - ${i}), 1)` }}>
           {w}{' '}
         </span>
       ))}
@@ -181,19 +174,13 @@ function Hero() {
 
   return (
     <section ref={ref} className="relative flex min-h-[88vh] items-end overflow-hidden bg-black pb-20 pt-40 text-white">
-      <div
-        className="absolute inset-0 will-change-transform"
-        style={{ transform: 'translate3d(0, calc(var(--hp, 0) * 25%), 0) scale(calc(1.04 + var(--hp, 0) * 0.12))' }}
-      >
+      <div className="absolute inset-0 will-change-transform" style={{ transform: 'translate3d(0, calc(var(--hp, 0) * 25%), 0) scale(calc(1.04 + var(--hp, 0) * 0.12))' }}>
         <img src={HERO_IMAGE} alt="New York City skyline" className="h-full w-full animate-hero-zoom object-cover grayscale contrast-125" />
       </div>
       <div className="absolute inset-0 bg-gradient-to-t from-black via-black/50 to-black/30" />
       <div className="absolute inset-0 bg-gradient-to-r from-black/70 to-transparent" />
 
-      <div
-        className="container relative"
-        style={{ opacity: 'calc(1 - var(--hp, 0) * 1.6)', transform: 'translate3d(0, calc(var(--hp, 0) * -100px), 0)' }}
-      >
+      <div className="container relative" style={{ opacity: 'calc(1 - var(--hp, 0) * 1.6)', transform: 'translate3d(0, calc(var(--hp, 0) * -100px), 0)' }}>
         <Eyebrow>Our Story · New York</Eyebrow>
         <SplitText
           as="h1"
@@ -210,9 +197,7 @@ function Hero() {
             </p>
             <p className="mt-2 text-[11px] uppercase tracking-[0.3em] text-white/55">Since — New York</p>
           </div>
-          <p className="max-w-sm border-l border-accent/50 pl-5 text-[15px] leading-relaxed text-white/70">
-            The oldest jeweler located in NYC's famous Diamond District.
-          </p>
+          <p className="max-w-sm border-l border-accent/50 pl-5 text-[15px] leading-relaxed text-white/70">The oldest jeweler located in NYC's famous Diamond District.</p>
         </Reveal>
       </div>
 
@@ -236,9 +221,7 @@ function ValuesMarquee() {
           <ul key={copy} className="flex shrink-0 items-center">
             {items.concat(items).map((item, i) => (
               <li key={`${item}-${i}`} className="flex items-center gap-10 px-5">
-                <span className={cn('whitespace-nowrap font-heading text-[34px] leading-none md:text-[44px]', i % 2 ? 'text-outline-gold' : 'italic text-white/85')}>
-                  {item}
-                </span>
+                <span className={cn('whitespace-nowrap font-heading text-[34px] leading-none md:text-[44px]', i % 2 ? 'text-outline-gold' : 'italic text-white/85')}>{item}</span>
                 <Icon name="diamond" size={14} className="text-accent" />
               </li>
             ))}
@@ -258,8 +241,7 @@ function HowWeStarted() {
           <Eyebrow>Where It Began</Eyebrow>
           <SplitText as="h2" className="mt-5 text-[clamp(38px,4.6vw,62px)] font-light leading-[1.05]" parts={['How We ', { t: 'Started', c: 'italic text-gold-shimmer' }]} />
           <Reveal as="p" variant="blur" delay={200} className="mt-7 max-w-md border-l border-accent/50 pl-5 text-[16px] leading-relaxed text-white/65">
-            As the oldest jeweler located in NYC's famous Diamond District, we noticed more and more confusion about what's out
-            there.
+            As the oldest jeweler located in NYC's famous Diamond District, we noticed more and more confusion about what's out there.
           </Reveal>
         </div>
         <ScrollLitText
@@ -272,7 +254,31 @@ function HowWeStarted() {
 }
 
 function TeamVideo() {
-  const [playing, setPlaying] = useState(false);
+  // null = poster; 'auto' = started by scrolling into view (muted); 'click' = started with the play button (sound on)
+  const [playing, setPlaying] = useState(null);
+  const [cardRef, cardInView] = useInView({ threshold: 0.45 });
+  useEffect(() => {
+    if (cardInView && VIDEO_URL) setPlaying((p) => p || 'auto');
+  }, [cardInView]);
+
+  // Talk to the YouTube player (IFrame API messages)
+  const frameRef = useRef(null);
+  const [muted, setMuted] = useState(true);
+  const command = (func, args = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+  useEffect(() => {
+    if (playing) setMuted(playing === 'auto');
+  }, [playing]);
+  // Once loaded, switch captions off (the player may turn them on from viewer settings)
+  const onFrameLoad = () => {
+    [400, 1200, 2500].forEach((ms) => setTimeout(() => command('unloadModule', ['captions']), ms));
+  };
+  const toggleSound = () => {
+    if (muted) {
+      command('unMute');
+      command('setVolume', [100]);
+    } else command('mute');
+    setMuted(!muted);
+  };
   const ref = useScrollFx((el, rect, vh) => {
     // Video card grows from a framed card to nearly full width as it scrolls in
     const p = clamp01((vh - rect.top) / (vh * 0.9));
@@ -287,15 +293,30 @@ function TeamVideo() {
       </div>
 
       <div ref={ref} className="mx-auto mt-12 px-4" style={{ maxWidth: 'calc(900px + var(--vp, 1) * 500px)' }}>
-        <div className="group relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-black">
+        <div ref={cardRef} className="group relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-black">
           {playing && VIDEO_URL ? (
-            <iframe
-              title="What Makes Ultimate Diamond Different"
-              src={`${VIDEO_URL}${VIDEO_URL.includes('?') ? '&' : '?'}autoplay=1`}
-              allow="autoplay; encrypted-media; picture-in-picture"
-              allowFullScreen
-              className="absolute inset-0 h-full w-full"
-            />
+            <>
+              <iframe
+                title="What Makes Ultimate Diamond Different"
+                src={`${VIDEO_URL}&autoplay=1&loop=1&playlist=${VIDEO_ID}${playing === 'auto' ? '&mute=1' : ''}`}
+                allow="autoplay; encrypted-media; picture-in-picture"
+                ref={frameRef}
+                onLoad={onFrameLoad}
+                className="pointer-events-none absolute inset-0 h-full w-full"
+              />
+              {/* Sound on / off (YouTube's own controls are hidden) */}
+              <button
+                onClick={toggleSound}
+                aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+                className="absolute bottom-5 right-5 flex items-center gap-2 rounded-full border border-white/20 bg-black/60 py-2.5 pl-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur transition-colors hover:border-accent hover:bg-accent hover:text-noir md:bottom-7 md:right-7"
+              >
+                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+                  <path d="M4 9v6h4l5 4V5L8 9H4z" />
+                  {muted ? <path d="M17 9l5 5m0-5l-5 5" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
+                </svg>
+                {muted ? 'Sound on' : 'Mute'}
+              </button>
+            </>
           ) : (
             <>
               <img src={VIDEO_POSTER} alt="" className="absolute inset-0 h-full w-full object-cover grayscale transition-all duration-[1400ms] group-hover:scale-105 group-hover:grayscale-0" />
@@ -308,7 +329,7 @@ function TeamVideo() {
               </div>
               {VIDEO_URL && (
                 <button
-                  onClick={() => setPlaying(true)}
+                  onClick={() => setPlaying('click')}
                   aria-label="Play video"
                   className="absolute left-1/2 top-1/2 grid h-24 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-noir transition-transform duration-500 hover:scale-110"
                 >
@@ -336,11 +357,21 @@ function PillarRow({ pillar, index }) {
       <span className="absolute left-4 top-12 -translate-x-1/2 md:left-1/2 md:top-1/2 md:-translate-y-1/2">
         <span className={cn('relative block h-3 w-3 rounded-full border border-accent bg-noir transition-all duration-700', inView && 'scale-125 bg-accent shadow-[0_0_20px_rgba(230,207,156,0.9)]')} />
       </span>
-      <span className={cn('absolute left-12 top-0 bg-noir px-2 text-[10px] uppercase tracking-[0.35em] text-accent transition-all duration-700 md:left-1/2 md:-translate-x-1/2', inView ? 'opacity-100' : 'opacity-0')}>
+      <span
+        className={cn(
+          'absolute left-12 top-0 bg-noir px-2 text-[10px] uppercase tracking-[0.35em] text-accent transition-all duration-700 md:left-1/2 md:-translate-x-1/2',
+          inView ? 'opacity-100' : 'opacity-0'
+        )}
+      >
         {pillar.tag}
       </span>
 
-      <div className={cn('flex items-center gap-6 transition-all duration-1000 ease-out md:justify-end md:pr-6', inView ? 'translate-x-0 opacity-100' : cn('opacity-0', fromLeft ? '-translate-x-12' : 'translate-x-12'))}>
+      <div
+        className={cn(
+          'flex items-center gap-6 transition-all duration-1000 ease-out md:justify-end md:pr-6',
+          inView ? 'translate-x-0 opacity-100' : cn('opacity-0', fromLeft ? '-translate-x-12' : 'translate-x-12')
+        )}
+      >
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-full border border-accent/30 bg-black text-accent shadow-[inset_0_0_30px_rgba(184,151,90,0.15)]">
           <LineIcon d={pillar.icon} draw={inView} className="h-6 w-6" />
         </span>
@@ -348,7 +379,10 @@ function PillarRow({ pillar, index }) {
       </div>
 
       <p
-        className={cn('self-center text-[15px] leading-relaxed text-white/65 transition-all delay-200 duration-1000 ease-out md:pl-6', inView ? 'translate-x-0 opacity-100' : cn('opacity-0', fromLeft ? 'translate-x-12' : '-translate-x-12'))}
+        className={cn(
+          'self-center text-[15px] leading-relaxed text-white/65 transition-all delay-200 duration-1000 ease-out md:pl-6',
+          inView ? 'translate-x-0 opacity-100' : cn('opacity-0', fromLeft ? 'translate-x-12' : '-translate-x-12')
+        )}
       >
         {pillar.text}
       </p>
@@ -370,17 +404,18 @@ function WhatMakesUsDifferent() {
           <SplitText as="h2" className="mt-5 text-[clamp(40px,5vw,70px)] font-light leading-[1.02]" parts={['What Makes Us ', { t: 'Different', c: 'italic text-gold-shimmer' }]} />
         </div>
         <Reveal variant="blur" delay={200} className="space-y-5 self-end text-[16px] leading-relaxed text-white/70">
-          <p>
-            Whether you're investing in your first piece of jewelry, or preparing to propose, we want to arm you with what we
-            have learned since 1959 about pricing, sourcing and designing.
-          </p>
+          <p>Whether you're investing in your first piece of jewelry, or preparing to propose, we want to arm you with what we have learned since 1959 about pricing, sourcing and designing.</p>
           <p>We'll share everything you need to know to be the smartest, most conscious diamond buyer you can be.</p>
         </Reveal>
       </div>
 
       <div className="container relative mt-20">
         <span className="absolute bottom-0 left-[calc(1.5rem+1rem)] top-0 w-px bg-white/10 md:left-1/2" />
-        <span ref={lineRef} className="absolute bottom-0 left-[calc(1.5rem+1rem)] top-0 w-px origin-top bg-gradient-to-b from-accent via-champagne to-accent md:left-1/2" style={{ transform: 'scaleY(0)' }} />
+        <span
+          ref={lineRef}
+          className="absolute bottom-0 left-[calc(1.5rem+1rem)] top-0 w-px origin-top bg-gradient-to-b from-accent via-champagne to-accent md:left-1/2"
+          style={{ transform: 'scaleY(0)' }}
+        />
         <ul className="relative">
           {PILLARS.map((p, i) => (
             <PillarRow key={p.title} pillar={p} index={i} />
@@ -408,19 +443,23 @@ function FiveStarReviews() {
             </span>
           ))}
         </div>
-        <SplitText as="h2" className="mt-6 text-[clamp(40px,5vw,68px)] font-light uppercase leading-none tracking-[0.06em]" parts={['Five Star ', { t: 'Reviews', c: 'italic text-gold-shimmer normal-case' }]} />
+        <SplitText
+          as="h2"
+          className="mt-6 text-[clamp(40px,5vw,68px)] font-light uppercase leading-none tracking-[0.06em]"
+          parts={['Five Star ', { t: 'Reviews', c: 'italic text-gold-shimmer normal-case' }]}
+        />
 
         <ul className="mx-auto mt-14 grid max-w-3xl gap-4 sm:grid-cols-3">
           {REVIEW_BADGES.map((b, i) => (
-            <li
-              key={b.name}
-              className={cn('transition-all duration-700 ease-out', inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0')}
-              style={{ transitionDelay: `${600 + i * 150}ms` }}
-            >
-              <div className="group rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/50 hover:bg-white/[0.05]">
+            <li key={b.name} className={cn('transition-all duration-700 ease-out', inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0')} style={{ transitionDelay: `${600 + i * 150}ms` }}>
+              <a
+                href={REVIEW_LINKS[b.name]}
+                aria-label={`Ultimate Diamond on ${b.name}`}
+                className="group block rounded-2xl border border-white/10 bg-white/[0.03] px-6 py-8 transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/50 hover:bg-white/[0.05]"
+              >
                 <p className="font-heading text-[40px] leading-none text-white transition-colors group-hover:text-champagne">{b.name}</p>
                 <p className="mt-3 text-[11px] uppercase tracking-[0.25em] text-white/50">{b.note}</p>
-              </div>
+              </a>
             </li>
           ))}
         </ul>
@@ -453,9 +492,7 @@ function PricePath({ title, steps, tone }) {
                 <span
                   className={cn(
                     'relative grid h-20 w-20 place-items-center rounded-full border transition-all duration-700 ease-out',
-                    step.highlight
-                      ? 'border-transparent bg-champagne text-noir shadow-[0_0_40px_-5px_rgba(230,207,156,0.8)]'
-                      : 'border-white/25 bg-black text-white/80',
+                    step.highlight ? 'border-transparent bg-champagne text-noir shadow-[0_0_40px_-5px_rgba(230,207,156,0.8)]' : 'border-white/25 bg-black text-white/80',
                     inView ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
                   )}
                   style={{ transitionDelay: `${i * stepMs}ms` }}
@@ -464,7 +501,11 @@ function PricePath({ title, steps, tone }) {
                   <LineIcon d={STEP_ICONS[step.icon]} draw={inView} className="h-9 w-9" />
                 </span>
                 <span
-                  className={cn('mt-4 text-[11px] uppercase tracking-[0.2em] transition-opacity duration-700', step.highlight ? 'text-champagne' : 'text-white/60', inView ? 'opacity-100' : 'opacity-0')}
+                  className={cn(
+                    'mt-4 text-[11px] uppercase tracking-[0.2em] transition-opacity duration-700',
+                    step.highlight ? 'text-champagne' : 'text-white/60',
+                    inView ? 'opacity-100' : 'opacity-0'
+                  )}
                   style={{ transitionDelay: `${i * stepMs + 200}ms` }}
                 >
                   {step.label}
@@ -501,8 +542,7 @@ function PriceJourney() {
         <Eyebrow center>Wholesale, Explained</Eyebrow>
         <SplitText as="h2" className="mt-5 text-[clamp(38px,4.6vw,62px)] font-light leading-[1.05]" parts={['Change the way you ', { t: 'shop diamonds', c: 'italic text-gold-shimmer' }]} />
         <Reveal as="p" variant="blur" delay={200} className="mx-auto mt-6 max-w-2xl text-[16px] leading-relaxed text-white/65">
-          NYC's Diamond District is famous for selling diamonds at wholesale prices. But it's also infamous for dishonest deals and
-          false advertising. Allow us to demystify the district for you.
+          NYC's Diamond District is famous for selling diamonds at wholesale prices. But it's also infamous for dishonest deals and false advertising. Allow us to demystify the district for you.
         </Reveal>
       </div>
 

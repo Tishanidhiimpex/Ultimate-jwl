@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
 import LuxeButton from '../../components/common/LuxeButton/LuxeButton';
 import Reveal from '../../components/motion/Reveal';
@@ -124,7 +124,10 @@ function StepCard({ number, title, children, delay = 0 }) {
 // Page
 // ---------------------------------------------------------------------------
 export default function BookAppointment() {
-  const [form, setForm] = useState({ interests: [], sms: false });
+  // ?meeting=in-person / ?meeting=virtual (from "Visit In-Store" / "Book a Call") pre-selects the meeting type
+  const [searchParams] = useSearchParams();
+  const meeting = { 'in-person': 'In person', virtual: 'Virtually' }[searchParams.get('meeting')];
+  const [form, setForm] = useState({ interests: [], sms: false, ...(meeting && { meeting }) });
   const [sent, setSent] = useState(false);
   const [interestError, setInterestError] = useState(false);
   const formRef = useRef(null);
@@ -307,11 +310,11 @@ export default function BookAppointment() {
                       Ultimate Watch brand, at the mobile number I provided: appointment confirmations and reminders, order and service updates, replies
                       to my questions, and occasional offers. Messages may be sent using automated technology. Consent is not a condition of purchase.
                       Message frequency varies. Message and data rates may apply. Reply STOP to cancel or HELP for help. See our{' '}
-                      <Link to="/contact" className="text-accent hover:text-champagne">
+                      <Link to="/policies/privacy-policy" className="text-accent hover:text-champagne">
                         Privacy Policy
                       </Link>{' '}
                       and{' '}
-                      <Link to="/contact" className="text-accent hover:text-champagne">
+                      <Link to="/policies/terms-and-conditions" className="text-accent hover:text-champagne">
                         SMS Terms
                       </Link>
                       .

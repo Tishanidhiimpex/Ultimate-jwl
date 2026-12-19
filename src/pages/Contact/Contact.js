@@ -19,7 +19,12 @@ export default function Contact() {
   };
 
   const details = [
-    ['Stores', SITE.address],
+    [
+      'Stores',
+      <a href={SITE.mapUrl} className="transition-colors hover:text-champagne">
+        {SITE.address}
+      </a>,
+    ],
     [
       'Hours',
       SITE.hours.map((h) => (

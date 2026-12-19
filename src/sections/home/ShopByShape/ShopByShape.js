@@ -5,13 +5,18 @@ import Reveal from '../../../components/motion/Reveal';
 import SplitText from '../../../components/motion/SplitText';
 import Unfold from '../../../components/motion/Unfold';
 import useInView from '../../../components/motion/useInView';
-import useScrollFx, { clamp01 } from '../../../components/motion/useScrollFx';
+import useScrollFx, { clamp01, easeInOut as ease, uneaseInOut as unease } from '../../../components/motion/useScrollFx';
 import { DIAMOND_SHAPES } from '../../../data/categories';
 import ShapeIcon from '../../../components/common/ShapeIcon/ShapeIcon';
 import { cn } from '../../../utils/helpers';
 
 const AUTO_SLIDE_MS = 2500; // time between automatic slides
 const GAP = 16; // gap-4 between cards, in px
+
+// Pinned slider feel
+const SCROLL_RATIO = 1.25; // page scroll per px of sideways travel (> 1 = calmer)
+const HOLD = 0.18; // share of the viewport the section rests still at the start and at the end
+const DAMPING = 0.14; // how quickly the cards catch up with the page each frame (lower = softer)
 
 const navButton =
   'grid h-12 w-12 place-items-center rounded-full border border-white/20 text-white transition-all duration-300 hover:border-accent hover:bg-accent hover:text-noir disabled:pointer-events-none disabled:opacity-25';
@@ -51,7 +56,7 @@ export default function ShopByShape() {
   // the cards sideways; once the last card is in view the page scrolls on as usual.
   // While this is on, auto slide and mouse drag are off (the page scroll drives the
   // track) and the arrows scroll the page to the matching point.
-  const [pin, setPin] = useState(null); // { distance, top, height } while on, null when off
+  const [pin, setPin] = useState(null); // { distance, travel, hold, top, height } while on, null when off
   const pinned = pin !== null;
 
   // Measure: how far the track can move, and where the section should stick
@@ -65,20 +70,43 @@ export default function ShopByShape() {
       const distance = track.scrollWidth - track.clientWidth;
       const header = document.querySelector('header')?.offsetHeight ?? 80;
       const top = Math.max(header, (window.innerHeight - section.offsetHeight) / 2);
-      setPin(distance > 0 ? { distance, top, height: section.offsetHeight } : null);
+      const hold = Math.round(window.innerHeight * HOLD);
+      const travel = Math.round(distance * SCROLL_RATIO);
+      setPin(distance > 0 ? { distance, travel, hold, top, height: section.offsetHeight } : null);
     };
     measure();
     window.addEventListener('resize', measure);
     return () => window.removeEventListener('resize', measure);
   }, []);
 
-  // Page scroll -> track position
+  // Page scroll -> target track position. The cards glide towards it (see the loop below),
+  // so the motion stays smooth even when the wheel scrolls in steps.
+  const target = useRef(0);
+  const glide = useRef(0);
   const pinWrapRef = useScrollFx((el, rect) => {
     const track = trackRef.current;
     if (!pinRef.current || !track) return;
-    const { distance, top } = pinRef.current;
-    track.scrollLeft = clamp01((top - rect.top) / distance) * (track.scrollWidth - track.clientWidth);
+    const { travel, hold, top } = pinRef.current;
+    const t = clamp01((top - rect.top - hold) / travel);
+    target.current = ease(t) * (track.scrollWidth - track.clientWidth);
+    if (!glide.current) glide.current = requestAnimationFrame(step);
   });
+  const step = () => {
+    const track = trackRef.current;
+    if (!track) {
+      glide.current = 0;
+      return;
+    }
+    const diff = target.current - track.scrollLeft;
+    if (Math.abs(diff) < 0.5) {
+      track.scrollLeft = target.current;
+      glide.current = 0;
+      return;
+    }
+    track.scrollLeft += diff * DAMPING;
+    glide.current = requestAnimationFrame(step);
+  };
+  useEffect(() => () => cancelAnimationFrame(glide.current), []);
   const stickyRef = useRef(null);
   const pinRef = useRef(null);
   pinRef.current = pin;
@@ -91,7 +119,7 @@ export default function ShopByShape() {
     const wrap = pinWrapRef.current;
     if (pin && wrap && max > 0) {
       const wrapTop = wrap.getBoundingClientRect().top + window.scrollY;
-      const top = wrapTop - pin.top + (target / max) * pin.distance;
+      const top = wrapTop - pin.top + pin.hold + unease(target / max) * pin.travel;
       if (window.__lenis) window.__lenis.scrollTo(top);
       else window.scrollTo({ top, behavior: 'smooth' });
     } else
@@ -176,7 +204,7 @@ export default function ShopByShape() {
   const thumbWidth = Math.max(scroll.thumb * 100, 8);
 
   return (
-    <div ref={pinWrapRef} style={pin ? { height: pin.height + pin.distance } : undefined}>
+    <div ref={pinWrapRef} style={pin ? { height: pin.height + pin.travel + pin.hold * 2 } : undefined}>
       <div ref={stickyRef} className={pinned ? 'sticky' : undefined} style={pinned ? { top: pin.top } : undefined}>
         <Unfold className="relative overflow-hidden bg-noir-50 py-20 lg:py-28">
           <div className="pointer-events-none absolute right-0 top-0 h-[420px] w-[620px] rounded-full bg-accent/10 blur-[140px]" />
@@ -233,7 +261,7 @@ export default function ShopByShape() {
                     style={{ animationDelay: `${Math.min(i, 8) * 80}ms` }}
                   >
                     <Link
-                      to="/shop/engagement-rings"
+                      to={`/shop?shape=${encodeURIComponent(shape.name)}`}
                       className="group relative flex h-full flex-col items-center overflow-hidden rounded-2xl border border-white/10 bg-noir px-4 pb-6 pt-8 text-center transition-all duration-500 hover:-translate-y-2 hover:border-accent/50 hover:shadow-[0_24px_50px_-24px_rgba(184,151,90,0.55)]"
                     >
                       {/* Glow rises from the bottom on hover */}
@@ -262,7 +290,7 @@ export default function ShopByShape() {
             {/* Progress bar */}
             <div className="relative mt-10 h-[2px] w-full overflow-hidden rounded-full bg-white/10">
               <span
-                className="absolute inset-y-0 rounded-full bg-gradient-to-r from-accent-dark to-champagne transition-[left] duration-150"
+                className={cn('absolute inset-y-0 rounded-full bg-gradient-to-r from-accent-dark to-champagne', !pinned && 'transition-[left] duration-150')}
                 style={{
                   width: `${thumbWidth}%`,
                   left: `${scroll.progress * (100 - thumbWidth)}%`,

@@ -936,7 +936,7 @@ function ShapesSection() {
           {EDU_SHAPES.map((s, i) => (
             <li key={s.name} className={cn('transition-all duration-700 ease-out', inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0')} style={{ transitionDelay: `${i * 70}ms` }}>
               <Link
-                to="/shop/engagement-rings"
+                to={`/shop?shape=${encodeURIComponent(s.name)}`}
                 className="group flex h-full flex-col items-center rounded-2xl border border-white/10 bg-noir-50 px-4 pb-6 pt-8 text-center transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/50 hover:shadow-[0_24px_50px_-24px_rgba(184,151,90,0.55)]"
               >
                 <span className="relative grid h-24 w-24 place-items-center rounded-full bg-black shadow-[inset_0_0_30px_rgba(184,151,90,0.12)]">

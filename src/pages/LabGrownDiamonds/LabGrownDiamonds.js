@@ -27,7 +27,7 @@ const QUESTIONS = [
     a: [
       <>
         Not by eye. Gem labs use specialized instruments to tell them apart, which is why the paperwork matters. Our{' '}
-        <Mark to="/about">Diamond Standards</Mark> say we state clearly whether a diamond is natural or lab-grown, and we never substitute
+        <Mark to="/policies/diamond-standards">Diamond Standards</Mark> say we state clearly whether a diamond is natural or lab-grown, and we never substitute
         one for the other. When applicable, a center stone comes with grading from an independent lab such as GIA or IGI, and we record the
         report number and any laser inscription on your order.
       </>,

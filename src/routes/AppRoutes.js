@@ -19,6 +19,7 @@ import JournalArticle from '../pages/Journal/JournalArticle';
 import BookAppointment from '../pages/BookAppointment/BookAppointment';
 import Contact from '../pages/Contact/Contact';
 import NotFound from '../pages/NotFound/NotFound';
+import Policy from '../pages/Policy/Policy';
 
 export default function AppRoutes() {
   return (
@@ -45,6 +46,14 @@ export default function AppRoutes() {
         <Route path="journal/:slug" element={<JournalArticle />} />
         <Route path="contact" element={<Contact />} />
         <Route path="book-an-appointment" element={<BookAppointment />} />
+        <Route path="policies/:slug" element={<Policy />} />
+        {/* The old site's address, so saved links still arrive */}
+        <Route path="shipping-pickup-returns" element={<Policy slug="shipping-pickup" />} />
+        <Route path="returns-exchanges" element={<Policy slug="returns-exchanges" />} />
+        <Route path="privacy-policy" element={<Policy slug="privacy-policy" />} />
+        <Route path="terms-and-conditions" element={<Policy slug="terms-and-conditions" />} />
+        <Route path="diamond-standards" element={<Policy slug="diamond-standards" />} />
+        <Route path="warranty-care-sizing" element={<Policy slug="warranty-care-sizing" />} />
         <Route path="*" element={<NotFound />} />
       </Route>
     </Routes>
