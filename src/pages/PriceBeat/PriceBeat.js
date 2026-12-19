@@ -154,73 +154,53 @@ function VirtualConsultation() {
   );
 }
 
-const SLIDE_MS = 6000;
+// Time each review takes to drift one card width
+const SLIDE_MS = 9000;
 
+// One review card (quote badge, stars, words, initial and name)
+function ReviewCard({ r, delay = 0 }) {
+  return (
+    <figure className="relative h-full animate-fade-up-slow" style={{ animationDelay: `${delay}ms` }}>
+      <span className="absolute -top-7 left-1/2 z-10 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-2xl border border-accent/40 bg-noir font-heading text-[40px] leading-none text-accent">
+        ”
+      </span>
+      <div className="group flex h-full flex-col rounded-3xl border border-white/10 bg-gradient-to-b from-noir-100 to-noir-50 px-6 pb-9 pt-14 text-center transition-colors duration-500 hover:border-accent/40 md:px-8">
+        <div className="flex justify-center gap-1.5 text-accent">
+          {Array.from({ length: 5 }).map((_, s) => (
+            <span key={s} className="animate-rise" style={{ animationDelay: `${delay + s * 90}ms` }}>
+              <Icon name="star" size={24} filled />
+            </span>
+          ))}
+        </div>
+        <blockquote className="mt-6 flex-1 font-heading text-[clamp(17px,1.35vw,20px)] font-light italic leading-snug text-white/90">“{r.text}”</blockquote>
+        <figcaption className="mt-7 flex flex-col items-center gap-3">
+          <span className="grid h-12 w-12 place-items-center rounded-full border border-accent/50 bg-black font-heading text-[20px] text-accent transition-colors duration-500 group-hover:bg-accent group-hover:text-noir">{r.name[0]}</span>
+          <span className="text-[12px] font-semibold uppercase tracking-[0.2em] text-white">{r.name}</span>
+        </figcaption>
+      </div>
+    </figure>
+  );
+}
+
+// Reviews drift past slowly and endlessly, like a slow-motion reel. The list is
+// drawn twice so the marquee keyframe (0 to -50%) loops with no visible seam.
 function ReviewSlider() {
-  const [index, setIndex] = useState(0);
-  const [paused, setPaused] = useState(false);
-  const [ref, inView] = useInView({ threshold: 0.3 });
-  const go = (d) => setIndex((i) => (i + d + REVIEWS.length) % REVIEWS.length);
-  const r = REVIEWS[index];
+  const [ref, inView] = useInView({ threshold: 0.1 });
+  const reel = [...REVIEWS, ...REVIEWS];
 
   return (
     <section ref={ref} className="relative overflow-hidden py-20 lg:py-28">
-      <div className="container relative">
-        <div className="relative mx-auto max-w-3xl" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-          <span className="absolute -top-7 left-1/2 z-10 grid h-14 w-14 -translate-x-1/2 place-items-center rounded-2xl border border-accent/40 bg-noir font-heading text-[40px] leading-none text-accent">
-            ”
-          </span>
-          <div className="relative overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-noir-100 to-noir-50 px-6 pb-10 pt-14 text-center md:px-14">
-            <div key={index} className="animate-fade-up-slow">
-              <div className="flex justify-center gap-2 text-accent">
-                {Array.from({ length: 5 }).map((_, s) => (
-                  <span key={s} className="animate-rise" style={{ animationDelay: `${s * 90}ms` }}>
-                    <Icon name="star" size={30} filled />
-                  </span>
-                ))}
-              </div>
-              <blockquote className="mt-7 font-heading text-[clamp(20px,2.2vw,27px)] font-light italic leading-snug text-white/90">“{r.text}”</blockquote>
-              <div className="mt-8 flex flex-col items-center gap-3">
-                <span className="grid h-14 w-14 place-items-center rounded-full border border-accent/50 bg-black font-heading text-[22px] text-accent">{r.name[0]}</span>
-                <span className="text-[13px] font-semibold uppercase tracking-[0.2em] text-white">{r.name}</span>
-              </div>
-            </div>
-
-            {/* dots + timer line */}
-            <div className="mt-8 flex justify-center gap-2">
-              {REVIEWS.map((rv, i) => (
-                <button
-                  key={rv.name}
-                  onClick={() => setIndex(i)}
-                  aria-label={`Review ${i + 1}`}
-                  className={cn('h-2 rounded-full transition-all duration-500', i === index ? 'w-8 bg-accent' : 'w-2 bg-white/25 hover:bg-white/50')}
-                />
-              ))}
-            </div>
-            <span className="absolute inset-x-0 bottom-0 h-px bg-white/10">
-              <span
-                key={`p-${index}`}
-                onAnimationEnd={() => go(1)}
-                className={cn('block h-full bg-gradient-to-r from-accent to-champagne', inView ? 'animate-progress' : 'w-0')}
-                style={{ animationDuration: `${SLIDE_MS}ms`, animationPlayState: paused ? 'paused' : 'running' }}
-              />
-            </span>
-          </div>
-
-          {[-1, 1].map((d) => (
-            <button
-              key={d}
-              onClick={() => go(d)}
-              aria-label={d < 0 ? 'Previous review' : 'Next review'}
-              className={cn(
-                'absolute top-1/2 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-white/20 bg-noir/80 text-white backdrop-blur transition-all duration-300 hover:border-accent hover:bg-accent hover:text-noir',
-                d < 0 ? '-left-4 md:-left-20' : '-right-4 md:-right-20'
-              )}
-            >
-              <Icon name={d < 0 ? 'chevronLeft' : 'chevronRight'} size={20} />
-            </button>
+      <div className="[mask-image:linear-gradient(90deg,transparent,#000_8%,#000_92%,transparent)]">
+        <ul
+          className="flex w-max animate-marquee pt-7"
+          style={{ animationDuration: `${REVIEWS.length * SLIDE_MS}ms`, animationPlayState: inView ? 'running' : 'paused' }}
+        >
+          {reel.map((r, i) => (
+            <li key={i} aria-hidden={i >= REVIEWS.length || undefined} className="w-[82vw] shrink-0 pr-6 sm:w-[400px] lg:w-[420px] lg:pr-7">
+              <ReviewCard r={r} />
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
   );

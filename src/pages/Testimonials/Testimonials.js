@@ -78,16 +78,22 @@ export function TestimonialsHero() {
           </Reveal>
           <SplitText as="h1" delay={200} className="mt-5 text-[clamp(52px,7vw,104px)] font-light italic leading-[0.95]" parts={[{ t: 'Testimonials', c: 'text-gold-shimmer' }]} />
           <Reveal as="p" variant="blur" delay={600} className="mt-8 max-w-md text-[17px] leading-relaxed text-white/70">
-            With 5-star reviews on Yelp, 5-star reviews on Google, and an A+ rating on Better Business Bureau, our clients choose us
-            with confidence.
+            With 5-star reviews on <a href={REVIEW_LINKS.Yelp} className="text-white underline decoration-accent/50 underline-offset-4 transition-colors hover:text-champagne hover:decoration-accent">Yelp</a>, 5-star reviews on <a href={REVIEW_LINKS.Google} className="text-white underline decoration-accent/50 underline-offset-4 transition-colors hover:text-champagne hover:decoration-accent">Google</a>, and an A+ rating on{' '}
+            <a href={REVIEW_LINKS.BBB} className="text-white underline decoration-accent/50 underline-offset-4 transition-colors hover:text-champagne hover:decoration-accent">Better Business Bureau</a>, our clients choose us with confidence.
           </Reveal>
 
           <ul className="mt-10 flex flex-wrap gap-3">
             {RATINGS.map((r, i) => (
               <Reveal as="li" key={r.name} variant="up" delay={800 + i * 120}>
-                <a href={REVIEW_LINKS[r.name]} aria-label={`Ultimate Diamond on ${r.name}`} className="flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] py-2 pl-2 pr-5 transition-colors hover:border-accent/50">
-                  <span className="grid h-9 w-9 place-items-center rounded-full bg-accent font-heading text-[14px] text-noir">{r.score}</span>
-                  <span className="text-[12px] uppercase tracking-[0.2em] text-white/75">{r.name}</span>
+                <a
+                  href={REVIEW_LINKS[r.name]}
+                  aria-label={`Read our reviews on ${r.name}`}
+                  className="group flex items-center gap-3 rounded-full border border-white/10 bg-white/[0.03] py-2 pl-2 pr-4 transition-all duration-300 hover:-translate-y-0.5 hover:border-accent/60 hover:bg-accent/10 hover:shadow-[0_12px_30px_-12px_rgba(184,151,90,0.6)]"
+                >
+                  <span className="grid h-9 w-9 place-items-center rounded-full bg-accent font-heading text-[14px] text-noir transition-transform duration-500 group-hover:rotate-[360deg]">{r.score}</span>
+                  <span className="text-[12px] uppercase tracking-[0.2em] text-white/75 transition-colors group-hover:text-champagne">{r.name}</span>
+                  {/* Arrow: shows it opens the review site */}
+                  <Icon name="arrowRight" size={13} className="-rotate-45 text-accent/70 transition-all duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-champagne" />
                 </a>
               </Reveal>
             ))}
