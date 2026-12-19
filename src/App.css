@@ -487,3 +487,8 @@ main.page-enter { animation: page-enter 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) bac
 @media (prefers-reduced-motion: reduce) {
   .gem-divider-bob { animation: none; }
 }
+
+/* About page video cover: a band of light runs along the loading line */
+@keyframes video-load { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
+.video-load-line { animation: video-load 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
+@media (prefers-reduced-motion: reduce) { .video-load-line { animation: none; } }

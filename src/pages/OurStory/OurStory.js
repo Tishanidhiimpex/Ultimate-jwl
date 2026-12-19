@@ -18,15 +18,14 @@ import { cn, jewelryImage } from '../../utils/helpers';
 // ---------------------------------------------------------------------------
 const CONTACT = { email: 'hello@ultimatediamond.com', phone: '646-366-8018' };
 
-// Paste the YouTube embed link of "What Makes Ultimate Diamond Different" here,
-// It starts on its own (muted, as browsers require) once the card scrolls into view, and loops.
+// YouTube video "What Makes Ultimate Diamond Different": loads just before the card scrolls into view,
+// plays muted (as browsers require) and loops.
 const VIDEO_ID = 'RQ6M1RtwyA8';
 // controls=0 hides YouTube's bar (progress line, buttons); our own sound button sits on top instead.
 // enablejsapi lets the page tell the player to mute, unmute and switch captions off.
 const VIDEO_URL = `https://www.youtube.com/embed/${VIDEO_ID}?rel=0&modestbranding=1&playsinline=1&controls=0&disablekb=1&fs=0&iv_load_policy=3&cc_load_policy=0&enablejsapi=1`;
 
 const HERO_IMAGE = jewelryImage('1534430480872-3498386e7856', 1920, 1200); // New York skyline
-const VIDEO_POSTER = jewelryImage('1485871981521-5b1fd3805eee', 1600, 900); // Midtown at golden hour
 
 const PILLARS = [
   {
@@ -91,7 +90,7 @@ const CONSULTATIONS = [
     title: 'In-Store Consultation',
     text: "Try rings in-person. See diamonds up close and personal. Meet with our Diamond Specialists at our storefront in New York City's famous Diamond District.",
     cta: 'Visit In-Store',
-    to: '/contact',
+    to: '/shop',
     badge: '19 W 47th St, NYC',
     image: CATEGORY_PHOTOS.earrings[0],
   },
@@ -254,22 +253,41 @@ function HowWeStarted() {
 }
 
 function TeamVideo() {
-  // null = poster; 'auto' = started by scrolling into view (muted); 'click' = started with the play button (sound on)
-  const [playing, setPlaying] = useState(null);
-  const [cardRef, cardInView] = useInView({ threshold: 0.45 });
-  useEffect(() => {
-    if (cardInView && VIDEO_URL) setPlaying((p) => p || 'auto');
-  }, [cardInView]);
-
-  // Talk to the YouTube player (IFrame API messages)
+  // The player loads a little before the card scrolls into view and starts muted (browsers only autoplay muted).
+  // A dark cover hides YouTube's loading screen until the video is really playing, then fades away.
+  const [cardRef, near] = useInView({ threshold: 0, rootMargin: '600px 0px' });
   const frameRef = useRef(null);
+  const [ready, setReady] = useState(false);
   const [muted, setMuted] = useState(true);
   const command = (func, args = []) => frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'command', func, args }), '*');
+
+  // Listen to the player: state 1 = playing
   useEffect(() => {
-    if (playing) setMuted(playing === 'auto');
-  }, [playing]);
-  // Once loaded, switch captions off (the player may turn them on from viewer settings)
+    if (!near) return undefined;
+    const onMessage = (e) => {
+      if (!/youtube(-nocookie)?\.com$/.test(new URL(e.origin).hostname)) return;
+      let data;
+      try {
+        data = typeof e.data === 'string' ? JSON.parse(e.data) : e.data;
+      } catch {
+        return;
+      }
+      const state = data?.event === 'onStateChange' ? data.info : data?.info?.playerState;
+      // YouTube shows its play/pause buttons for ~3s after starting, so the cover stays up a little longer
+      if (state === 1) setTimeout(() => setReady(true), 3200);
+    };
+    window.addEventListener('message', onMessage);
+    // Fallback: never leave the cover up for long
+    const fallback = setTimeout(() => setReady(true), 9000);
+    return () => {
+      window.removeEventListener('message', onMessage);
+      clearTimeout(fallback);
+    };
+  }, [near]);
+
   const onFrameLoad = () => {
+    // Ask the player to report its state, and switch captions off
+    frameRef.current?.contentWindow?.postMessage(JSON.stringify({ event: 'listening', id: VIDEO_ID }), '*');
     [400, 1200, 2500].forEach((ms) => setTimeout(() => command('unloadModule', ['captions']), ms));
   };
   const toggleSound = () => {
@@ -294,53 +312,55 @@ function TeamVideo() {
 
       <div ref={ref} className="mx-auto mt-12 px-4" style={{ maxWidth: 'calc(900px + var(--vp, 1) * 500px)' }}>
         <div ref={cardRef} className="group relative aspect-video overflow-hidden rounded-3xl border border-white/10 bg-black">
-          {playing && VIDEO_URL ? (
-            <>
-              <iframe
-                title="What Makes Ultimate Diamond Different"
-                src={`${VIDEO_URL}&autoplay=1&loop=1&playlist=${VIDEO_ID}${playing === 'auto' ? '&mute=1' : ''}`}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                ref={frameRef}
-                onLoad={onFrameLoad}
-                className="pointer-events-none absolute inset-0 h-full w-full"
-              />
-              {/* Sound on / off (YouTube's own controls are hidden) */}
-              <button
-                onClick={toggleSound}
-                aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
-                className="absolute bottom-5 right-5 flex items-center gap-2 rounded-full border border-white/20 bg-black/60 py-2.5 pl-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur transition-colors hover:border-accent hover:bg-accent hover:text-noir md:bottom-7 md:right-7"
-              >
-                <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                  <path d="M4 9v6h4l5 4V5L8 9H4z" />
-                  {muted ? <path d="M17 9l5 5m0-5l-5 5" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
-                </svg>
-                {muted ? 'Sound on' : 'Mute'}
-              </button>
-            </>
-          ) : (
-            <>
-              <img src={VIDEO_POSTER} alt="" className="absolute inset-0 h-full w-full object-cover grayscale transition-all duration-[1400ms] group-hover:scale-105 group-hover:grayscale-0" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-black/20" />
-              <div className="absolute inset-x-0 bottom-0 flex items-end justify-between gap-6 p-6 text-left md:p-10">
-                <div>
-                  <p className="text-[11px] uppercase tracking-[0.3em] text-accent">Ultimate Diamond</p>
-                  <p className="mt-2 font-heading text-[clamp(24px,3vw,40px)] font-light text-white">What Makes Ultimate Diamond Different</p>
-                </div>
-              </div>
-              {VIDEO_URL && (
-                <button
-                  onClick={() => setPlaying('click')}
-                  aria-label="Play video"
-                  className="absolute left-1/2 top-1/2 grid h-24 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-noir transition-transform duration-500 hover:scale-110"
-                >
-                  <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />
-                  <svg viewBox="0 0 24 24" className="relative ml-1 h-8 w-8 fill-current" aria-hidden="true">
-                    <path d="M7 4v16l13-8z" />
-                  </svg>
-                </button>
-              )}
-            </>
+          {near && (
+            <iframe
+              title="What Makes Ultimate Diamond Different"
+              src={`${VIDEO_URL}&autoplay=1&mute=1&loop=1&playlist=${VIDEO_ID}`}
+              allow="autoplay; encrypted-media; picture-in-picture"
+              ref={frameRef}
+              onLoad={onFrameLoad}
+              // Slightly zoomed so YouTube's title strip and corner buttons fall outside the card
+              className="pointer-events-none absolute inset-0 h-full w-full scale-[1.2]"
+            />
           )}
+
+          {/* Cover until the video plays: the storefront (the video's opening scene) drifting slowly, title and a gold loading line */}
+          <div className={cn('absolute inset-0 overflow-hidden bg-noir transition-all duration-[1200ms] ease-out', ready ? 'pointer-events-none scale-105 opacity-0' : 'scale-100 opacity-100')}>
+            <img src="/img/site/storefront.webp" alt="" className="absolute inset-0 h-full w-full animate-kenburns object-cover opacity-60 motion-reduce:animate-none" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/55 to-black/25" />
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_30%,rgba(0,0,0,0.65)_100%)]" />
+
+            <div className="absolute inset-x-0 bottom-0 p-6 md:p-12">
+              <p className="flex items-center gap-3 text-[11px] uppercase tracking-[0.3em] text-accent">
+                <span className="h-px w-8 bg-accent" />
+                Meet the family
+              </p>
+              <p className="mt-3 max-w-xl font-heading text-[clamp(26px,3.4vw,48px)] font-light leading-[1.05] text-white">
+                What Makes Ultimate Diamond <span className="italic text-gold-shimmer">Different</span>
+              </p>
+              {/* Loading line */}
+              <div className="relative mt-6 h-px w-full max-w-sm overflow-hidden bg-white/15">
+                <span className="video-load-line absolute inset-y-0 left-0 w-1/3 bg-gradient-to-r from-transparent via-champagne to-transparent" />
+              </div>
+              <p className="mt-3 text-[10px] uppercase tracking-[0.3em] text-white/40">Loading film</p>
+            </div>
+          </div>
+
+          {/* Sound on / off (YouTube's own controls are hidden) */}
+          <button
+            onClick={toggleSound}
+            aria-label={muted ? 'Turn sound on' : 'Turn sound off'}
+            className={cn(
+              'absolute bottom-5 right-5 flex items-center gap-2 rounded-full border border-white/20 bg-black/60 py-2.5 pl-3 pr-4 text-[11px] font-semibold uppercase tracking-[0.18em] text-white backdrop-blur transition-all duration-500 hover:border-accent hover:bg-accent hover:text-noir md:bottom-7 md:right-7',
+              ready ? 'opacity-100' : 'pointer-events-none translate-y-2 opacity-0'
+            )}
+          >
+            <svg viewBox="0 0 24 24" className="h-4 w-4" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+              <path d="M4 9v6h4l5 4V5L8 9H4z" />
+              {muted ? <path d="M17 9l5 5m0-5l-5 5" /> : <path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12" />}
+            </svg>
+            {muted ? 'Sound on' : 'Mute'}
+          </button>
         </div>
       </div>
     </section>
@@ -478,7 +498,7 @@ function PricePath({ title, steps, tone }) {
   return (
     <div ref={ref} className="py-12">
       <div className="mb-10 flex items-center justify-center gap-4">
-        <h3 className={cn('font-body text-[13px] font-medium uppercase tracking-[0.3em]', ours ? 'text-champagne' : 'text-white/60')}>{title}</h3>
+        <h3 className={cn('font-body text-[13px] font-medium uppercase tracking-[0.3em]', ours ? 'text-accent' : 'text-white/60')}>{title}</h3>
         <span className={cn('rounded-full border px-3 py-1 text-[10px] uppercase tracking-[0.2em]', ours ? 'border-accent/60 text-accent' : 'border-white/15 text-white/45')}>
           {steps.length} steps
         </span>
@@ -492,18 +512,18 @@ function PricePath({ title, steps, tone }) {
                 <span
                   className={cn(
                     'relative grid h-20 w-20 place-items-center rounded-full border transition-all duration-700 ease-out',
-                    step.highlight ? 'border-transparent bg-champagne text-noir shadow-[0_0_40px_-5px_rgba(230,207,156,0.8)]' : 'border-white/25 bg-black text-white/80',
+                    step.highlight ? 'border-accent/70 bg-gradient-to-br from-accent via-accent-dark to-[#6e5528] text-noir shadow-[0_0_28px_-8px_rgba(184,151,90,0.7)]' : 'border-white/25 bg-black text-white/80',
                     inView ? 'scale-100 opacity-100' : 'scale-75 opacity-0'
                   )}
                   style={{ transitionDelay: `${i * stepMs}ms` }}
                 >
-                  {step.highlight && inView && <span className="absolute inset-0 animate-ping rounded-full border border-champagne/60" />}
+                  {step.highlight && inView && <span className="absolute inset-0 animate-ping rounded-full border border-accent/40" />}
                   <LineIcon d={STEP_ICONS[step.icon]} draw={inView} className="h-9 w-9" />
                 </span>
                 <span
                   className={cn(
                     'mt-4 text-[11px] uppercase tracking-[0.2em] transition-opacity duration-700',
-                    step.highlight ? 'text-champagne' : 'text-white/60',
+                    step.highlight ? 'font-medium text-accent' : 'text-white/60',
                     inView ? 'opacity-100' : 'opacity-0'
                   )}
                   style={{ transitionDelay: `${i * stepMs + 200}ms` }}
@@ -521,7 +541,7 @@ function PricePath({ title, steps, tone }) {
                   {/* bead travelling along the connector */}
                   {inView && (
                     <span
-                      className={cn('absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full', ours ? 'bg-champagne shadow-[0_0_10px_rgba(230,207,156,1)]' : 'bg-white/60')}
+                      className={cn('absolute top-1/2 h-1.5 w-1.5 -translate-y-1/2 rounded-full', ours ? 'bg-accent shadow-[0_0_8px_rgba(184,151,90,0.9)]' : 'bg-white/60')}
                       style={{ animation: `bead ${ours ? 1.4 : 2.2}s linear ${steps.length * stepMs + i * 200}ms infinite` }}
                     />
                   )}
@@ -556,6 +576,12 @@ function PriceJourney() {
   );
 }
 
+// Message box: grows with its text instead of starting tall
+const growToFit = (e) => {
+  e.target.style.height = 'auto';
+  e.target.style.height = `${e.target.scrollHeight}px`;
+};
+
 function Field({ id, label, type = 'text', textarea, full }) {
   const Tag = textarea ? 'textarea' : 'input';
   return (
@@ -564,9 +590,11 @@ function Field({ id, label, type = 'text', textarea, full }) {
         id={id}
         name={id}
         type={textarea ? undefined : type}
-        rows={textarea ? 4 : undefined}
+        // One line like the other fields; the message box grows as you type
+        rows={textarea ? 1 : undefined}
+        onInput={textarea ? growToFit : undefined}
         placeholder=" "
-        className="peer w-full resize-none border-b border-white/20 bg-transparent pb-3 pt-6 text-[15px] text-white outline-none transition-colors placeholder:text-transparent focus:border-transparent"
+        className="peer block max-h-60 w-full resize-none overflow-y-auto border-b border-white/20 bg-transparent pb-3 pt-6 text-[15px] text-white outline-none transition-colors placeholder:text-transparent focus:border-transparent"
       />
       <span className="pointer-events-none absolute left-0 top-6 origin-left text-[13px] uppercase tracking-[0.18em] text-white/50 transition-all duration-300 peer-focus:top-0 peer-focus:scale-[0.8] peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:scale-[0.8]">
         {label}
@@ -574,6 +602,65 @@ function Field({ id, label, type = 'text', textarea, full }) {
       {/* gold underline grows from the centre on focus */}
       <span className="absolute inset-x-0 bottom-0 h-px origin-center scale-x-0 bg-gradient-to-r from-accent via-champagne to-accent transition-transform duration-500 peer-focus:scale-x-100" />
     </label>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Diamond specialists: photo grid above the consultation form.
+// Photos live in public/img/team/ (add or remove entries below to change the grid). Photos that are missing are skipped; with none, the section hides.
+// ---------------------------------------------------------------------------
+const SPECIALISTS = ['specialist-1.jpg', 'specialist-2.webp', 'specialist-3.webp', 'specialist-4.webp', 'specialist-5.webp', 'specialist-6.webp'].map((file) => ({
+  image: `/img/team/${file}`,
+  alt: 'Ultimate Diamond specialist',
+}));
+
+function Specialists() {
+  const [ref, inView] = useInView({ threshold: 0.15 });
+  const [missing, setMissing] = useState([]);
+  const shown = SPECIALISTS.filter((p) => !missing.includes(p.image));
+  if (!shown.length) return null;
+
+  return (
+    <section className="pb-6 pt-16 lg:pt-20">
+      <div className="container text-center">
+        <Eyebrow center>The People Behind Every Piece</Eyebrow>
+        <SplitText as="h2" className="mt-5 text-[clamp(34px,4vw,54px)] font-light leading-[1.05]" parts={['Meet our ', { t: 'Diamond Specialists', c: 'italic text-gold-shimmer' }]} />
+      </div>
+
+      {/* group/grid: hovering one photo dims the others */}
+      <ul ref={ref} className="group/grid mx-auto mt-12 grid max-w-5xl grid-cols-2 gap-4 px-5 sm:px-8 md:grid-cols-3 md:gap-6">
+        {shown.map((p, i) => (
+          <li key={p.image} className="[perspective:1400px]">
+            {/* Flip card: starts turned away (gold diamond side) and turns round to show the photo */}
+            <div
+              className="relative aspect-square transition-transform duration-[1300ms] ease-[cubic-bezier(0.22,1,0.36,1)] [transform-style:preserve-3d]"
+              style={{ transform: inView ? 'rotateY(0deg)' : 'rotateY(-180deg)', transitionDelay: `${i * 160}ms` }}
+            >
+              {/* Front: the photo */}
+              <figure className="group absolute inset-0 overflow-hidden rounded-2xl border border-white/10 bg-noir-50 transition-all duration-500 ease-out [backface-visibility:hidden] group-hover/grid:scale-[0.97] group-hover/grid:opacity-45 group-hover/grid:grayscale hover:!-translate-y-2 hover:!scale-[1.03] hover:!opacity-100 hover:!grayscale-0 hover:border-accent/70 hover:shadow-[0_35px_70px_-25px_rgba(184,151,90,0.75)]">
+                <img
+                  src={p.image}
+                  alt={p.alt}
+                  loading="lazy"
+                  onError={() => setMissing((m) => [...m, p.image])}
+                  className="h-full w-full object-cover transition-transform duration-[1200ms] ease-out group-hover:scale-105"
+                />
+                <span className="pointer-events-none absolute inset-0 rounded-2xl ring-1 ring-inset ring-champagne/0 transition-all duration-500 group-hover:ring-champagne/40" />
+                <span className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-black/50 to-transparent opacity-0 transition-opacity duration-500 group-hover:opacity-100" />
+                <span className="pointer-events-none absolute bottom-4 left-1/2 h-px w-0 -translate-x-1/2 bg-gradient-to-r from-transparent via-champagne to-transparent transition-all duration-700 group-hover:w-2/3" />
+              </figure>
+
+              {/* Back: dark card with a gold diamond, seen before it turns */}
+              <div className="absolute inset-0 grid place-items-center rounded-2xl border border-accent/30 bg-gradient-to-br from-noir-100 via-noir to-black [backface-visibility:hidden] [transform:rotateY(180deg)]">
+                <span className="grid h-16 w-16 place-items-center rounded-full border border-accent/50 text-accent shadow-[0_0_30px_-6px_rgba(184,151,90,0.7)]">
+                  <Icon name="diamond" size={24} />
+                </span>
+              </div>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }
 
@@ -655,10 +742,7 @@ function ConsultationCard({ c, index }) {
   return (
     <div
       ref={ref}
-      className={cn(
-        'h-full transition-all duration-1000 ease-out',
-        inView ? 'translate-x-0 opacity-100 blur-0' : cn('opacity-0 blur-[6px]', fromLeft ? '-translate-x-16' : 'translate-x-16')
-      )}
+      className={cn('h-full transition-all duration-1000 ease-out', inView ? 'translate-x-0 opacity-100 blur-0' : cn('opacity-0 blur-[6px]', fromLeft ? '-translate-x-16' : 'translate-x-16'))}
       style={{ transitionDelay: `${index * 180}ms` }}
     >
       <Link
@@ -678,9 +762,7 @@ function ConsultationCard({ c, index }) {
             />
             <span className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-r from-transparent to-noir-50" />
             <Sparkles />
-            <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[9px] uppercase tracking-[0.25em] text-accent backdrop-blur">
-              0{index + 1}
-            </span>
+            <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[9px] uppercase tracking-[0.25em] text-accent backdrop-blur">0{index + 1}</span>
           </div>
 
           <span className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ backgroundImage: spotlight(0.12, 380) }} />
@@ -752,6 +834,7 @@ export default function OurStory() {
       <WhatMakesUsDifferent />
       <FiveStarReviews />
       <PriceJourney />
+      <Specialists />
       <SpecialistForm />
       <Consultations />
     </div>

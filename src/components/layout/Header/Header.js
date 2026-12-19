@@ -17,16 +17,31 @@ function CountBadge({ value }) {
   );
 }
 
-function Logo() {
+// Small label that drops in under a header icon on hover / keyboard focus
+function IconTip({ children }) {
   return (
-    <Link to="/" className="group flex animate-fade-down flex-col leading-none" aria-label={`${SITE.name} home`}>
-      <span className="whitespace-nowrap font-heading text-[22px] font-medium uppercase tracking-[0.12em] text-white transition-colors duration-500 group-hover:text-champagne sm:text-[24px] 2xl:text-[28px] 2xl:tracking-[0.14em]">
-        {SITE.name}
-      </span>
-      <span className="mt-1 flex items-center gap-2 whitespace-nowrap text-[8px] uppercase tracking-[0.38em] text-accent 2xl:text-[9px] 2xl:tracking-[0.42em]">
-        <span className="h-px w-0 bg-accent transition-all duration-500 group-hover:w-4" />
-        {SITE.tagline}
-      </span>
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute left-1/2 top-full z-10 mt-3 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full border border-white/10 bg-noir-100/95 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-champagne opacity-0 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.9)] backdrop-blur transition-all duration-300 group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-focus-visible/tip:translate-y-0 group-focus-visible/tip:opacity-100"
+    >
+      {/* little arrow */}
+      <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-white/10 bg-noir-100" />
+      <span className="relative">{children}</span>
+    </span>
+  );
+}
+
+function Logo({ compact }) {
+  // Brand logo (white artwork on transparent, made for the dark header)
+  return (
+    <Link to="/" className="group flex shrink-0 animate-fade-down items-center" aria-label={`${SITE.name} home`}>
+      <img
+        src="/img/site/logo.png"
+        alt="Ultimate Diamond, New York, since 1959"
+        width="640"
+        height="480"
+        className={cn('w-auto transition-all duration-500 ease-out group-hover:scale-[1.04]', compact ? 'h-[54px] sm:h-[58px]' : 'h-[62px] sm:h-[70px] 2xl:h-[74px]')}
+      />
     </Link>
   );
 }
@@ -244,7 +259,7 @@ export default function Header() {
     setSearchOpen(false);
   };
 
-  const iconClass = 'relative text-white/85 transition-all duration-300 hover:-translate-y-0.5 hover:text-champagne';
+  const iconClass = 'group/tip relative text-white/85 transition-all duration-300 hover:-translate-y-0.5 hover:text-champagne focus-visible:text-champagne';
 
   return (
     <>
@@ -258,7 +273,7 @@ export default function Header() {
         )}
       >
         <div className={cn('container flex items-center justify-between gap-4 transition-[height] duration-500 2xl:gap-6', scrolled ? 'h-[68px]' : 'h-20')}>
-          <Logo />
+          <Logo compact={scrolled} />
 
           {/* Desktop navigation */}
           <nav ref={navRef} aria-label="Main" className="hidden h-full xl:block">
@@ -308,17 +323,21 @@ export default function Header() {
           <div className="flex shrink-0 animate-fade-down items-center gap-4 2xl:gap-5" style={{ animationDelay: '500ms' }}>
             <button onClick={() => setSearchOpen((o) => !o)} aria-label="Search" data-magnetic="0.45" className={iconClass}>
               <Icon name={searchOpen ? 'close' : 'search'} />
+              <IconTip>{searchOpen ? 'Close search' : 'Search'}</IconTip>
             </button>
             <Link to="/account" aria-label="Account" data-magnetic="0.45" className={cn(iconClass, 'hidden sm:block')}>
               <Icon name="user" />
+              <IconTip>Account</IconTip>
             </Link>
             <Link to="/wishlist" aria-label="Wishlist" data-magnetic="0.45" className={iconClass}>
               <Icon name="heart" />
               <CountBadge value={wishlist.length} />
+              <IconTip>Wishlist{wishlist.length > 0 && ` · ${wishlist.length}`}</IconTip>
             </Link>
-            <Link to="/cart" aria-label="Shopping bag" data-magnetic="0.45" className={iconClass}>
+            <Link to="/cart" aria-label="Cart" data-magnetic="0.45" className={iconClass}>
               <Icon name="bag" />
               <CountBadge value={cartCount} />
+              <IconTip>Cart{cartCount > 0 && ` · ${cartCount}`}</IconTip>
             </Link>
             <button onClick={() => setDrawerOpen(true)} aria-label="Open menu" data-magnetic="0.45" className={cn(iconClass, 'xl:hidden')}>
               <Icon name="menu" size={24} />
@@ -338,25 +357,31 @@ export default function Header() {
         <div
           className={cn(
             'absolute inset-x-0 top-full overflow-hidden border-b border-white/10 bg-noir-50/95 backdrop-blur-xl transition-all duration-500',
-            searchOpen ? 'visible max-h-60 opacity-100' : 'invisible max-h-0 opacity-0'
+            searchOpen ? 'visible max-h-32 opacity-100' : 'invisible max-h-0 opacity-0'
           )}
         >
           <form
             onSubmit={handleSearch}
             role="search"
-            className={cn('container flex items-center gap-4 py-8 transition-all duration-500', searchOpen ? 'translate-y-0' : '-translate-y-4')}
+            className={cn('container py-4 transition-all duration-500', searchOpen ? 'translate-y-0' : '-translate-y-3')}
           >
-            <Icon name="search" size={26} className="text-accent" />
-            <input
-              ref={searchRef}
-              type="search"
-              placeholder="Search rings, necklaces, earrings..."
-              aria-label="Search products"
-              className="w-full bg-transparent font-heading text-2xl font-light text-white outline-none placeholder:text-white/30 sm:text-3xl"
-            />
-            <button type="submit" className="label-caps shrink-0 border-b border-white/40 pb-0.5 text-white hover:border-accent hover:text-champagne">
-              Search
-            </button>
+            {/* Slim pill, centred, like the search field on the shop page */}
+            <div className="mx-auto flex h-12 max-w-2xl items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] pl-5 pr-1.5 transition-colors focus-within:border-accent/60">
+              <Icon name="search" size={17} className="shrink-0 text-accent" />
+              <input
+                ref={searchRef}
+                type="search"
+                placeholder="Search rings, necklaces, earrings..."
+                aria-label="Search products"
+                className="h-full w-full min-w-0 bg-transparent text-[15px] text-white outline-none placeholder:text-white/35"
+              />
+              <button
+                type="submit"
+                className="h-9 shrink-0 rounded-full bg-accent px-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-noir transition-colors hover:bg-champagne"
+              >
+                Search
+              </button>
+            </div>
           </form>
         </div>
       </header>
