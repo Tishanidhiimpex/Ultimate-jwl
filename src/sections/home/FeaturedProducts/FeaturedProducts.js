@@ -271,10 +271,15 @@ export default function FeaturedProducts() {
         <div className="container relative">
           {/* View all */}
           <Reveal variant="up" className="mt-8 flex justify-center">
-            <Link to="/shop" className="group/all inline-flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.2em] text-white">
-              <span className="border-b border-white/25 pb-1 transition-colors group-hover/all:border-accent group-hover/all:text-champagne">View All Jewelry</span>
-              <span className="grid h-11 w-11 place-items-center rounded-full border border-white/20 transition-all duration-300 group-hover/all:border-accent group-hover/all:bg-accent group-hover/all:text-noir">
-                <Icon name="arrowRight" size={16} className="transition-transform duration-300 group-hover/all:translate-x-0.5" />
+            {/* Quiet link: a gold line draws under the words and the arrow disc fills on hover */}
+            <Link to="/shop" className="group/all inline-flex items-center gap-4 text-[12px] font-medium uppercase tracking-[0.24em] text-white/85 transition-colors duration-500 hover:text-champagne">
+              <span className="relative pb-1.5">
+                View All Jewelry
+                <span className="absolute bottom-0 left-0 h-px w-full bg-white/20" />
+                <span className="absolute bottom-0 left-0 h-px w-full origin-left scale-x-0 bg-accent transition-transform duration-500 ease-out group-hover/all:scale-x-100" />
+              </span>
+              <span className="grid h-10 w-10 place-items-center rounded-full border border-accent/40 text-accent transition-all duration-500 group-hover/all:border-accent group-hover/all:bg-accent group-hover/all:text-noir">
+                <Icon name="arrowRight" size={15} className="transition-transform duration-500 group-hover/all:translate-x-0.5" />
               </span>
             </Link>
           </Reveal>
