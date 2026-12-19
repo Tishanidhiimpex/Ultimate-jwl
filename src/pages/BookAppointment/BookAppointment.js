@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
 import LuxeButton from '../../components/common/LuxeButton/LuxeButton';
@@ -53,6 +53,12 @@ function Underline() {
   return <span className="pointer-events-none absolute inset-x-0 bottom-0 h-px origin-center scale-x-0 bg-gradient-to-r from-accent via-champagne to-accent transition-transform duration-500 peer-focus:scale-x-100" />;
 }
 
+// Grow a textarea with its text, starting at one line
+const growToFit = (e) => {
+  e.target.style.height = 'auto';
+  e.target.style.height = `${e.target.scrollHeight}px`;
+};
+
 function TextField({ name, label, type = 'text', required, value, onChange, full, textarea }) {
   const Tag = textarea ? 'textarea' : 'input';
   return (
@@ -60,12 +66,13 @@ function TextField({ name, label, type = 'text', required, value, onChange, full
       <Tag
         name={name}
         type={textarea ? undefined : type}
-        rows={textarea ? 3 : undefined}
+        rows={textarea ? 1 : undefined}
         required={required}
         value={value}
         onChange={(e) => onChange(name, e.target.value)}
+        onInput={textarea ? growToFit : undefined}
         placeholder=" "
-        className={cn(fieldBase, textarea && 'resize-none')}
+        className={cn(fieldBase, textarea && 'max-h-60 resize-none overflow-y-auto')}
       />
       <span className="pointer-events-none absolute left-0 top-6 origin-left text-[13px] uppercase tracking-[0.16em] text-white/50 transition-all duration-300 peer-focus:top-0 peer-focus:scale-[0.8] peer-focus:text-accent peer-[:not(:placeholder-shown)]:top-0 peer-[:not(:placeholder-shown)]:scale-[0.8]">
         {label}
@@ -76,38 +83,116 @@ function TextField({ name, label, type = 'text', required, value, onChange, full
   );
 }
 
+// Custom dropdown in the site's style. A hidden input keeps the browser's
+// "required" check; when that check fails it opens the menu instead.
 function SelectField({ name, value, onChange }) {
   const { label, options, required } = SELECTS[name];
+  const [open, setOpen] = useState(false);
+  const ref = useRef(null);
+  const all = ['', ...options];
+
+  // Close on a click outside or Escape
+  useEffect(() => {
+    if (!open) return undefined;
+    const away = (e) => !ref.current?.contains(e.target) && setOpen(false);
+    const esc = (e) => e.key === 'Escape' && setOpen(false);
+    document.addEventListener('mousedown', away);
+    document.addEventListener('touchstart', away);
+    document.addEventListener('keydown', esc);
+    return () => {
+      document.removeEventListener('mousedown', away);
+      document.removeEventListener('touchstart', away);
+      document.removeEventListener('keydown', esc);
+    };
+  }, [open]);
+
+  const pick = (o) => {
+    onChange(name, o);
+    setOpen(false);
+    ref.current?.querySelector('button')?.focus();
+  };
+
   return (
-    <label className="relative block sm:col-span-2">
-      <span className="block text-[13px] leading-snug text-white/70">
+    <div ref={ref} className="relative sm:col-span-2">
+      <span id={`${name}-label`} className="block text-[13px] leading-snug text-white/70">
         {label}
         {required && <span className="text-accent"> *</span>}
       </span>
-      <span className="relative mt-2 block">
-        <select
+      <div className="relative mt-2">
+        <button
+          type="button"
+          onClick={() => setOpen((o) => !o)}
+          aria-haspopup="listbox"
+          aria-expanded={open}
+          aria-labelledby={`${name}-label`}
+          className={cn(
+            'flex w-full items-center rounded-xl border bg-white/[0.03] px-4 py-3.5 text-left text-[15px] outline-none transition-colors duration-300 focus-visible:border-accent',
+            open ? 'border-accent/60' : 'border-white/15 hover:border-white/30',
+            value ? 'text-white' : 'text-white/45'
+          )}
+        >
+          {value || 'Select an option'}
+          <Icon name="chevronDown" size={16} className={cn('ml-auto shrink-0 text-accent transition-transform duration-300', open && 'rotate-180')} />
+        </button>
+        <input
+          tabIndex={-1}
+          aria-hidden
           name={name}
           required={required}
           value={value}
-          onChange={(e) => onChange(name, e.target.value)}
-          className="peer w-full cursor-pointer appearance-none rounded-xl border border-white/15 bg-white/[0.03] px-4 py-3.5 pr-10 text-[15px] text-white outline-none transition-colors hover:border-white/30 focus:border-accent"
+          onChange={() => {}}
+          onInvalid={(e) => {
+            e.preventDefault();
+            setOpen(true);
+            ref.current?.scrollIntoView({ block: 'center', behavior: 'smooth' });
+          }}
+          className="pointer-events-none absolute bottom-0 left-4 h-px w-px opacity-0"
+        />
+
+        <ul
+          data-lenis-prevent
+          role="listbox"
+          aria-labelledby={`${name}-label`}
+          className={cn(
+            'absolute inset-x-0 top-full z-30 mt-2 max-h-72 origin-top overflow-y-auto overscroll-contain [scrollbar-color:rgba(184,151,90,0.45)_transparent] [scrollbar-width:thin] rounded-2xl border border-white/10 bg-noir-100/95 p-1.5 shadow-[0_24px_60px_-20px_rgba(0,0,0,0.9)] backdrop-blur-xl transition-all duration-300',
+            open ? 'visible translate-y-0 scale-100 opacity-100' : 'invisible -translate-y-2 scale-95 opacity-0'
+          )}
         >
-          <option value="">Select an option</option>
-          {options.map((o) => (
-            <option key={o} value={o}>
-              {o}
-            </option>
-          ))}
-        </select>
-        <Icon name="chevronDown" size={16} className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-accent transition-transform duration-300 peer-focus:rotate-180" />
-      </span>
-    </label>
+          {all.map((o, i) => {
+            const on = o === value;
+            return (
+              <li key={o || 'none'} role="option" aria-selected={on}>
+                <button
+                  type="button"
+                  tabIndex={open ? 0 : -1}
+                  onClick={() => pick(o)}
+                  onKeyDown={(e) => {
+                    if (e.key !== 'ArrowDown' && e.key !== 'ArrowUp') return;
+                    e.preventDefault();
+                    const items = e.currentTarget.closest('ul').querySelectorAll('button');
+                    items[(i + (e.key === 'ArrowDown' ? 1 : -1) + items.length) % items.length].focus();
+                  }}
+                  className={cn(
+                    'flex w-full items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left text-[14px] outline-none transition-colors duration-200',
+                    on ? 'bg-accent/15 text-champagne' : 'hover:bg-white/[0.06] hover:text-white focus-visible:bg-white/[0.06] focus-visible:text-white',
+                    !on && (o ? 'text-white/75' : 'text-white/40')
+                  )}
+                >
+                  {o || 'Select an option'}
+                  {on && <Icon name="check" size={14} className="text-accent" />}
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+    </div>
   );
 }
 
 function StepCard({ number, title, children, delay = 0 }) {
   return (
-    <Reveal variant="up" delay={delay}>
+    <Reveal variant="up" delay={delay} className="relative focus-within:z-20">
       <fieldset className="rounded-3xl border border-white/10 bg-noir-50 p-6 transition-colors duration-500 focus-within:border-accent/40 md:p-9">
         <legend className="sr-only">{title}</legend>
         <div className="mb-7 flex items-center gap-4">
