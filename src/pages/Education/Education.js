@@ -10,7 +10,6 @@ import useInView from '../../components/motion/useInView';
 import useScrollFx from '../../components/motion/useScrollFx';
 import { scrollToElement } from '../../components/motion/SiteMotion';
 import { DIAMOND_SHAPES } from '../../data/categories';
-import ShapeIcon from '../../components/common/ShapeIcon/ShapeIcon';
 import { cn } from '../../utils/helpers';
 
 // Paste the YouTube embed link of "Ultimate Diamond on CNBC" here,
@@ -939,11 +938,13 @@ function ShapesSection() {
                 to={`/shop?shape=${encodeURIComponent(s.name)}`}
                 className="group flex h-full flex-col items-center rounded-2xl border border-white/10 bg-noir-50 px-4 pb-6 pt-8 text-center transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/50 hover:shadow-[0_24px_50px_-24px_rgba(184,151,90,0.55)]"
               >
-                <span className="relative grid h-24 w-24 place-items-center rounded-full bg-black shadow-[inset_0_0_30px_rgba(184,151,90,0.12)]">
+                <span className="relative grid h-28 w-28 place-items-center rounded-full bg-black shadow-[inset_0_0_30px_rgba(184,151,90,0.12)]">
                   <span className="absolute inset-0 rounded-full border border-dashed border-accent/0 transition-colors duration-500 group-hover:animate-spin-slow group-hover:border-accent/50" />
-                  <ShapeIcon
-                    shape={s.name}
-                    className={cn('h-16 w-16 transition-all duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110 group-hover:drop-shadow-[0_0_14px_rgba(230,207,156,0.55)]', inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
+                  {/* Real stone photo (public/img/education/shapes); a band of light crosses it on hover */}
+                  <Stone
+                    src={`/img/education/shapes/${s.name.toLowerCase()}.png`}
+                    alt={`${s.name} cut diamond`}
+                    className={cn('w-20 transition-all duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110', inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
                     style={{ transitionDelay: inView ? `${300 + i * 90}ms` : '0ms' }}
                   />
                 </span>

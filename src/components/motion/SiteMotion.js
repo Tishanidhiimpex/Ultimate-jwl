@@ -241,3 +241,30 @@ export function useMagnetic() {
     };
   }, []);
 }
+
+/* ------------------------------------------------------------------ */
+/* Page transitions between inner pages                                */
+/* ------------------------------------------------------------------ */
+// On every route change (except the home page, which has its own curtain):
+// a thin gold bar sweeps across the top, and the new page eases up and in.
+// The page is not remounted: only a CSS animation is replayed on <main>, so page state is kept.
+export function RouteTransition({ routeKey }) {
+  const first = useRef(true);
+
+  useEffect(() => {
+    if (first.current) {
+      // no transition on the very first load
+      first.current = false;
+      return;
+    }
+    if (routeKey === '/' || reducedMotion()) return;
+    const main = document.querySelector('main');
+    if (!main) return;
+    main.classList.remove('page-enter');
+    void main.offsetWidth; // restart the animation
+    main.classList.add('page-enter');
+  }, [routeKey]);
+
+  if (routeKey === '/') return null;
+  return <div key={routeKey} aria-hidden="true" className="route-bar pointer-events-none fixed left-0 top-0 z-[71] h-[2px] w-full origin-left" />;
+}

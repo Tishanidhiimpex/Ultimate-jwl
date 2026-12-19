@@ -4,7 +4,8 @@ import AnnouncementBar from '../AnnouncementBar/AnnouncementBar';
 import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
 import CompareBar from '../CompareBar/CompareBar';
-import { CursorFollower, PageCurtain, scrollToTop, useAutoReveal, useMagnetic, useSmoothScroll } from '../../motion/SiteMotion';
+import ScrollProgress from '../../motion/ScrollProgress';
+import { CursorFollower, PageCurtain, RouteTransition, scrollToTop, useAutoReveal, useMagnetic, useSmoothScroll } from '../../motion/SiteMotion';
 
 export default function Layout() {
   const { pathname } = useLocation();
@@ -24,6 +25,10 @@ export default function Layout() {
     <>
       {/* Brand intro curtain: only when the home page opens, not on every page change */}
       {pathname === '/' && <PageCurtain routeKey={pathname} />}
+      {/* Every other page: gold loading bar sweeps across and the new page eases in */}
+      <RouteTransition routeKey={pathname} />
+      {/* Thin gold bar showing how far down the page you are (every page) */}
+      <ScrollProgress />
       <CursorFollower />
       <AnnouncementBar />
       <Header />

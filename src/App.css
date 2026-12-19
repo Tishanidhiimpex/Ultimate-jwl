@@ -452,3 +452,43 @@ html.lenis, html.lenis body { height: auto; }
 .journal-curtain { animation: journal-curtain 1.3s cubic-bezier(0.77, 0, 0.18, 1) both; }
 @keyframes journal-curtain { from { clip-path: inset(100% 0 0 0); } to { clip-path: inset(0 0 0 0); } }
 @media (prefers-reduced-motion: reduce) { .journal-curtain { animation: none; } }
+
+/* ---- Page transitions (RouteTransition in components/motion/SiteMotion.js) ---- */
+/* The new page eases up and in. 'backwards' fill: nothing stays on <main> afterwards,
+   so fixed and sticky elements inside the page behave normally once it has played. */
+@keyframes page-enter {
+  from { opacity: 0; transform: translate3d(0, 18px, 0); filter: blur(4px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+main.page-enter { animation: page-enter 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) backwards; }
+
+/* Gold loading bar that sweeps across the top on each page change, then fades */
+@keyframes route-bar {
+  0% { transform: scaleX(0); opacity: 1; }
+  60% { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 0; }
+}
+.route-bar {
+  background: linear-gradient(90deg, #9c7c43, #e6cf9c, #b8975a);
+  box-shadow: 0 0 12px rgba(230, 207, 156, 0.8);
+  animation: route-bar 0.9s cubic-bezier(0.65, 0, 0.35, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  main.page-enter, .route-bar { animation: none; }
+  .route-bar { display: none; }
+}
+
+/* ---- Home page delights (components/motion/HomeDelights.js) ---- */
+/* Section divider diamond bobs gently once drawn */
+@keyframes gem-bob { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-4px); } }
+.gem-divider-bob { animation: gem-bob 3s ease-in-out 1.4s infinite; }
+
+/* Floating "Book a visit" pill: calendar wiggles now and then, arrow nudges forward */
+@keyframes pill-wiggle { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-14deg); } 90% { transform: rotate(12deg); } 95% { transform: rotate(-6deg); } }
+@keyframes pill-nudge { 0%, 100% { transform: translateX(0); } 50% { transform: translateX(4px); } }
+.pill-wiggle { animation: pill-wiggle 3.2s ease-in-out infinite; }
+.pill-nudge { animation: pill-nudge 1.2s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .gem-divider-bob, .pill-wiggle, .pill-nudge { animation: none; }
+}
