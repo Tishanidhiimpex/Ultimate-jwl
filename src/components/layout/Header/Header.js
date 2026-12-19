@@ -338,25 +338,31 @@ export default function Header() {
         <div
           className={cn(
             'absolute inset-x-0 top-full overflow-hidden border-b border-white/10 bg-noir-50/95 backdrop-blur-xl transition-all duration-500',
-            searchOpen ? 'visible max-h-60 opacity-100' : 'invisible max-h-0 opacity-0'
+            searchOpen ? 'visible max-h-32 opacity-100' : 'invisible max-h-0 opacity-0'
           )}
         >
           <form
             onSubmit={handleSearch}
             role="search"
-            className={cn('container flex items-center gap-4 py-8 transition-all duration-500', searchOpen ? 'translate-y-0' : '-translate-y-4')}
+            className={cn('container py-4 transition-all duration-500', searchOpen ? 'translate-y-0' : '-translate-y-3')}
           >
-            <Icon name="search" size={26} className="text-accent" />
-            <input
-              ref={searchRef}
-              type="search"
-              placeholder="Search rings, necklaces, earrings..."
-              aria-label="Search products"
-              className="w-full bg-transparent font-heading text-2xl font-light text-white outline-none placeholder:text-white/30 sm:text-3xl"
-            />
-            <button type="submit" className="label-caps shrink-0 border-b border-white/40 pb-0.5 text-white hover:border-accent hover:text-champagne">
-              Search
-            </button>
+            {/* Slim pill, centred, like the search field on the shop page */}
+            <div className="mx-auto flex h-12 max-w-2xl items-center gap-3 rounded-full border border-white/15 bg-white/[0.04] pl-5 pr-1.5 transition-colors focus-within:border-accent/60">
+              <Icon name="search" size={17} className="shrink-0 text-accent" />
+              <input
+                ref={searchRef}
+                type="search"
+                placeholder="Search rings, necklaces, earrings..."
+                aria-label="Search products"
+                className="h-full w-full min-w-0 bg-transparent text-[15px] text-white outline-none placeholder:text-white/35"
+              />
+              <button
+                type="submit"
+                className="h-9 shrink-0 rounded-full bg-accent px-5 text-[11px] font-semibold uppercase tracking-[0.18em] text-noir transition-colors hover:bg-champagne"
+              >
+                Search
+              </button>
+            </div>
           </form>
         </div>
       </header>
