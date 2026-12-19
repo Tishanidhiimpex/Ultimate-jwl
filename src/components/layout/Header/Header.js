@@ -17,16 +17,17 @@ function CountBadge({ value }) {
   );
 }
 
-function Logo() {
+function Logo({ compact }) {
+  // Brand logo (white artwork on transparent, made for the dark header)
   return (
-    <Link to="/" className="group flex animate-fade-down flex-col leading-none" aria-label={`${SITE.name} home`}>
-      <span className="whitespace-nowrap font-heading text-[22px] font-medium uppercase tracking-[0.12em] text-white transition-colors duration-500 group-hover:text-champagne sm:text-[24px] 2xl:text-[28px] 2xl:tracking-[0.14em]">
-        {SITE.name}
-      </span>
-      <span className="mt-1 flex items-center gap-2 whitespace-nowrap text-[8px] uppercase tracking-[0.38em] text-accent 2xl:text-[9px] 2xl:tracking-[0.42em]">
-        <span className="h-px w-0 bg-accent transition-all duration-500 group-hover:w-4" />
-        {SITE.tagline}
-      </span>
+    <Link to="/" className="group flex shrink-0 animate-fade-down items-center" aria-label={`${SITE.name} home`}>
+      <img
+        src="/img/site/logo.png"
+        alt="Ultimate Diamond, New York, since 1959"
+        width="640"
+        height="480"
+        className={cn('w-auto transition-all duration-500 ease-out group-hover:scale-[1.04]', compact ? 'h-[54px] sm:h-[58px]' : 'h-[62px] sm:h-[70px] 2xl:h-[74px]')}
+      />
     </Link>
   );
 }
@@ -258,7 +259,7 @@ export default function Header() {
         )}
       >
         <div className={cn('container flex items-center justify-between gap-4 transition-[height] duration-500 2xl:gap-6', scrolled ? 'h-[68px]' : 'h-20')}>
-          <Logo />
+          <Logo compact={scrolled} />
 
           {/* Desktop navigation */}
           <nav ref={navRef} aria-label="Main" className="hidden h-full xl:block">
