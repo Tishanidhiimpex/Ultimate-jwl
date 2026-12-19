@@ -75,7 +75,7 @@ function Promises() {
           {PROMISES.map((item, i) => (
             <article
               key={item.title}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-noir-50 transition-all duration-500 hover:-translate-y-1 hover:border-accent/40 hover:shadow-soft"
+              className="group flex flex-col overflow-hidden rounded-2xl border border-white/[0.06] bg-noir-50 transition-all duration-500 hover:-translate-y-1 hover:border-accent/40 hover:shadow-deep"
             >
               {/* Badge sits outside the cropped photo box so it is never cut */}
               <div className="relative">

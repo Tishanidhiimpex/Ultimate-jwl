@@ -120,7 +120,7 @@ function AuthForm() {
   return (
     <section className="bg-noir-100 py-10 lg:py-16">
       <div className="container">
-        <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl bg-noir-50 shadow-soft lg:grid-cols-2">
+        <div className="mx-auto grid max-w-5xl overflow-hidden rounded-3xl bg-noir-50 shadow-deep lg:grid-cols-2">
           {/* Image side */}
           <div className="relative hidden min-h-[560px] lg:block">
             <img src={SIDE_IMAGE} alt="" className="absolute inset-0 h-full w-full object-cover" />

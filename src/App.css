@@ -388,3 +388,62 @@ html.lenis, html.lenis body { height: auto; }
 @media (prefers-reduced-motion: reduce) {
   .group:hover .stone-glint { animation: none; }
 }
+
+/* Education hero: the stone fades in from a soft blur while settling to size */
+@keyframes hero-stone-in {
+  from { opacity: 0; filter: blur(14px); transform: scale(1.5); }
+  to { opacity: 1; filter: blur(0); transform: scale(1.35); }
+}
+.hero-iris > img { animation: hero-stone-in 1.8s cubic-bezier(0.2, 0.7, 0.2, 1) 0.3s both; }
+@media (prefers-reduced-motion: reduce) {
+  .hero-iris > img { animation: none; }
+}
+
+/* ---- Education page ---- */
+/* Band of light that sweeps across a stone on hover (clipped to the stone by a mask, see <Stone>) */
+.stone-shine {
+  background: linear-gradient(110deg, transparent 38%, rgba(255, 255, 255, 0.65) 50%, transparent 62%);
+  background-size: 250% 100%;
+  background-position: 160% 0;
+  mix-blend-mode: soft-light;
+  transition: background-position 1.1s cubic-bezier(0.65, 0, 0.35, 1);
+}
+.group:hover .stone-shine { background-position: -60% 0; }
+
+/* Fluorescence: stones look white until the row comes into view, then turn blue one by one */
+.uv-row img { transition-delay: var(--charge-delay, 0ms); }
+.uv-row[data-charged='no'] img { filter: grayscale(1) brightness(1.12); }
+@keyframes uv-ring {
+  0% { opacity: 0.9; transform: scale(0.9); }
+  100% { opacity: 0; transform: scale(1.35); }
+}
+.uv-ring { animation: uv-ring 1.2s ease-out both; }
+
+
+@media (prefers-reduced-motion: reduce) {
+  .stone-shine { transition: none; }
+  .uv-row[data-charged='no'] img { filter: none; }
+  .uv-ring { animation: none; opacity: 0; }
+}
+
+/* Checkout: a field with an error gives a short shake */
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-5px); }
+  40%, 80% { transform: translateX(5px); }
+}
+.animate-shake { animation: shake 0.45s ease-in-out; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-shake { animation: none; }
+}
+
+/* Wishlist: the heart beats softly */
+@keyframes heartbeat {
+  0%, 40%, 100% { transform: scale(1); }
+  15% { transform: scale(1.22); }
+  28% { transform: scale(0.96); }
+}
+.animate-heartbeat { animation: heartbeat 1.8s ease-in-out infinite; transform-origin: center; }
+@media (prefers-reduced-motion: reduce) {
+  .animate-heartbeat { animation: none; }
+}

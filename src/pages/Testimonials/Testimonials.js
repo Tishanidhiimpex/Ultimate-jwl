@@ -110,7 +110,7 @@ export function TestimonialsHero() {
 
           {/* floating rating badge */}
           <Reveal variant="scale" delay={1300} className="absolute -left-2 top-8 sm:-left-8">
-            <div className="rounded-2xl border border-white/10 bg-noir/80 px-5 py-4 shadow-soft backdrop-blur-xl">
+            <div className="rounded-2xl border border-white/10 bg-noir/80 px-5 py-4 shadow-deep backdrop-blur-xl">
               <p className="font-heading text-[34px] leading-none text-champagne">5.0</p>
               <div className="mt-2">
                 <Stars show delay={1500} />

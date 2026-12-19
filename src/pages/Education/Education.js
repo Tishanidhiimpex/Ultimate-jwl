@@ -11,12 +11,15 @@ import useScrollFx from '../../components/motion/useScrollFx';
 import { scrollToElement } from '../../components/motion/SiteMotion';
 import { DIAMOND_SHAPES } from '../../data/categories';
 import ShapeIcon from '../../components/common/ShapeIcon/ShapeIcon';
-import { cn, jewelryImage } from '../../utils/helpers';
+import { cn } from '../../utils/helpers';
 
 // Paste the YouTube embed link of "Ultimate Diamond on CNBC" here,
 // e.g. 'https://www.youtube.com/embed/VIDEO_ID'. Until then the play button is hidden.
-const VIDEO_URL = '';
-const VIDEO_POSTER = jewelryImage('1605100804763-247f67b3557e', 1600, 900);
+const VIDEO_URL = 'https://www.youtube.com/embed/zjONIGBNZOI';
+// The video's own YouTube thumbnail
+const VIDEO_POSTER = 'https://img.youtube.com/vi/zjONIGBNZOI/maxresdefault.jpg';
+// Silent looping preview of the same video, shown behind the title until someone presses play
+const VIDEO_PREVIEW = 'https://www.youtube-nocookie.com/embed/zjONIGBNZOI?autoplay=1&mute=1&loop=1&playlist=zjONIGBNZOI&controls=0&modestbranding=1&playsinline=1&rel=0&disablekb=1&iv_load_policy=3';
 
 // ---------------------------------------------------------------------------
 // Diamond drawings (our own SVG illustrations)
@@ -160,12 +163,13 @@ const EDU_SHAPES = ['Round', 'Oval', 'Marquise', 'Princess', 'Radiant', 'Cushion
   DIAMOND_SHAPES.find((s) => s.name === name)
 );
 
+// One image per stone (transparent PNGs in public/img/education), from none to very strong
 const FLUORESCENCE = [
-  { label: 'None', glow: 0 },
-  { label: 'Faint', glow: 0.25 },
-  { label: 'Medium', glow: 0.45 },
-  { label: 'Strong', glow: 0.65 },
-  { label: 'Very Strong', glow: 0.85 },
+  { label: 'None', img: '/img/education/fluorescence-none.png' },
+  { label: 'Faint', img: '/img/education/fluorescence-faint.png' },
+  { label: 'Medium', img: '/img/education/fluorescence-medium.png' },
+  { label: 'Strong', img: '/img/education/fluorescence-strong.png' },
+  { label: 'Very Strong', img: '/img/education/fluorescence-very-strong.png' },
 ];
 
 const REPORT_POINTS = [
@@ -216,11 +220,12 @@ const TONES = [
   { key: 'milky', label: 'Milky', tint: '#eef1f4', edge: '#b9bec4', haze: 0.38, text: 'Milky makes it look cloudy' },
 ];
 
+// Real stone photos (transparent PNGs in public/img/education)
 const COMPARE = [
-  { title: 'J- Color Diamond, Brown Tint', tint: '#d9c4a0', edge: '#7d6a4f', haze: 0 },
-  { title: 'J- Color Diamond, No BGM', tint: '#f3ecd2', edge: '#a9a388', haze: 0 },
-  { title: 'F- Color Diamond, Milky Effect', tint: '#f2f4f6', edge: '#c4c8cc', haze: 0.35 },
-  { title: 'F- Color Diamond, No BGM', tint: '#f7f9fc', edge: '#99a2ac', haze: 0 },
+  { title: 'J- Color Diamond, Brown Tint', img: '/img/education/bgm-j-brown-tint.png' },
+  { title: 'J- Color Diamond, No BGM', img: '/img/education/bgm-j-no-bgm.png' },
+  { title: 'F- Color Diamond, Milky Effect', img: '/img/education/bgm-f-milky.png' },
+  { title: 'F- Color Diamond, No BGM', img: '/img/education/bgm-f-no-bgm.png' },
 ];
 
 // ---------------------------------------------------------------------------
@@ -260,6 +265,34 @@ function GlowCard({ className, children }) {
   );
 }
 
+// A stone photo with a band of light that sweeps across it on hover, clipped to the stone's own
+// shape (the photo is its own mask), so the shine never spills onto the page.
+function Stone({ src, alt, className, imgClassName, style }) {
+  const mask = { WebkitMaskImage: `url("${src}")`, maskImage: `url("${src}")`, WebkitMaskSize: '100% 100%', maskSize: '100% 100%' };
+  return (
+    <div className={cn('relative', className)} style={style}>
+      <img src={src} alt={alt} loading="lazy" className={cn('block w-full', imgClassName)} />
+      <span aria-hidden="true" className="stone-shine pointer-events-none absolute inset-0" style={mask} />
+    </div>
+  );
+}
+
+// 3D tilt toward the cursor with a moving glare (for the sample report)
+const reportTilt = (e) => {
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  const x = (e.clientX - r.left) / r.width;
+  const y = (e.clientY - r.top) / r.height;
+  el.style.setProperty('--ry', `${(x - 0.5) * 10}deg`);
+  el.style.setProperty('--rx', `${(0.5 - y) * 8}deg`);
+  el.style.setProperty('--gx', `${x * 100}%`);
+  el.style.setProperty('--gy', `${y * 100}%`);
+};
+const reportTiltReset = (e) => {
+  e.currentTarget.style.setProperty('--ry', '0deg');
+  e.currentTarget.style.setProperty('--rx', '0deg');
+};
+
 function SectionTitle({ numeral, title, children, id }) {
   return (
     <div id={id} className="scroll-mt-40 text-center">
@@ -281,104 +314,220 @@ function SectionTitle({ numeral, title, children, id }) {
 // ---------------------------------------------------------------------------
 // Sections
 // ---------------------------------------------------------------------------
+// Hero photo: our 5.13 ct cushion brilliant hidden halo ring, shot on black
+const HERO_STONE = '/img/products/RG14WHHBECU500RDPNS/1.webp';
+// Fades the photo's edges into the page so it has no visible frame
+const HERO_MASK = 'radial-gradient(ellipse 50% 50% at 50% 50%, #000 58%, transparent 100%)';
+
+// The 4Cs with the range each one is graded on
+const HERO_CS = [
+  { id: 'color', label: 'Color', range: 'D to Z' },
+  { id: 'cut', label: 'Cut', range: 'Excellent to Poor' },
+  { id: 'clarity', label: 'Clarity', range: 'FL to I3' },
+  { id: 'carat', label: 'Carat', range: '1 ct = 200 mg' },
+];
+
+// Editorial hero: words on the left, the stone on the right fading into black,
+// and the 4Cs as a quiet row along the bottom (each one jumps to its section).
+// Cursor position across the hero, -0.5..0.5, for the stone's tilt
+const heroTilt = (e) => {
+  const r = e.currentTarget.getBoundingClientRect();
+  e.currentTarget.style.setProperty('--nx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+  e.currentTarget.style.setProperty('--ny', ((e.clientY - r.top) / r.height - 0.5).toFixed(3));
+};
+const heroTiltReset = (e) => {
+  e.currentTarget.style.setProperty('--nx', '0');
+  e.currentTarget.style.setProperty('--ny', '0');
+};
+
 function Hero() {
-  // Scroll parallax: as the hero leaves, the framed title sinks, shrinks a little and fades
+  // Scroll parallax: the photo drifts slower than the page, the words fade out
   const ref = useScrollFx((el, rect) => {
     el.style.setProperty('--hp', Math.min(1, Math.max(0, -rect.top / rect.height)).toFixed(3));
   });
 
   return (
-    <section ref={ref} onMouseMove={trackSpot} className="relative flex min-h-[78vh] items-center justify-center overflow-hidden bg-black py-28">
-      {/* Smoky, slowly moving light */}
-      <div className="pointer-events-none absolute inset-0">
-        <div className="smoke absolute -left-[10%] top-[5%] h-[70%] w-[60%] rounded-full bg-white/10 blur-[110px]" />
-        <div className="smoke absolute right-[-10%] top-[20%] h-[80%] w-[50%] rounded-full bg-accent/25 blur-[130px]" style={{ animationDelay: '-6s' }} />
-        <div className="smoke absolute bottom-[-20%] left-[25%] h-[60%] w-[55%] rounded-full bg-[#8a2b10]/30 blur-[140px]" style={{ animationDelay: '-12s' }} />
-      </div>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_50%_50%,transparent_30%,rgba(0,0,0,0.75)_80%)]" />
-      {/* Gold light that follows the cursor */}
-      <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: spotlight(0.14, 520) }} />
+    <section ref={ref} onMouseMove={heroTilt} onMouseLeave={heroTiltReset} className="relative overflow-hidden bg-black">
 
       <div
-        className="relative mx-6 w-full max-w-3xl will-change-transform"
-        style={{
-          transform: 'translate3d(0, calc(var(--hp, 0) * 140px), 0) scale(calc(1 - var(--hp, 0) * 0.08))',
-          opacity: 'calc(1 - var(--hp, 0) * 1.3)',
-        }}
+        className="container relative flex min-h-[calc(100vh-170px)] flex-col justify-center pb-10 pt-12 lg:pt-14"
+        style={{ opacity: 'calc(1 - var(--hp, 0) * 1.4)' }}
       >
-        {/* Glints twinkling on the corners of the frame */}
-        <Sparkles
-          always
-          spots={[
-            { x: -2, y: -4, size: 22, delay: 1400 },
-            { x: 101, y: 12, size: 14, delay: 2200 },
-            { x: 96, y: 104, size: 18, delay: 3000 },
-            { x: 6, y: 92, size: 12, delay: 3800 },
-          ]}
-        />
-        {/* Three offset frames draw themselves in */}
-        {[0, 1, 2].map((i) => (
-          <span
-            key={i}
-            className="frame-draw pointer-events-none absolute border border-white/40"
-            style={{ inset: `${-20 + i * 20}px ${20 - i * 20}px ${20 - i * 20}px ${-20 + i * 20}px`, animationDelay: `${300 + i * 250}ms` }}
-          />
-        ))}
-        <div className="relative px-8 py-20 text-center md:py-24">
-          <Reveal variant="fade" delay={900} className="text-[13px] uppercase tracking-[0.4em] text-white/80">
-            Ultimate Guide
-          </Reveal>
-          <SplitText as="h1" delay={1100} className="mt-6 text-[clamp(46px,7vw,96px)] font-light leading-[1]" parts={['Diamond ', { t: 'Education', c: 'italic text-gold-shimmer' }]} />
+        <div className="grid items-center gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-4">
+          {/* Words */}
+          <div className="order-2 lg:order-1">
+            <Reveal variant="fade" className="flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide4 text-accent">
+              <span className="h-px w-10 origin-left animate-line-grow bg-accent" />
+              The Ultimate Guide
+            </Reveal>
+            <SplitText
+              as="h1"
+              delay={200}
+              className="mt-5 text-[clamp(48px,5.8vw,88px)] font-light leading-[0.95]"
+              parts={['Diamond ', { br: true }, { t: 'Education', c: 'italic text-gold-shimmer' }]}
+            />
+            <Reveal as="p" variant="blur" delay={600} className="mt-6 max-w-md text-[17px] leading-relaxed text-white/70">
+              What we have learned at the counter on 47th Street since 1959, in plain words. Start with the 4Cs, then see what a grading
+              report does not tell you.
+            </Reveal>
+            <Reveal variant="up" delay={800}>
+              <LuxeButton onClick={() => scrollToElement(document.getElementById('sec-color'), -70)} className="mt-8">
+                Start with the 4Cs
+              </LuxeButton>
+            </Reveal>
+          </div>
+
+          {/* Stone: whole ring in view, edges dissolve into the black (no box) */}
+          {/* Opens like a camera iris, then turns gently toward the cursor */}
+          <div className="order-1 [perspective:1200px] lg:order-2">
+            <div
+              className="hero-iris relative mx-auto aspect-square w-full max-w-[420px] transition-transform duration-700 ease-out lg:-my-10 lg:max-w-[620px]"
+              style={{
+                transform:
+                  'translate3d(calc(var(--nx, 0) * 14px), calc(var(--hp, 0) * -60px + var(--ny, 0) * 14px), 0) rotateY(calc(var(--nx, 0) * 7deg)) rotateX(calc(var(--ny, 0) * -7deg))',
+                WebkitMaskImage: HERO_MASK,
+                maskImage: HERO_MASK,
+              }}
+            >
+              <img
+                src={HERO_STONE}
+                alt="Round brilliant diamond solitaire"
+                className="h-full w-full origin-[50%_45%] scale-[1.35] object-cover object-[50%_58%]"
+              />
+              <Sparkles
+                always
+                spots={[
+                  { x: 44, y: 30, size: 24, delay: 0 },
+                  { x: 58, y: 44, size: 16, delay: 900 },
+                  { x: 48, y: 56, size: 20, delay: 1800 },
+                ]}
+              />
+            </div>
+          </div>
         </div>
+
+        {/* The 4Cs row */}
+        <Reveal variant="up" delay={1000} className="mt-12 lg:mt-14">
+          {/* Frosted strip so the photo never shows through the words */}
+          <ul className="grid grid-cols-2 overflow-hidden rounded-2xl border border-white/10 bg-black/70 backdrop-blur-md md:grid-cols-4">
+            {HERO_CS.map((c, i) => (
+              <li key={c.id} className={cn('border-white/10', i % 2 === 1 && 'border-l', i > 1 && 'border-t md:border-t-0', i > 0 && 'md:border-l')}>
+                <button
+                  onClick={() => scrollToElement(document.getElementById(`sec-${c.id}`), -70)}
+                  className="group/c relative block w-full px-6 py-5 text-left transition-colors duration-500 hover:bg-white/[0.03]"
+                >
+                  {/* gold line slides along the top on hover */}
+                  <span className="absolute inset-x-0 top-0 h-px origin-left scale-x-0 bg-accent transition-transform duration-500 group-hover/c:scale-x-100" />
+                  <span className="text-[10px] tracking-[0.25em] text-accent">0{i + 1}</span>
+                  <span className="mt-2 flex items-center justify-between font-heading text-[26px] font-light text-white">
+                    {c.label}
+                    <Icon name="arrowRight" size={16} className="-translate-x-2 text-accent opacity-0 transition-all duration-500 group-hover/c:translate-x-0 group-hover/c:opacity-100" />
+                  </span>
+                  <span className="mt-1 block text-[12px] uppercase tracking-[0.18em] text-white/45">{c.range}</span>
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Reveal>
       </div>
     </section>
   );
 }
 
+// Cinematic feature: as it scrolls into view the frame opens from a rounded card to full width,
+// the photo zooms out to rest and the title rises. Scroll-linked, so it follows the reader's pace.
+// Until VIDEO_URL is filled in there is no play button, only a quiet "coming soon" note.
 function CnbcVideo() {
   const [playing, setPlaying] = useState(false);
+  const reduceMotion = typeof window !== 'undefined' && window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+  const ref = useScrollFx((el, rect, vh) => {
+    // 0 when the top enters the screen, 1 when the section is centred
+    const p = Math.min(1, Math.max(0, (vh - rect.top) / (vh * 0.75)));
+    el.style.setProperty('--cp', p.toFixed(3));
+  });
+
   return (
-    <section className="py-16 lg:py-24">
-      <div className="container">
-        <Reveal variant="scale" duration={1200}>
-          <div className="group relative mx-auto aspect-video max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-black">
-            {playing && VIDEO_URL ? (
-              <iframe
-                title="Ultimate Diamond on CNBC"
-                src={`${VIDEO_URL}${VIDEO_URL.includes('?') ? '&' : '?'}autoplay=1`}
-                allow="autoplay; encrypted-media; picture-in-picture"
-                allowFullScreen
-                className="absolute inset-0 h-full w-full"
-              />
-            ) : (
-              <>
-                <img src={VIDEO_POSTER} alt="" className="absolute inset-0 h-full w-full object-cover opacity-70 transition-transform duration-[1400ms] group-hover:scale-105" />
-                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/30 to-black/40" />
-                <div className="absolute left-6 top-6 flex items-center gap-3 md:left-8 md:top-8">
-                  <span className="grid h-10 w-10 place-items-center rounded-full bg-accent text-noir">
-                    <Icon name="diamond" size={18} />
+    <section ref={ref} className="py-10 lg:py-14">
+      <div
+        className="relative mx-auto aspect-[4/5] w-full max-w-[1600px] overflow-hidden bg-black sm:aspect-[21/9]"
+        style={{
+          clipPath: 'inset(calc((1 - var(--cp, 1)) * 8%) calc((1 - var(--cp, 1)) * 16%) round calc(28px - var(--cp, 1) * 12px))',
+        }}
+      >
+        {playing ? (
+          <iframe
+            title="Ultimate Diamond on CNBC"
+            src={`${VIDEO_URL}${VIDEO_URL.includes('?') ? '&' : '?'}autoplay=1&rel=0&modestbranding=1`}
+            allow="autoplay; encrypted-media; picture-in-picture"
+            allowFullScreen
+            className="absolute inset-0 h-full w-full"
+          />
+        ) : (
+          <>
+            <img
+              src={VIDEO_POSTER}
+              alt=""
+              className="absolute inset-0 h-full w-full object-cover"
+              style={{ transform: 'scale(calc(1.3 - var(--cp, 1) * 0.3))' }}
+            />
+            {/* Muted preview plays over the poster (sized to cover the frame, not clickable) */}
+            {!reduceMotion && (
+              <div className="pointer-events-none absolute inset-0 overflow-hidden" style={{ transform: 'scale(calc(1.3 - var(--cp, 1) * 0.3))' }}>
+                <iframe
+                  title="Ultimate Diamond on CNBC (preview)"
+                  src={VIDEO_PREVIEW}
+                  allow="autoplay; encrypted-media"
+                  tabIndex={-1}
+                  aria-hidden="true"
+                  className="absolute left-1/2 top-1/2 aspect-video h-full -translate-x-1/2 -translate-y-1/2 scale-[1.15] sm:h-auto sm:w-full"
+                />
+              </div>
+            )}
+            {/* Cinematic grade: dark edges, deep bottom for the title */}
+            <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,transparent_35%,rgba(0,0,0,0.75)_100%)]" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent" />
+
+            <div
+              className="container absolute inset-x-0 bottom-0 pb-10 md:pb-14"
+              style={{
+                opacity: 'calc((var(--cp, 1) - 0.45) * 2.2)',
+                transform: 'translate3d(0, calc((1 - var(--cp, 1)) * 60px), 0)',
+              }}
+            >
+              <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+                <div>
+                  <span className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide4 text-accent">
+                    <span className="h-px w-10 bg-accent" />
+                    As seen on CNBC
                   </span>
-                  <span>
-                    <span className="block font-heading text-[22px] leading-none text-white">Ultimate Diamond on CNBC</span>
-                    <span className="mt-1 block text-[11px] uppercase tracking-[0.25em] text-white/55">Ultimate Diamond</span>
-                  </span>
+                  <h2 className="mt-4 font-heading text-[clamp(34px,4.6vw,68px)] font-light leading-[1.02] text-white">
+                    Ultimate Diamond <span className="italic text-gold-shimmer">on CNBC</span>
+                  </h2>
                 </div>
-                {VIDEO_URL && (
+
+                {VIDEO_URL ? (
                   <button
                     onClick={() => setPlaying(true)}
-                    aria-label="Play video"
-                    className="absolute left-1/2 top-1/2 grid h-24 w-24 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-accent text-noir transition-transform duration-500 hover:scale-110"
+                    className="group/play inline-flex items-center gap-4 self-start text-[12px] font-semibold uppercase tracking-[0.22em] text-white md:self-end"
                   >
-                    <span className="absolute inset-0 animate-ping rounded-full bg-accent/40" />
-                    <svg viewBox="0 0 24 24" className="relative ml-1 h-8 w-8 fill-current" aria-hidden="true">
-                      <path d="M7 4v16l13-8z" />
-                    </svg>
+                    <span className="relative grid h-16 w-16 place-items-center rounded-full border border-white/40 transition-all duration-500 group-hover/play:scale-110 group-hover/play:border-accent group-hover/play:bg-accent group-hover/play:text-noir">
+                      <span className="absolute inset-0 animate-ping rounded-full border border-accent/50 motion-reduce:animate-none" />
+                      <svg viewBox="0 0 24 24" className="ml-1 h-5 w-5 fill-current" aria-hidden="true">
+                        <path d="M7 4v16l13-8z" />
+                      </svg>
+                    </span>
+                    Watch the feature
                   </button>
+                ) : (
+                  <span className="inline-flex items-center gap-2 self-start rounded-full border border-white/20 bg-black/40 px-4 py-2 text-[11px] uppercase tracking-[0.2em] text-white/70 backdrop-blur md:self-end">
+                    <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-accent motion-reduce:animate-none" />
+                    Video coming soon
+                  </span>
                 )}
-              </>
-            )}
-          </div>
-        </Reveal>
+              </div>
+            </div>
+          </>
+        )}
       </div>
     </section>
   );
@@ -812,11 +961,10 @@ function ShapesSection() {
 }
 
 function FluorescenceSection() {
-  const [uv, setUv] = useState(false);
+  // Stones start in plain light (white) and "charge" with UV one after another when the row comes into view
+  const [uvRef, charged] = useInView({ threshold: 0.4 });
   return (
     <section className="relative overflow-hidden py-24">
-      {/* the whole section turns "blacklight" blue when UV is on */}
-      <div className={cn('pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_50%_60%,rgba(60,80,255,0.28),transparent_65%)] transition-opacity duration-700', uv ? 'opacity-100' : 'opacity-0')} />
       <div className="container relative">
         <SectionTitle title="All About 4Cs">
           <p>
@@ -827,37 +975,28 @@ function FluorescenceSection() {
 
         <div className="mt-20 text-center">
           <SplitText as="h3" className="text-[clamp(32px,3.4vw,46px)] font-light" parts={[{ t: 'Fluorescence', c: 'italic text-gold-shimmer' }]} />
-          <button
-            onClick={() => setUv((v) => !v)}
-            aria-pressed={uv}
-            className={cn(
-              'mx-auto mt-6 flex items-center gap-3 rounded-full border px-6 py-3 text-[12px] font-semibold uppercase tracking-[0.2em] transition-all duration-500',
-              uv ? 'border-[#6f7dff] bg-[#3b47d6]/30 text-[#c9d0ff] shadow-[0_0_30px_rgba(90,110,255,0.6)]' : 'border-white/25 text-white/80 hover:border-accent hover:text-champagne'
-            )}
-          >
-            <span className={cn('relative h-5 w-9 rounded-full transition-colors', uv ? 'bg-[#6f7dff]' : 'bg-white/20')}>
-              <span className={cn('absolute top-0.5 h-4 w-4 rounded-full bg-white transition-all', uv ? 'left-[18px]' : 'left-0.5')} />
-            </span>
-            {uv ? 'UV light on' : 'Turn on UV light'}
-          </button>
         </div>
 
-        <ul className="mx-auto mt-14 flex max-w-4xl flex-wrap justify-center gap-x-10 gap-y-12">
+        {/* Five stones, one image each, from none to very strong */}
+        <ul ref={uvRef} data-charged={charged ? 'yes' : 'no'} className="uv-row mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-x-6 gap-y-12 sm:grid-cols-3 lg:grid-cols-5">
           {FLUORESCENCE.map((f, i) => (
-            <Reveal as="li" key={f.label} variant="up" delay={i * 100} className="w-32 text-center sm:w-40">
-              <div className="relative">
-                <div
-                  className="absolute inset-0 rounded-full blur-2xl transition-opacity duration-700"
-                  style={{ background: 'rgb(80,110,255)', opacity: uv ? f.glow : 0 }}
+            <Reveal as="li" key={f.label} variant="up" delay={i * 110} className={cn('group text-center', i === 4 && 'col-span-2 sm:col-span-1')}>
+              <div className="relative mx-auto w-32 sm:w-36 lg:w-40">
+                <Stone
+                  src={f.img}
+                  alt={`${f.label} fluorescence`}
+                  className="transition-transform duration-700 ease-out group-hover:-translate-y-1.5 group-hover:rotate-6 group-hover:scale-105"
+                  imgClassName="transition-[filter] duration-1000 ease-out"
+                  style={{ '--charge-delay': `${400 + i * 280}ms` }}
                 />
-                <BrilliantTop
-                  id={`fl${i}`}
-                  tint={uv ? mix('f4f8ff', '6f86ff', f.glow) : '#eef2f7'}
-                  edge={uv ? mix('9aa3ad', '2f3fbf', f.glow) : '#9aa3ad'}
-                  className="relative w-full"
+                {/* UV pulse ring as each stone charges */}
+                <span
+                  aria-hidden="true"
+                  className={cn('pointer-events-none absolute inset-[6%] rounded-full border border-[#7f93ff]/60', charged && i > 0 ? 'uv-ring' : 'opacity-0')}
+                  style={{ animationDelay: `${400 + i * 280}ms` }}
                 />
               </div>
-              <p className="mt-5 text-[14px] uppercase tracking-[0.2em] text-white/80">{f.label}</p>
+              <p className="mt-5 text-[13px] uppercase tracking-[0.22em] text-white/80 transition-colors duration-300 group-hover:text-champagne">{f.label}</p>
             </Reveal>
           ))}
         </ul>
@@ -895,7 +1034,16 @@ function CertificatesSection() {
         <div className="mx-auto mt-14 grid max-w-6xl gap-10 lg:grid-cols-[1.25fr_1fr]">
           {/* Illustrated sample report */}
           <Reveal variant="scale" duration={1200}>
-            <div className="rounded-2xl border border-accent/30 bg-[#f4ecdb] p-5 text-[#2b2416] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] sm:p-7">
+            <div
+              onMouseMove={reportTilt}
+              onMouseLeave={reportTiltReset}
+              className="group/report relative rounded-2xl border border-accent/30 bg-[#f4ecdb] p-5 text-[#2b2416] shadow-[0_40px_80px_-30px_rgba(0,0,0,0.9)] transition-transform duration-300 ease-out [transform:perspective(1400px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))] sm:p-7"
+            >
+              <span
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 rounded-2xl opacity-0 mix-blend-soft-light transition-opacity duration-500 group-hover/report:opacity-100"
+                style={{ background: 'radial-gradient(420px circle at var(--gx, 50%) var(--gy, 30%), rgba(255,255,255,0.9), transparent 60%)' }}
+              />
               <div className="flex items-start justify-between border-b border-[#2b2416]/20 pb-4">
                 <div>
                   <p className="font-heading text-[26px] leading-none">Diamond Grading Report</p>
@@ -991,7 +1139,7 @@ function NotAllEqualSection() {
             <Reveal as="li" key={d.title} variant="up" delay={(i % 2) * 150} className="text-center">
               <p className="font-heading text-[clamp(18px,2vw,26px)] text-white">{d.title}</p>
               <div className="group mx-auto mt-6 w-36 sm:w-44">
-                <BrilliantTop id={`cmp${i}`} tint={d.tint} edge={d.edge} haze={d.haze} className="w-full transition-transform duration-700 group-hover:rotate-[30deg] group-hover:scale-105" />
+                <Stone src={d.img} alt={d.title} className="transition-transform duration-700 group-hover:rotate-[30deg] group-hover:scale-105" />
               </div>
             </Reveal>
           ))}

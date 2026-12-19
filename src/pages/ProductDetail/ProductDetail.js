@@ -113,7 +113,7 @@ function Gallery({ product, active, onChange }) {
             onClick={() => show(active + (dir === 'chevronLeft' ? -1 : 1))}
             aria-label={dir === 'chevronLeft' ? 'Previous image' : 'Next image'}
             className={cn(
-              'absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white opacity-0 shadow-soft backdrop-blur transition-all hover:bg-accent hover:text-noir group-hover:opacity-100',
+              'absolute top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full bg-black/60 text-white opacity-0 shadow-deep backdrop-blur transition-all hover:bg-accent hover:text-noir group-hover:opacity-100',
               dir === 'chevronLeft' ? 'left-4' : 'right-4'
             )}
           >

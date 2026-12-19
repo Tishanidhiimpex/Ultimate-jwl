@@ -1,6 +1,10 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
+import Money from '../../components/motion/Money';
+import SplitText from '../../components/motion/SplitText';
+import Sparkles from '../../components/motion/Sparkles';
+import { spotlight, trackSpot } from '../../components/motion/Spotlight';
 import { SITE } from '../../constants/site';
 import { useCart } from '../../context/CartContext';
 import { cn, formatPrice } from '../../utils/helpers';
@@ -59,15 +63,22 @@ function Steps({ current }) {
           >
             <span
               className={cn(
-                'grid h-6 w-6 place-items-center rounded-full text-[11px]',
+                'relative grid h-6 w-6 animate-rise place-items-center rounded-full text-[11px]',
                 i < current ? 'bg-accent text-noir' : i === current ? 'bg-accent text-noir' : 'border border-white/10'
               )}
+              style={{ animationDelay: `${i * 250}ms` }}
             >
-              {i < current ? <Icon name="check" size={12} strokeWidth="2.5" /> : i + 1}
+              {/* the step you are on pulses */}
+              {i === current && <span className="absolute inset-0 animate-ping rounded-full bg-accent/40 motion-reduce:animate-none" />}
+              <span className="relative">{i < current ? <Icon name="check" size={12} strokeWidth="2.5" /> : i + 1}</span>
             </span>
             <span className="hidden sm:inline">{step}</span>
           </span>
-          {i < STEPS.length - 1 && <span className="h-px w-6 bg-white/15 sm:w-10" />}
+          {i < STEPS.length - 1 && (
+            <span className="relative h-px w-6 overflow-hidden bg-white/15 sm:w-10">
+              {i < current && <span className="absolute inset-0 origin-left animate-line-grow bg-accent" style={{ animationDelay: `${i * 250 + 200}ms` }} />}
+            </span>
+          )}
         </li>
       ))}
     </ol>
@@ -76,8 +87,8 @@ function Steps({ current }) {
 
 function Field({ label, name, form, errors, onChange, optional, className, ...rest }) {
   return (
-    <label className={cn('block', className)}>
-      <span className="mb-1 block text-[12px] text-white/55">
+    <label className={cn('group/f relative block', className)}>
+      <span className="mb-1 block text-[12px] text-white/55 transition-colors duration-300 group-focus-within/f:text-champagne">
         {label}
         {optional && <span className="text-white/40"> (optional)</span>}
       </span>
@@ -87,22 +98,28 @@ function Field({ label, name, form, errors, onChange, optional, className, ...re
         onChange={onChange}
         aria-invalid={Boolean(errors[name])}
         className={cn(
-          'w-full rounded-lg border bg-noir-50 px-3.5 py-2.5 text-[14px] text-white/85 outline-none transition-colors placeholder:text-white/35 focus:border-white/40',
-          errors[name] ? 'border-red-400' : 'border-white/10'
+          'w-full rounded-lg border bg-noir-50 px-3.5 py-2.5 text-[14px] text-white/85 outline-none transition-all duration-300 placeholder:text-white/35 focus:border-accent/60 focus:bg-noir-100 focus:shadow-[0_0_0_4px_rgba(184,151,90,0.12)]',
+          errors[name] ? 'animate-shake border-red-400' : 'border-white/10'
         )}
         {...rest}
       />
-      {errors[name] && <span className="mt-1 block text-[12px] text-red-600">{errors[name]}</span>}
+      {errors[name] && <span className="mt-1 block animate-fade-up text-[12px] text-red-400">{errors[name]}</span>}
     </label>
   );
 }
 
-function Section({ number, title, children }) {
+function Section({ number, title, done, delay = 0, children }) {
   return (
-    <section className="p-5 sm:p-6">
+    <section className="animate-rise p-5 sm:p-6" style={{ animationDelay: `${delay}ms` }}>
       <h2 className="flex items-center gap-2.5 text-[20px]">
-        <span className="grid h-7 w-7 place-items-center rounded-full bg-noir-100 font-heading text-[14px] text-accent">
-          {number}
+        {/* number becomes a gold tick once this part is filled in */}
+        <span
+          className={cn(
+            'grid h-7 w-7 place-items-center rounded-full font-heading text-[14px] transition-all duration-500',
+            done ? 'scale-110 bg-accent text-noir shadow-[0_0_16px_rgba(184,151,90,0.6)]' : 'bg-noir-100 text-accent'
+          )}
+        >
+          {done ? <Icon name="check" size={13} strokeWidth="2.5" className="animate-rise" /> : number}
         </span>
         {title}
       </h2>
@@ -115,18 +132,20 @@ function OptionCard({ checked, onSelect, name, title, text, right }) {
   return (
     <label
       className={cn(
-        'flex cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 transition-colors',
-        checked ? 'border-white/40 bg-noir-100/60' : 'border-white/10 hover:border-white/40'
+        'flex cursor-pointer items-center gap-3 rounded-lg border px-3.5 py-3 transition-all duration-300 hover:-translate-y-0.5',
+        checked
+          ? 'border-accent/70 bg-accent/[0.06] shadow-[0_10px_30px_-14px_rgba(184,151,90,0.7)]'
+          : 'border-white/10 hover:border-white/30'
       )}
     >
       <input type="radio" name={name} checked={checked} onChange={onSelect} className="peer sr-only" />
       <span
         className={cn(
           'grid h-4 w-4 shrink-0 place-items-center rounded-full border-2 peer-focus-visible:ring-2 peer-focus-visible:ring-accent',
-          checked ? 'border-white/40' : 'border-white/10'
+          checked ? 'border-accent' : 'border-white/20'
         )}
       >
-        {checked && <span className="h-2 w-2 rounded-full bg-accent" />}
+        {checked && <span className="h-2 w-2 animate-rise rounded-full bg-accent" />}
       </span>
       <span className="min-w-0 flex-1">
         <span className="flex items-center justify-between gap-2 text-[13px] font-medium text-white">
@@ -150,11 +169,16 @@ export default function Checkout() {
   const [errors, setErrors] = useState({});
   const [payment, setPayment] = useState('card');
   const [order, setOrder] = useState(null); // set once the order is placed
+  const [placing, setPlacing] = useState(false); // brief "securing your order" moment
 
   const freeShipping = cartTotal >= SITE.freeShippingThreshold;
   // Insured standard shipping: free above the threshold
   const shippingCost = freeShipping ? 0 : SITE.shippingFee;
   const total = cartTotal + shippingCost;
+
+  const filled = (keys) => keys.every((k) => form[k].trim()) && !keys.some((k) => validate(form)[k]);
+  const contactDone = filled(['email', 'phone']);
+  const addressDone = filled(['firstName', 'lastName', 'address', 'city', 'state', 'postal']);
 
   const handleChange = (e) => {
     const { name, value, type, checked } = e.target;
@@ -183,10 +207,13 @@ export default function Checkout() {
       total,
       payment: PAYMENT_METHODS.find((p) => p.id === payment),
     };
-    setOrder(placed);
-    addOrder(placed);
-    clearCart();
-    scrollToTop();
+    setPlacing(true);
+    setTimeout(() => {
+      setOrder(placed);
+      addOrder(placed);
+      clearCart();
+      scrollToTop();
+    }, 1100);
   };
 
   /* Order placed */
@@ -197,21 +224,30 @@ export default function Checkout() {
           <div className="mb-10 flex justify-center">
             <Steps current={2} />
           </div>
-          <div className="rounded-3xl border border-white/10 bg-noir-50 p-8 text-center sm:p-12">
-            <span className="mx-auto grid h-20 w-20 animate-fade-up place-items-center rounded-full bg-emerald-50 text-emerald-600">
-              <Icon name="check" size={36} strokeWidth="2" />
+          <div className="relative animate-rise overflow-hidden rounded-3xl border border-white/10 bg-noir-50 p-8 text-center sm:p-12">
+            <span className="pointer-events-none absolute left-1/2 top-6 h-56 w-56 -translate-x-1/2 rounded-full bg-accent/15 blur-[90px]" />
+            {/* gold ring + tick draw themselves in */}
+            <span className="relative mx-auto block h-24 w-24">
+              <svg viewBox="0 0 96 96" className="h-full w-full" fill="none" aria-hidden="true">
+                <circle cx="48" cy="48" r="44" stroke="#b8975a" strokeWidth="2" pathLength="1" strokeDasharray="1" className="animate-draw [stroke-dashoffset:1]" />
+                <path d="M30 50 L43 62 L67 36" stroke="#e6cf9c" strokeWidth="4" strokeLinecap="round" strokeLinejoin="round" pathLength="1" strokeDasharray="1" className="animate-draw [stroke-dashoffset:1] [animation-delay:700ms]" />
+              </svg>
+              <Sparkles always spots={[{ x: 5, y: 15, size: 16, delay: 900 }, { x: 95, y: 25, size: 12, delay: 1300 }, { x: 85, y: 95, size: 14, delay: 1700 }, { x: 10, y: 85, size: 10, delay: 2100 }]} />
             </span>
-            <h1 className="mt-6 text-[38px] leading-tight md:text-[46px]">
-              Thank You, <em className="text-accent">{order.name}</em>
-            </h1>
+            <SplitText
+              as="h1"
+              delay={500}
+              className="relative mt-6 text-[38px] leading-tight md:text-[46px]"
+              parts={['Thank You, ', { t: order.name, c: 'italic text-gold-shimmer' }]}
+            />
             <p className="mt-3 text-white/55">
               Your order <span className="font-semibold text-white">#{order.number}</span> has been received. A confirmation
               will be sent to <span className="text-white">{order.email}</span>.
             </p>
 
             <ul className="mt-8 divide-y divide-white/10 rounded-2xl border border-white/10 text-left">
-              {order.items.map((item) => (
-                <li key={item.key} className="flex items-center gap-4 p-4">
+              {order.items.map((item, i) => (
+                <li key={item.key} className="flex animate-fade-up items-center gap-4 p-4" style={{ animationDelay: `${900 + i * 120}ms`, animationFillMode: 'both' }}>
                   <img src={item.images[0]} alt="" className="h-14 w-14 rounded-lg object-cover" />
                   <span className="flex-1">
                     <span className="block font-heading text-[18px] text-white">{item.name}</span>
@@ -255,7 +291,7 @@ export default function Checkout() {
   if (!items.length) {
     return (
       <section className="container py-20 text-center">
-        <span className="mx-auto grid h-20 w-20 place-items-center rounded-full bg-noir-100 text-accent">
+        <span className="mx-auto grid h-20 w-20 animate-float place-items-center rounded-full border border-accent/30 bg-noir-100 text-accent [animation-duration:6s] motion-reduce:animate-none">
           <Icon name="bag" size={32} />
         </span>
         <h1 className="mt-6 text-[36px]">Your bag is empty</h1>
@@ -271,32 +307,37 @@ export default function Checkout() {
   }
 
   return (
-    <>
-      <section className="border-b border-white/10 bg-noir-100 py-8">
-        <div className="container flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
+    // data-no-reveal: this page runs its own animations, so the site-wide auto reveal skips it
+    <div data-no-reveal>
+      <section className="relative overflow-hidden border-b border-white/10 bg-noir-100 py-8">
+        <span className="pointer-events-none absolute -right-24 -top-24 h-72 w-72 animate-float rounded-full bg-accent/10 blur-[100px] motion-reduce:animate-none" />
+        <div className="container relative flex flex-col gap-5 md:flex-row md:items-end md:justify-between">
           <div>
-            <Link to="/cart" className="group inline-flex items-center gap-1.5 text-[13px] text-white/55 hover:text-white">
+            <Link to="/cart" className="group inline-flex animate-fade-down items-center gap-1.5 text-[13px] text-white/55 hover:text-white">
               <Icon name="chevronLeft" size={13} className="transition-transform group-hover:-translate-x-0.5" />
               Back to bag
             </Link>
-            <h1 className="mt-2 text-[36px] leading-[1.05] md:text-[44px]">
-              Secure <em className="text-accent">Checkout</em>
-            </h1>
+            <SplitText
+              as="h1"
+              delay={150}
+              className="mt-2 text-[36px] leading-[1.05] md:text-[44px]"
+              parts={['Secure ', { t: 'Checkout', c: 'italic text-gold-shimmer' }]}
+            />
           </div>
           <Steps current={1} />
         </div>
       </section>
 
-      <form noValidate onSubmit={handleSubmit} className="container grid gap-8 py-10 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-10 lg:py-12">
+      <form noValidate onSubmit={handleSubmit} className="container grid gap-8 pb-24 pt-10 lg:grid-cols-[1fr_380px] lg:items-start lg:gap-10 lg:pb-32 lg:pt-12">
         <div className="divide-y divide-white/10 overflow-hidden rounded-2xl border border-white/10 bg-noir-50">
-          <Section number="1" title="Contact Details">
+          <Section number="1" title="Contact Details" done={contactDone}>
             <div className="grid gap-3 sm:grid-cols-2">
               <Field label="Email" name="email" type="email" autoComplete="email" form={form} errors={errors} onChange={handleChange} />
               <Field label="Phone" name="phone" type="tel" autoComplete="tel" form={form} errors={errors} onChange={handleChange} />
             </div>
           </Section>
 
-          <Section number="2" title="Shipping Address">
+          <Section number="2" title="Shipping Address" done={addressDone} delay={120}>
             <div className="grid gap-3 sm:grid-cols-6">
               <Field label="First name" name="firstName" autoComplete="given-name" form={form} errors={errors} onChange={handleChange} className="sm:col-span-3" />
               <Field label="Last name" name="lastName" autoComplete="family-name" form={form} errors={errors} onChange={handleChange} className="sm:col-span-3" />
@@ -343,7 +384,7 @@ export default function Checkout() {
             )}
           </Section>
 
-          <Section number="3" title="Payment">
+          <Section number="3" title="Payment" done={contactDone && addressDone} delay={240}>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
               {PAYMENT_METHODS.map((p) => (
                 <OptionCard
@@ -356,7 +397,7 @@ export default function Checkout() {
                 />
               ))}
             </div>
-            <p className="mt-3 flex items-center gap-2 text-[12px] text-white/55">
+            <p key={payment} className="mt-3 flex animate-fade-up items-center gap-2 text-[12px] text-white/55">
               <Icon name="shield" size={15} className="text-accent" />
               {payment === 'store'
                 ? 'Your pieces will be reserved for 7 days. Pay by any method when you visit.'
@@ -366,16 +407,20 @@ export default function Checkout() {
         </div>
 
         {/* Summary */}
-        <aside className="rounded-3xl border border-white/10 bg-noir-100 p-7 lg:sticky lg:top-[100px]">
-          <h2 className="text-[26px]">Your Order</h2>
-          <span className="mt-3 block h-px w-10 bg-accent" />
+        <aside className="glow-border animate-rise rounded-3xl bg-white/10 [animation-delay:200ms] lg:sticky lg:top-[100px]">
+         <div onMouseMove={trackSpot} className="relative overflow-hidden rounded-[calc(1.5rem-1px)] bg-noir-100 p-7">
+          <span className="pointer-events-none absolute inset-0" style={{ backgroundImage: spotlight(0.07, 420) }} />
+          <h2 className="relative text-[26px]">Your Order</h2>
+          <span className="relative mt-3 block h-px w-10 origin-left animate-line-grow bg-accent" />
 
           {/* Inner padding keeps the qty badges and prices clear of the scroll box edges */}
           <ul className="no-scrollbar -mx-2 mt-4 max-h-[320px] space-y-4 overflow-y-auto px-2 pb-1 pt-3" data-lenis-prevent>
-            {items.map((item) => (
-              <li key={item.key} className="flex items-center gap-4">
+            {items.map((item, i) => (
+              <li key={item.key} className="group/i flex animate-fade-up items-center gap-4" style={{ animationDelay: `${300 + i * 110}ms`, animationFillMode: 'both' }}>
                 <span className="relative shrink-0">
-                  <img src={item.images[0]} alt="" className="h-16 w-16 rounded-xl object-cover" />
+                  <span className="block h-16 w-16 overflow-hidden rounded-xl">
+                    <img src={item.images[0]} alt="" className="h-full w-full object-cover transition-transform duration-700 group-hover/i:scale-110" />
+                  </span>
                   <span className="absolute -right-2 -top-2 grid h-5 min-w-[20px] place-items-center rounded-full bg-accent px-1 text-[11px] text-noir">
                     {item.qty}
                   </span>
@@ -392,14 +437,14 @@ export default function Checkout() {
             ))}
           </ul>
 
-          <dl className="mt-6 space-y-3 border-t border-white/10 pt-5 text-[14px]">
+          <dl className="relative mt-6 space-y-3 border-t border-white/10 pt-5 text-[14px]">
             <div className="flex justify-between">
               <dt className="text-white/55">Subtotal ({cartCount} {cartCount === 1 ? 'item' : 'items'})</dt>
-              <dd className="font-medium text-white">{formatPrice(cartTotal)}</dd>
+              <dd className="font-medium text-white"><Money value={cartTotal} /></dd>
             </div>
             <div className="flex justify-between">
               <dt className="text-white/55">Shipping</dt>
-              <dd className={shippingCost ? 'font-medium text-white' : 'font-medium text-emerald-700'}>
+              <dd className={shippingCost ? 'font-medium text-white' : 'font-medium text-emerald-400'}>
                 {shippingCost ? formatPrice(shippingCost) : 'Free'}
               </dd>
             </div>
@@ -409,22 +454,35 @@ export default function Checkout() {
             </div>
             <div className="flex items-end justify-between border-t border-white/10 pt-5">
               <dt className="text-[13px] font-semibold uppercase tracking-[0.18em] text-white">Total</dt>
-              <dd className="font-heading text-[36px] leading-none text-white">{formatPrice(total)}</dd>
+              <dd><Money value={total} className="font-heading text-[36px] leading-none text-gold-shimmer" /></dd>
             </div>
           </dl>
 
           <button
             type="submit"
-            className="group mt-7 flex w-full items-center justify-center gap-2 rounded-full bg-accent py-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir transition-colors hover:bg-champagne"
+            disabled={placing}
+            className="group relative mt-7 flex w-full items-center justify-center gap-2 overflow-hidden rounded-full bg-accent py-4 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir transition-all duration-500 hover:bg-champagne hover:shadow-[0_14px_40px_-12px_rgba(184,151,90,0.8)] disabled:cursor-wait"
           >
-            <Icon name="shield" size={15} />
-            {payment === 'store' ? 'Reserve My Order' : 'Place Order'}
+            {/* light sweeps across on hover */}
+            <span className="pointer-events-none absolute inset-y-0 -left-full w-1/2 -skew-x-12 bg-gradient-to-r from-transparent via-white/50 to-transparent transition-all duration-700 group-hover:left-[150%]" />
+            {placing ? (
+              <>
+                <span className="relative h-4 w-4 animate-spin rounded-full border-2 border-noir/30 border-t-noir" />
+                <span className="relative">Securing your order…</span>
+              </>
+            ) : (
+              <>
+                <Icon name="shield" size={15} className="relative transition-transform duration-300 group-hover:scale-110" />
+                <span className="relative">{payment === 'store' ? 'Reserve My Order' : 'Place Order'}</span>
+              </>
+            )}
           </button>
-          <p className="mt-3 text-center text-[12px] text-white/55">
+          <p className="relative mt-3 text-center text-[12px] text-white/55">
             By placing your order you agree to our terms and privacy policy.
           </p>
+         </div>
         </aside>
       </form>
-    </>
+    </div>
   );
 }

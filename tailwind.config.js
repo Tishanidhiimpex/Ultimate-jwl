@@ -30,7 +30,8 @@ module.exports = {
       },
       boxShadow: {
         // dark shadow: a navy tint would look like a pale glow on the black site
-        soft: '0 24px 50px -24px rgba(0, 0, 0, 0.9)',
+        // named 'deep', not 'soft': 'soft' is also a cream colour, and shadow-soft then drew a cream glow
+        deep: '0 24px 50px -24px rgba(0, 0, 0, 0.9)',
       },
       keyframes: {
         fadeUp: {

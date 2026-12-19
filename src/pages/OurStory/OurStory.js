@@ -4,6 +4,8 @@ import Icon from '../../components/common/Icon/Icon';
 import LuxeButton from '../../components/common/LuxeButton/LuxeButton';
 import Reveal from '../../components/motion/Reveal';
 import SplitText from '../../components/motion/SplitText';
+import Sparkles from '../../components/motion/Sparkles';
+import { spotlight, trackSpot } from '../../components/motion/Spotlight';
 import useInView from '../../components/motion/useInView';
 import useScrollFx, { clamp01 } from '../../components/motion/useScrollFx';
 import useMarqueeBoost from '../../components/motion/useMarqueeBoost';
@@ -85,12 +87,16 @@ const CONSULTATIONS = [
     title: 'In-Store Consultation',
     text: "Try rings in-person. See diamonds up close and personal. Meet with our Diamond Specialists at our storefront in New York City's famous Diamond District.",
     cta: 'Visit In-Store',
+    to: '/contact',
+    badge: '19 W 47th St, NYC',
     image: CATEGORY_PHOTOS.earrings[0],
   },
   {
     title: 'Virtual Consultation',
     text: "Connect with our Diamond Specialists from anywhere. We'll walk you through every detail, answer your questions, and show you our diamonds up close, just like you were in the showroom with us.",
     cta: 'Book Appointment',
+    to: '/book-an-appointment',
+    badge: 'Live on video',
     image: RING_STYLE_PHOTOS.solitaire[0],
   },
 ];
@@ -274,7 +280,7 @@ function TeamVideo() {
   });
 
   return (
-    <section className="py-12 lg:py-20">
+    <section className="pb-4 pt-12 lg:pb-6 lg:pt-20">
       <div className="container text-center">
         <Eyebrow center>Meet Our Team</Eyebrow>
         <SplitText as="h2" className="mt-5 text-[clamp(36px,4.2vw,58px)] font-light leading-[1.05]" parts={['What Makes ', { t: 'Us', c: 'italic text-gold-shimmer' }, ' Different']} />
@@ -357,7 +363,7 @@ function WhatMakesUsDifferent() {
   });
 
   return (
-    <section className="relative py-24 lg:py-32">
+    <section className="relative pb-24 pt-12 lg:pb-32 lg:pt-16">
       <div className="container grid gap-10 lg:grid-cols-2 lg:gap-20">
         <div>
           <Eyebrow>Our Difference</Eyebrow>
@@ -490,7 +496,7 @@ function PricePath({ title, steps, tone }) {
 
 function PriceJourney() {
   return (
-    <section className="relative py-24 lg:py-32">
+    <section className="relative pb-10 pt-24 lg:pb-12 lg:pt-32">
       <div className="container text-center">
         <Eyebrow center>Wholesale, Explained</Eyebrow>
         <SplitText as="h2" className="mt-5 text-[clamp(38px,4.6vw,62px)] font-light leading-[1.05]" parts={['Change the way you ', { t: 'shop diamonds', c: 'italic text-gold-shimmer' }]} />
@@ -540,7 +546,7 @@ function SpecialistForm() {
   };
 
   return (
-    <section className="relative py-24 lg:py-32">
+    <section className="relative pb-24 pt-6 lg:pb-28 lg:pt-8">
       <div className="container">
         <Reveal variant="scale" duration={1200}>
           <div className="glow-border mx-auto max-w-4xl rounded-3xl bg-white/10">
@@ -587,42 +593,106 @@ function SpecialistForm() {
   );
 }
 
+// Cursor spotlight + a gentle 3D tilt toward the cursor
+const tiltMove = (e) => {
+  trackSpot(e);
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 7}deg`);
+  el.style.setProperty('--rx', `${-((e.clientY - r.top) / r.height - 0.5) * 7}deg`);
+};
+const tiltLeave = (e) => {
+  e.currentTarget.style.setProperty('--ry', '0deg');
+  e.currentTarget.style.setProperty('--rx', '0deg');
+};
+
+// Compact card: photo on the left, words on the right. Slides in from its own side,
+// tilts toward the cursor, a gold light follows the mouse and a shine sweeps across on hover.
 function ConsultationCard({ c, index }) {
-  const [ref, inView] = useInView({ threshold: 0.25 });
+  const [ref, inView] = useInView({ threshold: 0.3 });
+  const fromLeft = index % 2 === 0;
+
   return (
-    <article
+    <div
       ref={ref}
-      className={cn('group flex flex-col overflow-hidden rounded-3xl border border-white/10 bg-noir-50 transition-all duration-700 hover:-translate-y-2 hover:border-accent/40', inView ? 'opacity-100' : 'opacity-0')}
-      style={{ transitionDelay: inView ? `${index * 150}ms` : '0ms' }}
+      className={cn(
+        'h-full transition-all duration-1000 ease-out',
+        inView ? 'translate-x-0 opacity-100 blur-0' : cn('opacity-0 blur-[6px]', fromLeft ? '-translate-x-16' : 'translate-x-16')
+      )}
+      style={{ transitionDelay: `${index * 180}ms` }}
     >
-      <div className={cn('curtain relative aspect-[4/3] overflow-hidden bg-black', inView && 'is-in')} style={{ '--delay': `${index * 200}ms` }}>
-        <img src={c.image} alt="" loading="lazy" className="h-full w-full object-contain transition-transform duration-[1400ms] ease-out group-hover:scale-110" />
-        <span className="absolute left-5 top-5 rounded-full border border-white/15 bg-black/50 px-3 py-1 text-[10px] uppercase tracking-[0.25em] text-accent backdrop-blur">
-          0{index + 1}
-        </span>
-      </div>
-      <div className="flex flex-1 flex-col p-8 md:p-10">
-        <h3 className="font-heading text-[clamp(28px,2.6vw,38px)] font-light uppercase leading-[1.05] tracking-[0.04em] text-white">{c.title}</h3>
-        <span className="mt-4 block h-px w-10 bg-accent transition-all duration-500 group-hover:w-24" />
-        <p className="mt-5 flex-1 text-[15px] leading-relaxed text-white/65">{c.text}</p>
-        <Link to="/contact" className="group/cta mt-8 inline-flex items-center gap-4 self-start text-[12px] font-semibold uppercase tracking-[0.2em] text-white">
-          <span className="border-b border-white/30 pb-1 transition-colors group-hover/cta:border-accent group-hover/cta:text-champagne">{c.cta}</span>
-          <span className="grid h-11 w-11 place-items-center rounded-full border border-white/25 transition-all duration-500 group-hover/cta:rotate-[-45deg] group-hover/cta:border-accent group-hover/cta:bg-accent group-hover/cta:text-noir">
-            <Icon name="arrowRight" size={16} />
-          </span>
-        </Link>
-      </div>
-    </article>
+      <Link
+        to={c.to}
+        onMouseMove={tiltMove}
+        onMouseLeave={tiltLeave}
+        className="glow-border group block h-full rounded-3xl bg-white/10 transition-transform duration-300 ease-out [transform:perspective(1100px)_rotateX(var(--rx,0deg))_rotateY(var(--ry,0deg))]"
+      >
+        <article className="relative flex h-full min-h-[260px] overflow-hidden rounded-[calc(1.5rem-1px)] bg-noir-50">
+          {/* Photo: fills the left side top to bottom and fades into the card */}
+          <div className="relative w-[40%] shrink-0 overflow-hidden bg-black">
+            <img
+              src={c.image}
+              alt=""
+              loading="lazy"
+              className={cn('absolute inset-0 h-full w-full object-contain transition-transform duration-[1400ms] ease-out group-hover:scale-110', inView ? 'scale-100' : 'scale-125')}
+            />
+            <span className="absolute inset-y-0 right-0 w-1/3 bg-gradient-to-r from-transparent to-noir-50" />
+            <Sparkles />
+            <span className="absolute left-4 top-4 rounded-full border border-white/15 bg-black/60 px-2.5 py-0.5 text-[9px] uppercase tracking-[0.25em] text-accent backdrop-blur">
+              0{index + 1}
+            </span>
+          </div>
+
+          <span className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100" style={{ backgroundImage: spotlight(0.12, 380) }} />
+          {/* Shine that sweeps across the card on hover */}
+          <span className="pointer-events-none absolute inset-y-0 -left-1/2 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/[0.07] to-transparent transition-all duration-1000 ease-out group-hover:left-[130%]" />
+
+          {/* Words: same layout in both cards, the button sits on the bottom line */}
+          <div className="relative flex min-w-0 flex-1 flex-col py-7 pl-2 pr-7 sm:pl-4">
+            <span className="inline-flex items-center gap-2 text-[10px] font-medium uppercase tracking-[0.2em] text-white/55">
+              <span className="relative flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-accent/70 motion-reduce:animate-none" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-accent" />
+              </span>
+              {c.badge}
+            </span>
+            {/* Two lines in both cards: "In-Store" / "Consultation" */}
+            <h3 className="mt-3 font-heading text-[clamp(22px,2vw,28px)] font-light uppercase leading-[1.1] tracking-[0.04em] text-white">
+              {c.title.replace(/ Consultation$/, '')}
+              <span className="block italic normal-case text-gold-shimmer">Consultation</span>
+            </h3>
+            <span
+              className={cn('mt-3 block h-px w-12 origin-left bg-gradient-to-r from-accent to-transparent transition-all duration-700 group-hover:w-24', inView ? 'scale-x-100' : 'scale-x-0')}
+              style={{ transitionDelay: inView ? `${400 + index * 180}ms` : '0ms' }}
+            />
+            <p className="mt-4 text-[14px] leading-relaxed text-white/60">{c.text}</p>
+            <span className="mt-auto inline-flex items-center gap-3 pt-6 text-[11px] font-semibold uppercase tracking-[0.2em] text-white">
+              <span className="border-b border-white/30 pb-0.5 transition-colors duration-300 group-hover:border-accent group-hover:text-champagne">{c.cta}</span>
+              <span className="grid h-9 w-9 place-items-center rounded-full border border-white/25 transition-all duration-500 group-hover:rotate-[-45deg] group-hover:border-accent group-hover:bg-accent group-hover:text-noir">
+                <Icon name="arrowRight" size={14} />
+              </span>
+            </span>
+          </div>
+        </article>
+      </Link>
+    </div>
   );
 }
 
 function Consultations() {
   return (
-    <section className="pb-28">
-      <div className="container grid gap-6 md:grid-cols-2 lg:gap-8">
-        {CONSULTATIONS.map((c, i) => (
-          <ConsultationCard key={c.title} c={c} index={i} />
-        ))}
+    <section className="pb-24">
+      <div className="container max-w-6xl">
+        <Reveal variant="fade" className="mb-8 flex items-center justify-center gap-3 text-[11px] font-medium uppercase tracking-wide4 text-accent">
+          <span className="h-px w-10 bg-accent" />
+          Two ways to meet us
+          <span className="h-px w-10 bg-accent" />
+        </Reveal>
+        <div className="grid gap-5 md:grid-cols-2 lg:gap-6">
+          {CONSULTATIONS.map((c, i) => (
+            <ConsultationCard key={c.title} c={c} index={i} />
+          ))}
+        </div>
       </div>
     </section>
   );
