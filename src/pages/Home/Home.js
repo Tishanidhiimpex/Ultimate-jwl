@@ -1,5 +1,5 @@
 import Hero from '../../sections/home/Hero/Hero';
-import PromiseMarquee from '../../sections/home/PromiseMarquee/PromiseMarquee';
+import PressMarquee from '../../sections/home/PressMarquee/PressMarquee';
 import ShopByCategory from '../../sections/home/ShopByCategory/ShopByCategory';
 import FeaturedProducts from '../../sections/home/FeaturedProducts/FeaturedProducts';
 import ShopByShape from '../../sections/home/ShopByShape/ShopByShape';
@@ -8,17 +8,17 @@ import PromoBanner from '../../sections/home/PromoBanner/PromoBanner';
 import WhyChooseUs from '../../sections/home/WhyChooseUs/WhyChooseUs';
 import Testimonials from '../../sections/home/Testimonials/Testimonials';
 import { HowItWorks, InstagramFeed, Transparency } from '../../sections/home/Transparency/Transparency';
-import { FloatingBook, GemDivider } from '../../components/motion/HomeDelights';
+import { BackToTop, GemDivider } from '../../components/motion/HomeDelights';
 
 // The home page uses a dark theme so jewellery photographed on black blends into the page.
 export default function Home() {
   return (
     <div className="theme-dark grain overflow-x-clip bg-noir text-white">
-      {/* a "Book a visit" pill that slides in after the hero */}
-      <FloatingBook />
+      {/* round back-to-top button with a gold progress ring, after the hero */}
+      <BackToTop />
 
       <Hero />
-      <PromiseMarquee />
+      <PressMarquee />
       <ShopByCategory />
       <GemDivider />
       <ShopByShape />

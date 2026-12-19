@@ -13,9 +13,11 @@ const BADGE_TEXT = 'Certified Diamonds • Handcrafted Rings • ';
 export default function Hero() {
   const [height, setHeight] = useState(null);
 
-  // While scrolling away: photo sinks and zooms, text drifts up and fades (--hp goes 0 → 1)
+  // While scrolling away: the photo stays pinned and the text scrolls up over it, fading (--hp goes 0 → 1)
   const heroRef = useScrollFx((el, rect) => {
     el.style.setProperty('--hp', clamp01(-rect.top / rect.height).toFixed(3));
+    // how far the page has scrolled, capped at the hero's height: the photo moves down by this to stay put
+    el.style.setProperty('--pin', `${Math.min(window.scrollY, rect.height).toFixed(1)}px`);
   });
 
   // Fill exactly the rest of the screen below the announcement bar + header (re-measured on resize).
@@ -37,10 +39,11 @@ export default function Hero() {
       style={height ? { minHeight: height } : undefined}
       className="relative flex min-h-[85vh] items-center overflow-hidden bg-noir text-white"
     >
-      {/* Full-width photo: zooms out on load, parallax on scroll */}
+      {/* Full-width photo: zooms out on load, then stays pinned in place while the page scrolls
+          over it (moved down by exactly the scrolled distance, so it never appears to move) */}
       <div
         className="absolute inset-0 will-change-transform"
-        style={{ transform: 'translate3d(0, calc(var(--hp, 0) * 30%), 0) scale(calc(1 + var(--hp, 0) * 0.15))' }}
+        style={{ transform: 'translate3d(0, var(--pin, 0px), 0)' }}
       >
         <div
           role="img"
@@ -48,11 +51,10 @@ export default function Hero() {
           className="absolute inset-0 animate-hero-zoom bg-cover bg-center"
           style={{ backgroundImage: `url(${HERO_IMAGE})` }}
         />
+        {/* Darken the left for the text and fade the bottom edge into the page (pinned with the photo) */}
+        <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/75 to-noir/10" />
+        <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/50" />
       </div>
-
-      {/* Darken the left for the text and fade the bottom edge into the page */}
-      <div className="absolute inset-0 bg-gradient-to-r from-noir via-noir/75 to-noir/10" />
-      <div className="absolute inset-0 bg-gradient-to-t from-noir via-transparent to-noir/50" />
       <div className="pointer-events-none absolute -left-40 top-1/4 h-[520px] w-[520px] animate-float rounded-full bg-accent/15 blur-[150px]" />
 
       {/* Editorial hairlines */}
@@ -65,10 +67,7 @@ export default function Hero() {
       {/* Content */}
       <div
         className="container relative py-24"
-        style={{
-          opacity: 'calc(1 - var(--hp, 0) * 1.7)',
-          transform: 'translate3d(0, calc(var(--hp, 0) * -120px), 0)',
-        }}
+        style={{ opacity: 'calc(1 - var(--hp, 0) * 1.4)' }}
       >
         <Reveal variant="fade" delay={300} className="flex items-center gap-4">
           <span className="h-px w-14 origin-left animate-line-grow bg-accent" style={{ animationDelay: '300ms' }} />
@@ -109,14 +108,6 @@ export default function Hero() {
           <Icon name="diamond" size={22} />
         </span>
       </Reveal>
-
-      {/* Scroll cue */}
-      <div className="absolute bottom-8 left-1/2 flex -translate-x-1/2 flex-col items-center gap-3">
-        <span className="text-[10px] uppercase tracking-[0.4em] text-white/50">Scroll</span>
-        <span className="relative h-14 w-px overflow-hidden bg-white/15">
-          <span className="absolute inset-0 animate-scroll-line bg-accent" />
-        </span>
-      </div>
     </section>
   );
 }
