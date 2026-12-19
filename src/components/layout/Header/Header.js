@@ -17,6 +17,20 @@ function CountBadge({ value }) {
   );
 }
 
+// Small label that drops in under a header icon on hover / keyboard focus
+function IconTip({ children }) {
+  return (
+    <span
+      role="tooltip"
+      className="pointer-events-none absolute left-1/2 top-full z-10 mt-3 -translate-x-1/2 translate-y-1 whitespace-nowrap rounded-full border border-white/10 bg-noir-100/95 px-3 py-1.5 text-[10px] font-medium uppercase tracking-[0.18em] text-champagne opacity-0 shadow-[0_10px_30px_-10px_rgba(0,0,0,0.9)] backdrop-blur transition-all duration-300 group-hover/tip:translate-y-0 group-hover/tip:opacity-100 group-focus-visible/tip:translate-y-0 group-focus-visible/tip:opacity-100"
+    >
+      {/* little arrow */}
+      <span className="absolute -top-1 left-1/2 h-2 w-2 -translate-x-1/2 rotate-45 border-l border-t border-white/10 bg-noir-100" />
+      <span className="relative">{children}</span>
+    </span>
+  );
+}
+
 function Logo({ compact }) {
   // Brand logo (white artwork on transparent, made for the dark header)
   return (
@@ -245,7 +259,7 @@ export default function Header() {
     setSearchOpen(false);
   };
 
-  const iconClass = 'relative text-white/85 transition-all duration-300 hover:-translate-y-0.5 hover:text-champagne';
+  const iconClass = 'group/tip relative text-white/85 transition-all duration-300 hover:-translate-y-0.5 hover:text-champagne focus-visible:text-champagne';
 
   return (
     <>
@@ -309,17 +323,21 @@ export default function Header() {
           <div className="flex shrink-0 animate-fade-down items-center gap-4 2xl:gap-5" style={{ animationDelay: '500ms' }}>
             <button onClick={() => setSearchOpen((o) => !o)} aria-label="Search" data-magnetic="0.45" className={iconClass}>
               <Icon name={searchOpen ? 'close' : 'search'} />
+              <IconTip>{searchOpen ? 'Close search' : 'Search'}</IconTip>
             </button>
             <Link to="/account" aria-label="Account" data-magnetic="0.45" className={cn(iconClass, 'hidden sm:block')}>
               <Icon name="user" />
+              <IconTip>Account</IconTip>
             </Link>
             <Link to="/wishlist" aria-label="Wishlist" data-magnetic="0.45" className={iconClass}>
               <Icon name="heart" />
               <CountBadge value={wishlist.length} />
+              <IconTip>Wishlist{wishlist.length > 0 && ` · ${wishlist.length}`}</IconTip>
             </Link>
-            <Link to="/cart" aria-label="Shopping bag" data-magnetic="0.45" className={iconClass}>
+            <Link to="/cart" aria-label="Cart" data-magnetic="0.45" className={iconClass}>
               <Icon name="bag" />
               <CountBadge value={cartCount} />
+              <IconTip>Cart{cartCount > 0 && ` · ${cartCount}`}</IconTip>
             </Link>
             <button onClick={() => setDrawerOpen(true)} aria-label="Open menu" data-magnetic="0.45" className={cn(iconClass, 'xl:hidden')}>
               <Icon name="menu" size={24} />
