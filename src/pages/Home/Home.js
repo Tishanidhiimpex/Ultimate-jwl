@@ -8,15 +8,12 @@ import PromoBanner from '../../sections/home/PromoBanner/PromoBanner';
 import WhyChooseUs from '../../sections/home/WhyChooseUs/WhyChooseUs';
 import Testimonials from '../../sections/home/Testimonials/Testimonials';
 import { HowItWorks, InstagramFeed, Transparency } from '../../sections/home/Transparency/Transparency';
-import { BackToTop, GemDivider } from '../../components/motion/HomeDelights';
+import { GemDivider } from '../../components/motion/HomeDelights';
 
 // The home page uses a dark theme so jewellery photographed on black blends into the page.
 export default function Home() {
   return (
     <div className="theme-dark grain overflow-x-clip bg-noir text-white">
-      {/* round back-to-top button with a gold progress ring, after the hero */}
-      <BackToTop />
-
       <Hero />
       <PressMarquee />
       <ShopByCategory />

@@ -5,6 +5,7 @@ import Header from '../Header/Header';
 import Footer from '../Footer/Footer';
 import CompareBar from '../CompareBar/CompareBar';
 import ScrollProgress from '../../motion/ScrollProgress';
+import { BackToTop } from '../../motion/HomeDelights';
 import { CursorFollower, PageCurtain, RouteTransition, scrollToTop, useAutoReveal, useMagnetic, useSmoothScroll } from '../../motion/SiteMotion';
 
 export default function Layout() {
@@ -37,6 +38,8 @@ export default function Layout() {
       </main>
       <Footer />
       <CompareBar />
+      {/* Round back-to-top button with a gold progress ring (every page) */}
+      <BackToTop />
     </>
   );
 }

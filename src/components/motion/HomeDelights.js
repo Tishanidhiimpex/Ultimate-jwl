@@ -4,7 +4,7 @@ import { scrollToTop } from './SiteMotion';
 import useInView from './useInView';
 import { cn } from '../../utils/helpers';
 
-// Small touches for the home page: a diamond divider between sections and a back-to-top button.
+// Small touches: a diamond divider between home page sections, and a back-to-top button on every page.
 
 /* ------------------------------------------------------------------ */
 /* Diamond divider between sections                                    */
@@ -35,7 +35,7 @@ export function GemDivider() {
 /* ------------------------------------------------------------------ */
 /* Back-to-top button                                                  */
 /* ------------------------------------------------------------------ */
-// Appears once you scroll past the hero. A thin gold ring around it fills as you read down
+// Appears once you scroll down a little (past the hero on the home page). A thin gold ring around it fills as you read down
 // the page; the arrow lifts on hover. Hides near the footer, which has its own back-to-top.
 const RING = 2 * Math.PI * 22; // circumference of the progress ring (r = 22)
 
@@ -50,7 +50,7 @@ export function BackToTop() {
       const y = window.scrollY;
       const max = document.documentElement.scrollHeight - window.innerHeight;
       const nearEnd = y > max - 420;
-      setShow(y > window.innerHeight * 0.8 && !nearEnd);
+      setShow(y > Math.min(window.innerHeight * 0.8, 480) && !nearEnd);
       if (ring.current) ring.current.style.strokeDashoffset = String(RING * (1 - (max > 0 ? y / max : 0)));
     };
     const onScroll = () => {
