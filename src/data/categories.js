@@ -10,6 +10,87 @@ export const CATEGORIES = [
 
 export const getCategory = (slug) => CATEGORIES.find((c) => c.slug === slug);
 
+// Shop pages that gather several categories (/shop/rings: engagement rings and wedding bands together).
+// They are not in CATEGORIES, so they get no tab of their own on the main shop page.
+export const COLLECTIONS = [
+  {
+    slug: 'rings',
+    name: 'Rings',
+    image: CATEGORY_PHOTOS['engagement-rings'][0],
+    description: 'Every ring in one place: engagement rings, wedding bands and anniversary rings, set with certified diamonds.',
+    categories: ['engagement-rings', 'wedding-bands'],
+  },
+];
+
+/** A shop page by its slug: a category, or a collection of categories. */
+export const getShopPage = (slug) => getCategory(slug) || COLLECTIONS.find((c) => c.slug === slug);
+
+// Types inside a category (/shop/necklaces/riviera): the tabs under a category title and the
+// Jewelry menu columns. A piece belongs to a type when its name, style or setting matches `match`
+// (and not `not`); to add a type, add a line here.
+const type = (name, match, not) => ({ slug: name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, ''), name, match, not });
+export const CATEGORY_TYPES = {
+  rings: [
+    type('Hidden Halo', /hidden halo/, /semi.hidden/),
+    type('Eternity Band', /eternity/, /half eternity/),
+    type('3 Stones', /\b3 ?stones?|three stone/, /halo|diamond ?shank/),
+    type('Solitaire', /solitaire/, /diamond ?shank/),
+    type('Special', /special/),
+    type('Split Shank', /split/),
+    type('Solitaire Diamond Shank', /solitaire diamond ?shank/),
+    type('5 Stones', /\b5 ?stones?|five stone/),
+    type('3 Stones Halo', /\b3 ?stones? halo|three stone halo/),
+    type('Half Eternity', /half eternity/),
+    type('Halo', /halo/, /hidden|stones? halo/),
+    type('Semi Hidden Halo', /semi.hidden/),
+    type('3 Stone Diamond Shank', /\b3 ?stones? diamond ?shank/),
+    type('3/4 Band', /3\/4|three.quarter/),
+  ],
+  earrings: [
+    type('Hanging', /hanging|drop/),
+    type('Hoops', /hoop/, /c hoop|omega|huggie/),
+    type('Studs', /stud/, /halo/),
+    type('Huggies', /huggie/),
+    type('Martini', /martini/),
+    type('C Hoops', /c hoop/),
+    type('Special', /special/),
+    type('Crawler', /crawler|climber/),
+    type('Omega Hoops', /omega/),
+    type('Halo Studs', /halo stud/),
+    type('Symbol', /symbol/),
+    type('3/4 Band', /3\/4|three.quarter/),
+    type('Lariat', /lariat/),
+    type('3 Stones', /\b3 ?stones?|three stone/),
+  ],
+  necklaces: [
+    type('Riviera', /riviera/),
+    type('Tennis', /tennis/, /station/),
+    type('Pendant', /pendant/),
+    type('Station', /station/, /station line|double strand/),
+    type('Special', /special/),
+    type('Lariat', /lariat/),
+    type('Station Line Tennis', /station line/),
+    type('Solitaire', /solitaire/),
+    type('Double Strand Station', /double strand/),
+  ],
+  bracelets: [
+    type('Tennis', /tennis/, /station/),
+    type('Bangles', /bangle/),
+    type('Station Line Tennis', /station line/),
+    type('Station', /station/, /station line/),
+    type('Special', /special/),
+    type('Riviera', /riviera/),
+  ],
+};
+
+export const getCategoryType = (category, slug) => CATEGORY_TYPES[category]?.find((t) => t.slug === slug);
+
+/** Whether a product is of this type (see CATEGORY_TYPES). */
+export const isOfType = (product, t) => {
+  const text = `${product.name} ${product.style || ''} ${product.setting || ''}`.toLowerCase();
+  return t.match.test(text) && !(t.not && t.not.test(text));
+};
+
 // Diamond shapes: `path` is a plain outline in a 48×48 box. The shaded stone icons are drawn by
 // components/common/ShapeIcon from the shape name (a new shape needs a cut there too).
 // To add a shape, just add a new line here — the slider adapts automatically.

@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Link, NavLink, useLocation, useNavigate } from 'react-router-dom';
 import Icon from '../../common/Icon/Icon';
 import { MAIN_NAV } from '../../../data/navigation';
-import { getCategory } from '../../../data/categories';
+import { getShopPage } from '../../../data/categories';
 import { SITE } from '../../../constants/site';
 import { useCart } from '../../../context/CartContext';
 import { cn } from '../../../utils/helpers';
@@ -40,7 +40,7 @@ function Logo({ compact }) {
         alt="Ultimate Diamond, New York, since 1959"
         width="640"
         height="480"
-        className={cn('w-auto transition-all duration-500 ease-out group-hover:scale-[1.04]', compact ? 'h-[54px] sm:h-[58px]' : 'h-[62px] sm:h-[70px] 2xl:h-[74px]')}
+        className={cn('w-auto transition-all duration-500 ease-out group-hover:scale-[1.04]', compact ? 'h-[58px] sm:h-[64px]' : 'h-[68px] sm:h-[80px] 2xl:h-[86px]')}
       />
     </Link>
   );
@@ -113,11 +113,17 @@ function MegaMenu({ item }) {
             {item.columns.map((col) => (
               <div key={col.title} className={wide ? 'min-w-0 flex-1' : undefined}>
                 <h4 className="mb-4 border-b border-accent/30 pb-2 font-body text-[11px] font-semibold uppercase tracking-[0.24em] text-accent">
-                  {col.title}
+                  {col.to ? (
+                    <Link to={col.to} className="transition-colors hover:text-champagne">
+                      {col.title}
+                    </Link>
+                  ) : (
+                    col.title
+                  )}
                 </h4>
-                <ul>
+                <ul className={col.split ? 'columns-2 gap-x-12' : undefined}>
                   {col.links.map((link) => (
-                    <li key={linkLabel(link)}>
+                    <li key={linkLabel(link)} className={col.split ? 'break-inside-avoid' : undefined}>
                       <MenuLink
                         link={linkTarget(link, item)}
                         className={`group/link flex items-center py-1 font-heading text-white/80 transition-colors hover:text-champagne ${wide ? 'text-[17px]' : 'text-[19px]'}`}
@@ -134,7 +140,7 @@ function MegaMenu({ item }) {
 
           <MenuLink link={item} className="group/card relative block aspect-[4/5] overflow-hidden rounded-xl bg-black ring-1 ring-white/10">
             <img
-              src={item.image || getCategory(item.to.split('/').pop())?.image}
+              src={item.image || getShopPage(item.to.split('/').pop())?.image}
               alt=""
               className="h-full w-full object-cover transition-transform duration-700 group-hover/card:scale-110"
             />
@@ -272,12 +278,12 @@ export default function Header() {
           hidden && !searchOpen ? '-translate-y-full' : 'translate-y-0'
         )}
       >
-        <div className={cn('container flex items-center justify-between gap-4 transition-[height] duration-500 2xl:gap-6', scrolled ? 'h-[68px]' : 'h-20')}>
+        <div className={cn('container flex items-center justify-between gap-4 transition-[height] duration-500 2xl:gap-6', scrolled ? 'h-[76px]' : 'h-24')}>
           <Logo compact={scrolled} />
 
           {/* Desktop navigation */}
           <nav ref={navRef} aria-label="Main" className="hidden h-full xl:block">
-            <ul className="flex h-full items-center gap-5 2xl:gap-8">
+            <ul className="flex h-full items-center gap-6 2xl:gap-9">
               {MAIN_NAV.map((item, i) => (
                 <li
                   key={item.label}
@@ -297,7 +303,7 @@ export default function Header() {
                     link={item}
                     className={({ isActive }) =>
                       cn(
-                        'relative flex items-center gap-1 whitespace-nowrap py-2 text-[13.5px] font-normal tracking-[0.03em] text-white/80 2xl:gap-1.5 2xl:text-[14px]',
+                        'relative flex items-center gap-1 whitespace-nowrap py-2 text-[15px] font-normal tracking-[0.03em] text-white/80 2xl:gap-1.5 2xl:text-[15.5px]',
                         'after:absolute after:inset-x-0 after:bottom-0 after:mx-auto after:h-px after:bg-gradient-to-r after:from-transparent after:via-accent after:to-transparent after:transition-all after:duration-500',
                         isActive ? 'after:w-full' : 'after:w-0 group-hover:after:w-full'
                       )
@@ -307,7 +313,7 @@ export default function Header() {
                       <>
                         <RollText active={isActive}>{item.label}</RollText>
                         {(item.columns || item.links) && (
-                          <Icon name="chevronDown" size={13} className="text-white/40 transition-transform duration-300 group-hover:rotate-180 group-hover:text-accent" />
+                          <Icon name="chevronDown" size={14} className="text-white/40 transition-transform duration-300 group-hover:rotate-180 group-hover:text-accent" />
                         )}
                       </>
                     )}
@@ -320,22 +326,22 @@ export default function Header() {
           </nav>
 
           {/* Actions */}
-          <div className="flex shrink-0 animate-fade-down items-center gap-4 2xl:gap-5" style={{ animationDelay: '500ms' }}>
+          <div className="flex shrink-0 animate-fade-down items-center gap-5 2xl:gap-6" style={{ animationDelay: '500ms' }}>
             <button onClick={() => setSearchOpen((o) => !o)} aria-label="Search" data-magnetic="0.45" className={iconClass}>
-              <Icon name={searchOpen ? 'close' : 'search'} />
+              <Icon name={searchOpen ? 'close' : 'search'} size={22} />
               <IconTip>{searchOpen ? 'Close search' : 'Search'}</IconTip>
             </button>
             <Link to="/account" aria-label="Account" data-magnetic="0.45" className={cn(iconClass, 'hidden sm:block')}>
-              <Icon name="user" />
+              <Icon name="user" size={22} />
               <IconTip>Account</IconTip>
             </Link>
             <Link to="/wishlist" aria-label="Wishlist" data-magnetic="0.45" className={iconClass}>
-              <Icon name="heart" />
+              <Icon name="heart" size={22} />
               <CountBadge value={wishlist.length} />
               <IconTip>Wishlist{wishlist.length > 0 && ` · ${wishlist.length}`}</IconTip>
             </Link>
             <Link to="/cart" aria-label="Cart" data-magnetic="0.45" className={iconClass}>
-              <Icon name="bag" />
+              <Icon name="bag" size={22} />
               <CountBadge value={cartCount} />
               <IconTip>Cart{cartCount > 0 && ` · ${cartCount}`}</IconTip>
             </Link>
@@ -452,7 +458,7 @@ export default function Header() {
                     {item.description && item.href && <p className="col-span-2 text-[13px] leading-relaxed text-white/55">{item.description}</p>}
                     {item.columns.map((col) => (
                       <div key={col.title}>
-                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide3 text-accent">{col.title}</p>
+                        <p className="mb-2 text-[10px] font-semibold uppercase tracking-wide3 text-accent">{col.to ? <Link to={col.to}>{col.title}</Link> : col.title}</p>
                         {col.links.map((link) => (
                           <MenuLink key={linkLabel(link)} link={linkTarget(link, item)} className="block py-1 text-sm text-white/55 hover:text-champagne">
                             {linkLabel(link)}

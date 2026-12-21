@@ -12,6 +12,7 @@ const BADGE_TEXT = 'Certified Diamonds • Handcrafted Rings • ';
 
 export default function Hero() {
   const [height, setHeight] = useState(null);
+  const [above, setAbove] = useState(0); // page above the hero (announcement bar + header)
 
   // While scrolling away: the photo stays pinned and the text scrolls up over it, fading (--hp goes 0 → 1)
   const heroRef = useScrollFx((el, rect) => {
@@ -27,6 +28,7 @@ export default function Hero() {
       if (!el) return;
       const top = el.getBoundingClientRect().top + window.scrollY;
       setHeight(Math.max(window.innerHeight - top, 560));
+      setAbove(top);
     };
     fit();
     window.addEventListener('resize', fit);
@@ -40,10 +42,12 @@ export default function Hero() {
       className="relative flex min-h-[85vh] items-center overflow-hidden bg-noir text-white"
     >
       {/* Full-width photo: zooms out on load, then stays pinned in place while the page scrolls
-          over it (moved down by exactly the scrolled distance, so it never appears to move) */}
+          over it (moved down by exactly the scrolled distance, so it never appears to move). It reaches
+          up behind the announcement bar and header too, so once the bar scrolls away the photo fills
+          that space instead of leaving a black strip. */}
       <div
-        className="absolute inset-0 will-change-transform"
-        style={{ transform: 'translate3d(0, var(--pin, 0px), 0)' }}
+        className="absolute inset-x-0 bottom-0 will-change-transform"
+        style={{ top: -above, transform: 'translate3d(0, var(--pin, 0px), 0)' }}
       >
         <div
           role="img"

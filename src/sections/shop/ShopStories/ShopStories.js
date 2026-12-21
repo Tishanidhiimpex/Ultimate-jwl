@@ -154,13 +154,6 @@ function Reviews() {
                 </li>
               ))}
             </ul>
-
-            <Link
-              to="/contact"
-              className="mt-8 flex items-center justify-center gap-2 rounded-full border border-white/25 py-3.5 text-[12px] font-semibold uppercase tracking-[0.18em] transition-colors hover:border-accent hover:bg-accent"
-            >
-              Write a Review
-            </Link>
           </div>
 
           {/* Review cards */}

@@ -18,6 +18,10 @@ export default function ProductCard({ product, dark = true }) {
   const [pop, setPop] = useState(0); // counts wishlist adds, to replay the heart animation
   const wished = isWishlisted(product.id);
   const compared = isCompared(product.id);
+  const photos = product.images.filter(Boolean);
+  const [shot, setShot] = useState(null); // photo picked with the arrows; null = first photo, second on hover
+  const current = shot ?? (photos.length > 1 ? 1 : 0); // what shows while hovering
+  const step = (dir) => setShot((current + dir + photos.length) % photos.length);
 
   const handleCompare = () => {
     if (toggleCompare(product.id)) return;
@@ -38,6 +42,7 @@ export default function ProductCard({ product, dark = true }) {
     el.style.setProperty("--gy", `${y * 100}%`);
   };
   const untilt = (e) => {
+    setShot(null); // back to the first photo when the pointer leaves
     e.currentTarget.style.setProperty("--rx", "0deg");
     e.currentTarget.style.setProperty("--ry", "0deg");
   };
@@ -60,20 +65,58 @@ export default function ProductCard({ product, dark = true }) {
         {/* Diamond glints twinkle while hovering */}
         {dark && <Sparkles />}
         <Link to={`/product/${product.slug}`} className="block h-full w-full">
-          <img
-            src={product.images[0]}
-            alt={product.name}
-            loading="lazy"
-            className={cn('h-full w-full transition-transform duration-700 ease-out group-hover:scale-105', dark ? 'object-contain' : 'object-cover')}
-          />
-          {/* Second photo fades in on hover */}
-          <img
-            src={product.images[1]}
-            alt=""
-            loading="lazy"
-            className={cn('absolute inset-0 h-full w-full opacity-0 transition-all duration-700 ease-out group-hover:scale-105 group-hover:opacity-100', dark ? 'bg-black object-contain' : 'object-cover')}
-          />
+          {/* Photos stacked: the first shows, the second fades in on hover, and the arrows step
+              through all of them (the later ones only load once the arrows are used) */}
+          {photos.map((src, i) =>
+            i < 2 || shot !== null ? (
+              <img
+                key={src}
+                src={src}
+                alt={i === 0 ? product.name : ''}
+                loading="lazy"
+                draggable={false}
+                className={cn(
+                  'absolute inset-0 h-full w-full transition-all duration-700 ease-out group-hover:scale-105',
+                  dark ? 'bg-black object-contain' : 'object-cover',
+                  shot === null ? (i === 0 ? 'opacity-100' : i === 1 ? 'opacity-0 group-hover:opacity-100' : 'opacity-0') : i === shot ? 'opacity-100' : 'opacity-0'
+                )}
+              />
+            ) : null
+          )}
         </Link>
+
+        {/* Arrows to step through the photos (shown on hover; always on touch screens) */}
+        {photos.length > 1 &&
+          [
+            ['prev', -1, 'left-2', 'chevronLeft'],
+            ['next', 1, 'right-2', 'chevronRight'],
+          ].map(([key, dir, side, icon]) => (
+            <button
+              key={key}
+              type="button"
+              onClick={(e) => {
+                e.preventDefault();
+                step(dir);
+              }}
+              aria-label={dir < 0 ? 'Previous photo' : 'Next photo'}
+              className={cn(
+                'absolute top-1/2 z-20 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full text-white/80 opacity-0 transition-all duration-300 hover:bg-black/50 hover:text-champagne focus-visible:opacity-100 group-hover:opacity-100 [@media(hover:none)]:opacity-100',
+                side,
+                dir < 0 ? 'group-hover:translate-x-0 -translate-x-1' : 'group-hover:translate-x-0 translate-x-1'
+              )}
+            >
+              <Icon name={icon} size={22} strokeWidth="1.25" />
+            </button>
+          ))}
+
+        {/* Which photo is showing */}
+        {photos.length > 1 && (
+          <span className="pointer-events-none absolute inset-x-0 bottom-3 z-20 flex justify-center gap-1.5 opacity-0 transition-opacity duration-300 group-hover:opacity-100">
+            {photos.map((src, i) => (
+              <span key={src} className={cn('h-1 rounded-full transition-all duration-300', i === current ? 'w-4 bg-accent' : 'w-1 bg-white/40')} />
+            ))}
+          </span>
+        )}
 
         {product.badge && (
           <span

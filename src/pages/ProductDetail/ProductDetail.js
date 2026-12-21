@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
 import ProductCard from '../../components/common/ProductCard/ProductCard';
+import TryOn, { tryOnButtonClass } from '../../components/common/TryOn/TryOn';
 import NotFound from '../NotFound/NotFound';
 import { SITE } from '../../constants/site';
 import { METAL_COLORS, RING_SIZES, getProductBySlug, getProductsByCategory, needsSize } from '../../data/products';
@@ -145,6 +146,7 @@ export default function ProductDetail() {
   const [added, setAdded] = useState(false);
   const [compareFull, setCompareFull] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [trying, setTrying] = useState(false);
 
   // Reset gallery/options when navigating to another product
   useEffect(() => {
@@ -154,6 +156,7 @@ export default function ProductDetail() {
     setQty(1);
     setAdded(false);
     setCompareFull(false);
+    setTrying(false);
   }, [slug]);
 
   if (!product) return <NotFound />;
@@ -351,13 +354,31 @@ export default function ProductDetail() {
               </p>
             )}
 
-            <Link
-              to="/book-an-appointment"
-              className="mt-2.5 flex h-11 items-center justify-center gap-2 rounded-full border border-white/40 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:bg-accent hover:text-noir hover:border-accent"
-            >
-              <Icon name="calendar" size={16} />
-              Book an Appointment
-            </Link>
+            {/* Try On (rings, opens a "coming soon" note for now) and Book an Appointment, side by side */}
+            <div className="mt-2.5 flex flex-col gap-2.5 sm:flex-row">
+              {isRing && (
+                <button type="button" onClick={() => setTrying(true)} className={tryOnButtonClass}>
+                  {/* shine that sweeps across on hover */}
+                  <span
+                    aria-hidden="true"
+                    className="pointer-events-none absolute inset-y-0 -left-1/3 w-1/3 -skew-x-12 bg-gradient-to-r from-transparent via-white/15 to-transparent transition-transform duration-1000 ease-out group-hover:translate-x-[420%]"
+                  />
+                  <span className="relative grid h-7 w-7 place-items-center rounded-full bg-accent/15 text-accent ring-1 ring-accent/40 transition-colors duration-300 group-hover:bg-accent group-hover:text-noir">
+                    <Icon name="eye" size={15} strokeWidth="1.7" />
+                  </span>
+                  <span className="relative">Try On</span>
+                  <span className="relative rounded-full border border-accent/40 px-2 py-0.5 text-[9px] font-medium tracking-[0.2em] text-accent">Soon</span>
+                </button>
+              )}
+
+              <Link
+                to="/book-an-appointment"
+                className="flex h-12 w-full items-center justify-center gap-2 rounded-full border border-white/40 text-[12px] font-semibold uppercase tracking-[0.18em] text-white transition-colors hover:border-accent hover:bg-accent hover:text-noir"
+              >
+                <Icon name="calendar" size={16} />
+                Book an Appointment
+              </Link>
+            </div>
 
             <div className="mt-4 flex flex-wrap items-center gap-x-5 gap-y-2 text-[12px] text-white">
               <button onClick={handleCompare} className={cn('flex items-center gap-2 hover:text-accent', compared && 'text-accent')}>
@@ -436,6 +457,7 @@ export default function ProductDetail() {
           </div>
         </section>
       )}
+      {trying && <TryOn product={product} onClose={() => setTrying(false)} />}
     </>
   );
 }

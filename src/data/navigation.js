@@ -1,31 +1,44 @@
 import { SITE } from '../constants/site';
 
-import { RING_STYLES, getCategory } from './categories';
+import { CATEGORY_TYPES, getCategory } from './categories';
 
-// Column whose links all go to one category page
-const shopColumn = (title, slug, labels) => ({
+// Menu column for a category (Rings is every ring, engagement and wedding together): a short list of its types, each opening that type's page
+// (/shop/necklaces/riviera). The full list is in the tabs on the category page. A label that is
+// not a type (or not yet) opens the category page; `alias` points a menu label at a type with another name.
+const shopColumn = (title, slug, labels, alias = {}) => ({
   title,
-  links: labels.map((label) => ({ label, to: `/shop/${slug}` })),
+  to: `/shop/${slug}`, // the column heading opens the whole category
+  links: labels.map((label) => {
+    const t = CATEGORY_TYPES[slug].find((x) => x.name === (alias[label] || label));
+    return { label, to: t ? `/shop/${slug}/${t.slug}` : `/shop/${slug}` };
+  }),
 });
 
 // A column link is either a label (goes to the menu item's page) or { label, to }
 export const MAIN_NAV = [
   {
     label: 'Engagement',
-    to: '/shop/engagement-rings',
+    // "Shop all" (and the menu title) opens every ring, with the ring type tabs
+    to: '/shop/rings',
+    cta: 'Shop All Engagement',
     columns: [
-      { title: 'By Style', links: RING_STYLES.map((st) => ({ label: st.name, to: `/ring-styles/${st.slug}` })) },
-      { title: 'By Metal', links: ['Platinum', 'White Gold', 'Yellow Gold', 'Rose Gold'] },
+      {
+        ...shopColumn('Engagement Rings', 'rings', ['Hidden Halo', '3 Stones', 'Solitaire', 'Special', 'Split Shank', 'Solitaire Diamond Shank', '5 Stones', '3 Stones Halo', 'Half Eternity']),
+        split: 2, // one heading over two columns of links
+      },
     ],
   },
   {
     label: 'Jewelry',
     to: '/shop',
+    cta: 'Shop All Jewelry',
     image: getCategory('necklaces')?.image,
     columns: [
-      shopColumn('Rings', 'wedding-bands', ['Solitaire', '3/4 Band', '5 Stones', 'Eternity Band', '7 Stones', 'Half Eternity', 'Special']),
+      shopColumn('Rings', 'rings', ['Solitaire', '3/4 Band', '5 Stones', 'Eternity Band', '7 Stones', 'Half Eternity', 'Special']),
       shopColumn('Earrings', 'earrings', ['Hanging', 'Hoops', 'Studs', 'Huggies', 'Martini', 'C Hoops', 'Special', 'Crawler', 'Omega Hoops']),
-      shopColumn('Necklaces', 'necklaces', ['Riviera', 'Tennis', 'Station', 'Special', 'Station Line', 'Solitaire', 'Pendant', 'Double Strand Station']),
+      shopColumn('Necklaces', 'necklaces', ['Riviera', 'Tennis', 'Station', 'Special', 'Station Line', 'Solitaire', 'Pendant', 'Double Strand Station'], {
+        'Station Line': 'Station Line Tennis',
+      }),
       shopColumn('Bracelets', 'bracelets', ['Tennis', 'Bangles', 'Station Line Tennis', 'Station', 'Special']),
     ],
   },
@@ -34,7 +47,7 @@ export const MAIN_NAV = [
     to: '/shop/engagement-rings',
     // Simple dropdown. TODO: point Natural / Lab Grown to their own pages once they exist
     links: [
-      { label: 'Shop All Diamonds', to: '/shop/engagement-rings' },
+      { label: 'Shop All Diamonds', to: '/shop' },
       { label: 'Natural Diamonds', to: '/natural-diamonds' },
       { label: 'Lab Grown Diamonds', to: '/lab-grown-diamonds' },
       { label: 'Education', to: '/education' },

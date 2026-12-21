@@ -6,11 +6,12 @@ import Reveal from '../../components/motion/Reveal';
 import useInView from '../../components/motion/useInView';
 import NotFound from '../NotFound/NotFound';
 import ShopStories from '../../sections/shop/ShopStories/ShopStories';
-import { CATEGORIES, RING_STYLES, getCategory, getRingStyle } from '../../data/categories';
+import { CATEGORIES, CATEGORY_TYPES, RING_STYLES, getCategoryType, getRingStyle, getShopPage, isOfType } from '../../data/categories';
 import {
   CERTIFICATES,
   METAL_COLORS,
   SETTING_TYPES,
+  PRODUCTS,
   SHAPE_OPTIONS,
   getProductsByCategory,
   getProductsByStyle,
@@ -297,6 +298,149 @@ function SortMenu({ value, onChange }) {
   );
 }
 
+// The types of a category as a row of chips; the open one is filled gold. A long row scrolls sideways
+// (arrows, drag, swipe or mouse wheel), its edges fade where there is more to see, and the open chip is
+// brought into view.
+function TypeTabs({ tabs, label }) {
+  const row = useRef(null);
+  const [more, setMore] = useState({ left: false, right: false }); // more chips hidden on that side
+
+  const slide = (dir) => row.current.scrollBy({ left: dir * row.current.clientWidth * 0.7, behavior: 'smooth' });
+
+  useEffect(() => {
+    const el = row.current;
+    const measure = () => {
+      const { scrollWidth: sw, clientWidth: cw, scrollLeft: sl } = el;
+      setMore({ left: sl > 2, right: sl < sw - cw - 2 });
+    };
+    // Open tab into view (only the row moves, not the page)
+    const active = el.querySelector('[aria-current="page"]');
+    if (active) {
+      // measured on screen (offsetLeft is off while the tabs animate in)
+      const a = active.getBoundingClientRect();
+      const r = el.getBoundingClientRect();
+      el.scrollTo({ left: el.scrollLeft + a.left - r.left - (r.width - a.width) / 2, behavior: 'instant' });
+    }
+    measure();
+    // Vertical wheel scrolls the row sideways while there is room to go
+    const onWheel = (e) => {
+      if (Math.abs(e.deltaY) <= Math.abs(e.deltaX)) return;
+      const max = el.scrollWidth - el.clientWidth;
+      if ((e.deltaY < 0 && el.scrollLeft <= 0) || (e.deltaY > 0 && el.scrollLeft >= max - 1)) return;
+      e.preventDefault();
+      el.scrollLeft += e.deltaY;
+    };
+    // Mouse: press and drag the row sideways (a drag does not count as a click on a chip)
+    let drag = null;
+    const onDown = (e) => {
+      if (e.pointerType !== 'mouse' || e.button !== 0) return;
+      drag = { x: e.clientX, left: el.scrollLeft, moved: false };
+    };
+    const onMove = (e) => {
+      if (!drag) return;
+      const dx = e.clientX - drag.x;
+      if (!drag.moved && Math.abs(dx) < 5) return;
+      if (!drag.moved) {
+        drag.moved = true;
+        el.setPointerCapture(e.pointerId);
+        el.style.cursor = 'grabbing';
+      }
+      el.scrollLeft = drag.left - dx;
+    };
+    const onUp = (e) => {
+      if (!drag) return;
+      if (drag.moved) {
+        el.releasePointerCapture?.(e.pointerId);
+        el.style.cursor = '';
+        // swallow the click that follows the drag (and only that one: dropped again right after)
+        const swallow = (c) => {
+          c.preventDefault();
+          c.stopPropagation();
+        };
+        el.addEventListener('click', swallow, { capture: true, once: true });
+        setTimeout(() => el.removeEventListener('click', swallow, { capture: true }), 0);
+      }
+      drag = null;
+    };
+    const noNativeDrag = (e) => e.preventDefault(); // links would otherwise be dragged as links
+    el.addEventListener('pointerdown', onDown);
+    el.addEventListener('pointermove', onMove);
+    el.addEventListener('pointerup', onUp);
+    el.addEventListener('pointercancel', onUp);
+    el.addEventListener('dragstart', noNativeDrag);
+    el.addEventListener('scroll', measure, { passive: true });
+    el.addEventListener('wheel', onWheel, { passive: false });
+    // re-measure when the row changes width (window resize, arrows appearing)
+    const sized = new ResizeObserver(measure);
+    sized.observe(el);
+    return () => {
+      el.removeEventListener('pointerdown', onDown);
+      el.removeEventListener('pointermove', onMove);
+      el.removeEventListener('pointerup', onUp);
+      el.removeEventListener('pointercancel', onUp);
+      el.removeEventListener('dragstart', noNativeDrag);
+      el.removeEventListener('scroll', measure);
+      el.removeEventListener('wheel', onWheel);
+      sized.disconnect();
+    };
+  }, []);
+
+  return (
+    <nav aria-label={label} className="mt-9 flex items-center gap-3">
+      {(more.left || more.right) && (
+        <button
+          type="button"
+          onClick={() => slide(-1)}
+          disabled={!more.left}
+          aria-label="Scroll types left"
+          className="hidden h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 text-white/70 transition-colors hover:border-accent hover:text-champagne disabled:pointer-events-none disabled:opacity-30 sm:grid"
+        >
+          <Icon name="chevronLeft" size={16} />
+        </button>
+      )}
+      <ul
+        ref={row}
+        data-lenis-prevent
+        className="no-scrollbar -my-3 flex min-w-0 flex-1 cursor-grab select-none gap-2 overflow-x-auto py-3"
+        style={{
+          // soft fade on a side with more chips behind it
+          maskImage: `linear-gradient(90deg, ${more.left ? 'transparent, #000 48px' : '#000, #000'}, ${more.right ? '#000 calc(100% - 48px), transparent' : '#000, #000'})`,
+        }}
+      >
+        {tabs.map((t, i) => (
+          <li key={t.to} className="shrink-0 animate-fade-up" style={{ animationDelay: `${500 + i * 40}ms` }}>
+            <NavLink
+              to={t.to}
+              end={t.end}
+              className={({ isActive }) =>
+                cn(
+                  'block whitespace-nowrap rounded-full border px-5 py-2.5 text-[13px] font-medium transition-all duration-300',
+                  isActive
+                    ? 'border-accent bg-accent text-noir shadow-[0_8px_24px_-10px_rgba(184,151,90,0.9)]'
+                    : 'border-white/10 bg-white/[0.03] text-white/70 hover:-translate-y-0.5 hover:border-accent/50 hover:bg-accent/10 hover:text-champagne'
+                )
+              }
+            >
+              {t.label}
+            </NavLink>
+          </li>
+        ))}
+      </ul>
+      {(more.left || more.right) && (
+        <button
+          type="button"
+          onClick={() => slide(1)}
+          disabled={!more.right}
+          aria-label="Scroll types right"
+          className="hidden h-10 w-10 shrink-0 place-items-center rounded-full border border-white/10 text-white/70 transition-colors hover:border-accent hover:text-champagne disabled:pointer-events-none disabled:opacity-30 sm:grid"
+        >
+          <Icon name="chevronRight" size={16} />
+        </button>
+      )}
+    </nav>
+  );
+}
+
 function CardReveal({ index, columns, children }) {
   const [ref, inView] = useInView({ threshold: 0.12 });
   return (
@@ -307,7 +451,7 @@ function CardReveal({ index, columns, children }) {
 }
 
 export default function Shop() {
-  const { category, style } = useParams();
+  const { category, style, type } = useParams();
   const [searchParams] = useSearchParams();
   const q = searchParams.get('q') || '';
   // ?shape=Pear (from the "Shop by Shape" cards) starts with that shape ticked
@@ -332,31 +476,64 @@ export default function Shop() {
     );
   }
 
-  const current = getCategory(category);
+  const current = getShopPage(category);
+  // This page's pieces: one category, several (a collection such as all rings) or everything
+  const pagePieces = current?.categories ? PRODUCTS.filter((p) => current.categories.includes(p.category)) : getProductsByCategory(category);
   if (category && !current) return <NotFound />;
   const name = current ? current.name : 'All Jewelry';
+  // A type inside the category (/shop/necklaces/riviera)
+  const kind = type && getCategoryType(category, type);
+  if (type && !kind) return <NotFound />;
+  const types = CATEGORY_TYPES[category];
+  const typeTabs = types && [{ label: `All ${name}`, to: `/shop/${category}`, end: true }, ...types.map((t) => ({ label: t.name, to: `/shop/${category}/${t.slug}` }))];
+  const tabs = [
+    { label: 'All', to: '/shop', end: true, image: CATEGORIES[0].image },
+    ...CATEGORIES.map((c) => ({ label: c.name, to: `/shop/${c.slug}`, image: c.image })),
+  ];
+
+  if (kind) {
+    return (
+      <Listing
+        key={`type-${category}-${type}`}
+        products={pagePieces.filter((p) => isOfType(p, kind))}
+        eyebrow={name}
+        title={kind.name}
+        description={current.description}
+        crumbs={[{ label: 'Shop', to: '/shop' }, { label: name, to: `/shop/${category}` }, { label: kind.name }]}
+        tabs={tabs}
+        typeTabs={typeTabs}
+        typesLabel={`${name} types`}
+        searchLabel={`${kind.name.toLowerCase()} ${name.toLowerCase()}`}
+        emptyHint={{
+          title: `No ${kind.name.toLowerCase()} pieces online yet`,
+          text: 'Our specialists can show you more in the showroom or on a call.',
+          to: `/shop/${category}`,
+          cta: `See all ${name.toLowerCase()}`,
+        }}
+      />
+    );
+  }
 
   return (
     <Listing
       key={`category-${category}-${q}-${shape || ''}`}
-      products={getProductsByCategory(category)}
+      products={pagePieces}
       initialQuery={q}
       initialFilters={initialFilters}
-      eyebrow={q ? 'Search' : 'Collection'}
+      eyebrow={q ? 'Search' : undefined}
       title={q ? `Results for “${q}”` : name}
       plainTitle={Boolean(q)}
       description={current ? current.description : 'Handcrafted fine jewelry set with certified, conflict-free diamonds.'}
       crumbs={current ? [{ label: 'Shop', to: '/shop' }, { label: name }] : [{ label: 'Shop' }]}
-      tabs={[
-        { label: 'All', to: '/shop', end: true, image: CATEGORIES[0].image },
-        ...CATEGORIES.map((c) => ({ label: c.name, to: `/shop/${c.slug}`, image: c.image })),
-      ]}
+      tabs={tabs}
+      typeTabs={typeTabs}
+      typesLabel={`${name} types`}
       searchLabel={name.toLowerCase()}
     />
   );
 }
 
-function Listing({ products: pageProducts, initialQuery = '', initialFilters = EMPTY_FILTERS, eyebrow, title, plainTitle, description, crumbs, tabs, searchLabel }) {
+function Listing({ products: pageProducts, initialQuery = '', initialFilters = EMPTY_FILTERS, eyebrow, title, plainTitle, description, crumbs, tabs, typeTabs, typesLabel, searchLabel, emptyHint }) {
   const [filters, setFilters] = useState(initialFilters);
   const [query, setQuery] = useState(initialQuery);
   const [sort, setSort] = useState('featured');
@@ -442,11 +619,14 @@ function Listing({ products: pageProducts, initialQuery = '', initialFilters = E
 
           <div className="mt-8 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
             <div>
-              <span className="flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent">
-                <span className="h-px w-10 origin-left animate-line-grow bg-accent" />
-                {eyebrow}
-              </span>
-              <h1 className="mt-3 animate-rise text-[44px] leading-[1.05] md:text-[60px]" style={{ animationDelay: '150ms' }}>
+              {/* Small label over the title, only where it says something (the category over a type, "Search") */}
+              {eyebrow && (
+                <span className="mb-3 flex items-center gap-3 text-[12px] font-medium uppercase tracking-[0.25em] text-accent">
+                  <span className="h-px w-10 origin-left animate-line-grow bg-accent" />
+                  {eyebrow}
+                </span>
+              )}
+              <h1 className="animate-rise text-[44px] leading-[1.05] md:text-[60px]" style={{ animationDelay: '150ms' }}>
                 {plainTitle ? title : <StyledTitle text={title} />}
               </h1>
             </div>
@@ -455,7 +635,11 @@ function Listing({ products: pageProducts, initialQuery = '', initialFilters = E
             </Reveal>
           </div>
 
-          {/* Style tabs */}
+          {/* Tabs: the categories on the main shop page and on ring style pages; inside a category, its types
+              (Riviera, Tennis, Pendant…) instead, a level down like in the menu */}
+          {typeTabs ? (
+            <TypeTabs tabs={typeTabs} label={typesLabel} />
+          ) : (
           <ul className="no-scrollbar -mx-1 mt-9 flex gap-3 overflow-x-auto px-1 pb-1">
             {tabs.map((t, i) => (
               <li key={t.to} className="shrink-0 animate-rise" style={{ animationDelay: `${400 + i * 70}ms` }}>
@@ -488,6 +672,7 @@ function Listing({ products: pageProducts, initialQuery = '', initialFilters = E
               </li>
             ))}
           </ul>
+          )}
         </div>
       </section>
 
@@ -590,13 +775,31 @@ function Listing({ products: pageProducts, initialQuery = '', initialFilters = E
               <div
                 data-no-reveal
                 key={`${sort}|${JSON.stringify(filters)}|${price}`}
-                className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:gap-x-5 xl:grid-cols-4"
+                className="mt-8 grid grid-cols-2 gap-x-4 gap-y-9 md:grid-cols-3 lg:gap-x-6"
               >
                 {products.map((p, i) => (
-                  <CardReveal key={p.id} index={i} columns={4}>
+                  <CardReveal key={p.id} index={i} columns={3}>
                     <ProductCard product={p} />
                   </CardReveal>
                 ))}
+              </div>
+            ) : emptyHint && !pageProducts.length ? (
+              // A type with no pieces online yet
+              <div className="mt-8 rounded-2xl border border-dashed border-white/10 px-6 py-20 text-center">
+                <Icon name="diamond" size={34} className="soft-glow mx-auto text-accent" />
+                <p className="mt-4 font-heading text-[26px] text-white">{emptyHint.title}</p>
+                <p className="mt-2 text-white/55">{emptyHint.text}</p>
+                <div className="mt-6 flex flex-wrap justify-center gap-3">
+                  <Link to={emptyHint.to} className="rounded-full bg-accent px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-noir hover:bg-champagne">
+                    {emptyHint.cta}
+                  </Link>
+                  <Link
+                    to="/book-an-appointment"
+                    className="rounded-full border border-white/15 px-7 py-3 text-[12px] font-semibold uppercase tracking-[0.18em] text-white/85 hover:border-accent hover:text-champagne"
+                  >
+                    Book an appointment
+                  </Link>
+                </div>
               </div>
             ) : (
               <div className="mt-8 rounded-2xl border border-dashed border-white/10 px-6 py-20 text-center">
