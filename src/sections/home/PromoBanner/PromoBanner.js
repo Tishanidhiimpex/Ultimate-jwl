@@ -18,7 +18,7 @@ const CONSULTATIONS = [
     title: 'Visit Our Showroom',
     text: "See diamonds up close at our 47th Street showroom, in the heart of New York's Diamond District.",
     cta: 'Visit In-Store',
-    to: '/book-an-appointment?meeting=in-person',
+    to: '/shop',
     image: HOME_PHOTOS['consult-store'][0],
   },
   {
