@@ -4,7 +4,6 @@ import Icon from '../../../components/common/Icon/Icon';
 import Reveal from '../../../components/motion/Reveal';
 import Sparkles from '../../../components/motion/Sparkles';
 import SplitText from '../../../components/motion/SplitText';
-import useScrollFx from '../../../components/motion/useScrollFx';
 import { CATEGORIES } from '../../../data/categories';
 import { cn } from '../../../utils/helpers';
 
@@ -51,12 +50,6 @@ export default function ShopByCategory() {
     return () => clearTimeout(timer);
   }, [visible]);
 
-  // Big outlined word drifts sideways while the section scrolls past
-  const wordRef = useScrollFx((el, rect, vh) => {
-    const p = (vh - rect.top) / (vh + rect.height);
-    el.style.transform = `translate3d(${(0.4 - p) * 40}%, 0, 0)`;
-  });
-
   // Auto-rotate the large card: the next slide starts when the active progress bar finishes
   // filling, so pausing on hover keeps bar and slide in sync.
   const next = () => setActive((a) => (a + 1) % CATEGORIES.length);
@@ -72,9 +65,8 @@ export default function ShopByCategory() {
   return (
     <section className="relative overflow-hidden py-20 lg:py-28">
       <span
-        ref={wordRef}
         aria-hidden="true"
-        className="text-outline pointer-events-none absolute left-0 top-6 select-none whitespace-nowrap font-heading text-[26vw] italic leading-none will-change-transform lg:text-[17vw]"
+        className="text-outline pointer-events-none absolute left-[6%] top-6 select-none whitespace-nowrap font-heading text-[26vw] italic leading-none lg:text-[17vw]"
       >
         Discover
       </span>
