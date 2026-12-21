@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import Icon from '../../components/common/Icon/Icon';
 import ProductCard from '../../components/common/ProductCard/ProductCard';
@@ -59,9 +59,118 @@ function QtyStepper({ value, onChange }) {
   );
 }
 
-/* Main photo: zooms toward the cursor on hover */
+/* Full-screen photo viewer: the whole photo, arrows, thumbnails; Escape, arrow keys and swipes work */
+function Lightbox({ product, active, onChange, onClose }) {
+  const dialog = useRef(null);
+  const swipe = useRef(null);
+  const total = product.images.length;
+  const show = (i) => onChange((i + total) % total);
+
+  useEffect(() => {
+    const d = dialog.current;
+    const opener = document.activeElement;
+    d.showModal();
+    document.body.style.overflow = 'hidden';
+    return () => {
+      d.close();
+      document.body.style.overflow = '';
+      opener?.focus?.();
+    };
+  }, []);
+
+  const arrow = (dir) => (
+    <button
+      type="button"
+      onClick={() => show(active + dir)}
+      aria-label={dir < 0 ? 'Previous image' : 'Next image'}
+      className={cn(
+        'absolute top-1/2 z-10 grid h-12 w-12 -translate-y-1/2 place-items-center rounded-full border border-white/15 bg-black/50 text-white backdrop-blur transition-colors hover:border-accent hover:bg-accent hover:text-noir',
+        dir < 0 ? 'left-3 md:left-8' : 'right-3 md:right-8'
+      )}
+    >
+      <Icon name={dir < 0 ? 'chevronLeft' : 'chevronRight'} size={22} />
+    </button>
+  );
+
+  return (
+    <dialog
+      ref={dialog}
+      data-lenis-prevent
+      aria-label={`${product.name} photos`}
+      onCancel={(e) => {
+        e.preventDefault();
+        onClose();
+      }}
+      onKeyDown={(e) => {
+        if (e.key === 'ArrowLeft') show(active - 1);
+        if (e.key === 'ArrowRight') show(active + 1);
+      }}
+      className="m-0 h-[100dvh] max-h-none w-screen max-w-none bg-black/75 p-0 text-white backdrop-blur-[2px] backdrop:bg-transparent"
+    >
+      <div className="flex h-full animate-fade-up flex-col">
+        {/* Top bar: counter and close */}
+        <div className="flex items-center justify-between px-5 py-4 md:px-8">
+          <span className="text-[12px] uppercase tracking-[0.2em] text-white/60">
+            <span className="text-champagne">{active + 1}</span> / {total}
+          </span>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Close"
+            className="grid h-11 w-11 place-items-center rounded-full border border-white/15 transition-colors hover:border-accent hover:text-champagne"
+          >
+            <Icon name="close" size={20} />
+          </button>
+        </div>
+
+        {/* The photo, whole */}
+        <div
+          className="relative flex min-h-0 flex-1 items-center justify-center px-4 md:px-24"
+          onClick={(e) => e.target === e.currentTarget && onClose()}
+          onPointerDown={(e) => (swipe.current = e.clientX)}
+          onPointerUp={(e) => {
+            const dx = e.clientX - (swipe.current ?? e.clientX);
+            if (Math.abs(dx) > 50) show(active + (dx < 0 ? 1 : -1));
+            swipe.current = null;
+          }}
+        >
+          {/* the photo in a square panel; the page stays dimly visible around it */}
+          <div className="aspect-square max-h-full w-[min(760px,100%)] overflow-hidden rounded-2xl bg-black shadow-[0_40px_120px_-30px_rgba(0,0,0,0.95)] ring-1 ring-white/10">
+            <img key={active} src={product.images[active]} alt={`${product.name} – view ${active + 1}`} draggable={false} className="h-full w-full animate-fade-up select-none object-contain" />
+          </div>
+          {total > 1 && arrow(-1)}
+          {total > 1 && arrow(1)}
+        </div>
+
+        {/* Thumbnails */}
+        {total > 1 && (
+          <div className="no-scrollbar flex justify-center gap-3 overflow-x-auto px-5 pb-6 pt-4">
+            {product.images.map((img, i) => (
+              <button
+                key={`${img}-lb-${i}`}
+                type="button"
+                onClick={() => onChange(i)}
+                aria-label={`View image ${i + 1}`}
+                aria-current={i === active}
+                className={cn(
+                  'h-16 w-16 shrink-0 overflow-hidden rounded-lg border-2 transition-all md:h-20 md:w-20',
+                  i === active ? 'border-accent' : 'border-white/15 opacity-70 hover:opacity-100'
+                )}
+              >
+                <img src={img} alt="" className="h-full w-full bg-black object-cover" />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+    </dialog>
+  );
+}
+
+/* Main photo: zooms toward the cursor on hover; a click opens it full screen */
 function Gallery({ product, active, onChange }) {
   const [origin, setOrigin] = useState('50% 50%');
+  const [open, setOpen] = useState(false);
   const total = product.images.length;
   const show = (i) => onChange((i + total) % total);
 
@@ -91,13 +200,18 @@ function Gallery({ product, active, onChange }) {
 
       {/* Main image */}
       <div className="group relative aspect-square overflow-hidden rounded-3xl bg-noir-100" onMouseMove={handleMove}>
-        <img
-          key={active}
-          src={product.images[active]}
-          alt={`${product.name} – view ${active + 1}`}
-          style={{ transformOrigin: origin }}
-          className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-150"
-        />
+        <button type="button" onClick={() => setOpen(true)} aria-label="Open photo full screen" className="block h-full w-full cursor-zoom-in">
+          <img
+            key={active}
+            src={product.images[active]}
+            alt={`${product.name} – view ${active + 1}`}
+            style={{ transformOrigin: origin }}
+            className="h-full w-full object-cover transition-transform duration-300 ease-out group-hover:scale-150"
+          />
+        </button>
+        <span className="pointer-events-none absolute right-5 top-5 grid h-10 w-10 place-items-center rounded-full bg-black/60 text-white opacity-0 backdrop-blur transition-opacity group-hover:opacity-100">
+          <Icon name="expand" size={17} />
+        </span>
         {product.badge && (
           <span
             className={cn(
@@ -130,6 +244,7 @@ function Gallery({ product, active, onChange }) {
           ))}
         </div>
       </div>
+      {open && <Lightbox product={product} active={active} onChange={onChange} onClose={() => setOpen(false)} />}
     </div>
   );
 }
