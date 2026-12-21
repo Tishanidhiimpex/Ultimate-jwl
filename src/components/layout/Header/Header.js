@@ -353,10 +353,10 @@ export default function Header() {
           )}
         />
 
-        {/* Search panel */}
+        {/* Search panel (one layer below the icon row, so the icon tooltips show over it) */}
         <div
           className={cn(
-            'absolute inset-x-0 top-full overflow-hidden border-b border-white/10 bg-noir-50/95 backdrop-blur-xl transition-all duration-500',
+            'absolute inset-x-0 top-full -z-10 overflow-hidden border-b border-white/10 bg-noir-50/95 backdrop-blur-xl transition-all duration-500',
             searchOpen ? 'visible max-h-32 opacity-100' : 'invisible max-h-0 opacity-0'
           )}
         >
