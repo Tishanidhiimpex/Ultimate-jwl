@@ -19,7 +19,7 @@ export default function Reveal({
   const vars = { '--delay': `${delay}ms`, ...(duration ? { '--dur': `${duration}ms` } : null) };
 
   // A fully clipped element counts as "not visible" to the browser, so it would never be
-  // revealed. For wipe variants we watch an unclipped outer box and clip the inner one.
+  // revealed.For wipe variants we watch an unclipped outer box and clip the inner one.
   if (variant.startsWith('clip')) {
     return (
       <Tag ref={ref} className={className} style={style} {...rest}>
