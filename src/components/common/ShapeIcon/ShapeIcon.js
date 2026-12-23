@@ -203,13 +203,23 @@ const GLINTS = [
 ];
 const glint = ([x, y, r]) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`;
 
-/** A diamond shape as fine gold line art: girdle, table and facets. Decorative. */
-export default function ShapeIcon({ shape, className, style }) {
+/**
+ * A diamond shape as fine gold line art: girdle, table and facets. Decorative.
+ * draw (optional): false keeps the lines hidden, true draws them in like a sketch (outline,
+ * then table, then facets), starting after `delay` ms. Leave it out for a static icon.
+ */
+export default function ShapeIcon({ shape, className, style, draw, delay = 0 }) {
   const id = useId().replace(/:/g, '');
   const cut = cutDrawing(shape);
   if (!cut) return null;
   return (
-    <svg viewBox="0 0 100 100" aria-hidden="true" focusable="false" className={cn('overflow-visible', className)} style={style}>
+    <svg
+      viewBox="0 0 100 100"
+      aria-hidden="true"
+      focusable="false"
+      className={cn('overflow-visible', draw !== undefined && 'shape-draw', draw && 'is-drawn', className)}
+      style={draw !== undefined ? { ...style, '--d': `${delay}ms` } : style}
+    >
       <defs>
         {/* Light gold at the top left, deeper gold at the bottom right, as if lit from above */}
         <linearGradient id={`g${id}`} x1="0" y1="0" x2="1" y2="1">
@@ -222,14 +232,31 @@ export default function ShapeIcon({ shape, className, style }) {
           <stop offset="1" stopColor="#b8975a" stopOpacity="0.04" />
         </radialGradient>
       </defs>
-      <polygon points={cut.girdle} fill={`url(#t${id})`} stroke="none" />
+      <polygon points={cut.girdle} fill={`url(#t${id})`} stroke="none" className="sd-fill" />
       <g fill="none" stroke={`url(#g${id})`} strokeWidth="0.8" strokeLinejoin="round" opacity="0.8">
         {cut.facets.map((f, i) => (
-          <polygon key={i} points={f} />
+          <polygon key={i} points={f} pathLength="1" className="sd" style={{ '--o': `${600 + i * 25}ms` }} />
         ))}
       </g>
-      <polygon points={cut.table} fill="none" stroke={`url(#g${id})`} strokeWidth="1.1" strokeLinejoin="round" />
-      <polygon points={cut.girdle} fill="none" stroke={`url(#g${id})`} strokeWidth="2" strokeLinejoin="round" />
+      <polygon
+        points={cut.table}
+        fill="none"
+        stroke={`url(#g${id})`}
+        strokeWidth="1.1"
+        strokeLinejoin="round"
+        pathLength="1"
+        className="sd"
+        style={{ '--o': '350ms' }}
+      />
+      <polygon
+        points={cut.girdle}
+        fill="none"
+        stroke={`url(#g${id})`}
+        strokeWidth="2"
+        strokeLinejoin="round"
+        pathLength="1"
+        className="sd"
+      />
       {GLINTS.map((g) => (
         <path key={g.join()} d={glint(g)} fill="#fff8e8" className="stone-glint" />
       ))}

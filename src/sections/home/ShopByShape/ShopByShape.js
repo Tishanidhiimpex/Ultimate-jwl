@@ -267,13 +267,18 @@ export default function ShopByShape() {
                       {/* Glow rises from the bottom on hover */}
                       <span className="pointer-events-none absolute inset-x-0 bottom-0 h-0 bg-gradient-to-t from-accent/20 to-transparent transition-all duration-700 group-hover:h-full" />
 
-                      {/* Shape: dashed ring spins and the stone tilts and sparkles on hover */}
+                      {/* Shape: draws itself in gold line when the cards appear; on hover the dashed
+                          ring spins and the stone turns once in 3D and sparkles */}
                       <span className="relative grid h-24 w-24 place-items-center rounded-full bg-black shadow-[inset_0_0_30px_rgba(184,151,90,0.12)]">
                         <span className="absolute inset-0 rounded-full border border-dashed border-accent/0 transition-colors duration-500 group-hover:animate-spin-slow group-hover:border-accent/60" />
-                        <ShapeIcon
-                          shape={shape.name}
-                          className="h-16 w-16 transition-all duration-500 group-hover:-rotate-6 group-hover:scale-110 group-hover:drop-shadow-[0_0_14px_rgba(230,207,156,0.55)]"
-                        />
+                        <span className="block transition-transform duration-500 group-hover:scale-110">
+                          <ShapeIcon
+                            shape={shape.name}
+                            draw={visible}
+                            delay={300 + Math.min(i, 8) * 120}
+                            className="shape-turn h-16 w-16 transition-[filter] duration-500 group-hover:drop-shadow-[0_0_14px_rgba(230,207,156,0.55)]"
+                          />
+                        </span>
                       </span>
 
                       <span className="relative mt-5 font-heading text-[22px] font-normal leading-none text-white">{shape.name}</span>

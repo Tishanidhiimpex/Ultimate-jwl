@@ -1,5 +1,6 @@
 import Hero from '../../sections/home/Hero/Hero';
 import PressMarquee from '../../sections/home/PressMarquee/PressMarquee';
+import DiamondShowcase from '../../sections/home/DiamondShowcase/DiamondShowcase';
 import ShopByCategory from '../../sections/home/ShopByCategory/ShopByCategory';
 import FeaturedProducts from '../../sections/home/FeaturedProducts/FeaturedProducts';
 import ShopByShape from '../../sections/home/ShopByShape/ShopByShape';
@@ -16,6 +17,7 @@ export default function Home() {
     <div className="theme-dark grain overflow-x-clip bg-noir text-white">
       <Hero />
       <PressMarquee />
+      <DiamondShowcase />
       <ShopByCategory />
       <GemDivider />
       <ShopByShape />
