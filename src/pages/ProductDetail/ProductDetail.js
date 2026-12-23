@@ -8,6 +8,7 @@ import { SITE } from '../../constants/site';
 import { METAL_COLORS, RING_SIZES, getProductBySlug, getProductsByCategory, needsSize } from '../../data/products';
 import { getCategory, getRingStyle } from '../../data/categories';
 import { useCart } from '../../context/CartContext';
+import { flyTo } from '../../components/motion/FlyTo';
 import { formatPrice, cn } from '../../utils/helpers';
 
 const BADGE_STYLES = {
@@ -306,11 +307,12 @@ export default function ProductDetail() {
     ['Availability', product.availability],
   ].filter(Boolean);
 
-  const handleAdd = () => {
+  const handleAdd = (e) => {
     if (isRing && !size) {
       setSizeError(true);
       return;
     }
+    flyTo(e.currentTarget, 'cart', 'diamond');
     addToCart(product, qty, isRing ? { size } : {});
     setAdded(true);
     setTimeout(() => setAdded(false), 3500);
@@ -449,7 +451,10 @@ export default function ProductDetail() {
                 {added ? 'Added to Bag' : 'Add to Bag'}
               </button>
               <button
-                onClick={() => toggleWishlist(product.id)}
+                onClick={(e) => {
+                  if (!wished) flyTo(e.currentTarget, 'wishlist', 'heart');
+                  toggleWishlist(product.id);
+                }}
                 aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
                 className={cn(
                   'grid h-11 w-11 shrink-0 place-items-center rounded-full border transition-colors',

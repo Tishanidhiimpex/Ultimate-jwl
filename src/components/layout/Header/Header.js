@@ -7,6 +7,7 @@ import { SITE } from '../../../constants/site';
 import { useCart } from '../../../context/CartContext';
 import { cn } from '../../../utils/helpers';
 import { setScrollLocked } from '../../motion/SiteMotion';
+import { FLY_LAND, FLY_START } from '../../motion/FlyTo';
 
 function CountBadge({ value }) {
   if (!value) return null;
@@ -209,6 +210,25 @@ export default function Header() {
     setHidden(false);
   }, [pathname]);
 
+  // Something is flying to the bag / wishlist icon (components/motion/FlyTo.js): show the
+  // header so the icon is there, and give the icon a little shake when it lands
+  useEffect(() => {
+    const onStart = () => setHidden(false);
+    const onLand = (e) => {
+      const el = document.querySelector(`[data-fly-target="${e.detail}"]`);
+      if (!el) return;
+      el.classList.remove('fly-land');
+      void el.offsetWidth; // restart the animation
+      el.classList.add('fly-land');
+    };
+    window.addEventListener(FLY_START, onStart);
+    window.addEventListener(FLY_LAND, onLand);
+    return () => {
+      window.removeEventListener(FLY_START, onStart);
+      window.removeEventListener(FLY_LAND, onLand);
+    };
+  }, []);
+
   useEffect(() => {
     let last = window.scrollY;
     const onScroll = () => {
@@ -335,12 +355,12 @@ export default function Header() {
               <Icon name="user" size={22} />
               <IconTip>Account</IconTip>
             </Link>
-            <Link to="/wishlist" aria-label="Wishlist" data-magnetic="0.45" className={iconClass}>
+            <Link to="/wishlist" aria-label="Wishlist" data-magnetic="0.45" data-fly-target="wishlist" className={iconClass}>
               <Icon name="heart" size={22} />
               <CountBadge value={wishlist.length} />
               <IconTip>Wishlist{wishlist.length > 0 && ` · ${wishlist.length}`}</IconTip>
             </Link>
-            <Link to="/cart" aria-label="Cart" data-magnetic="0.45" className={iconClass}>
+            <Link to="/cart" aria-label="Cart" data-magnetic="0.45" data-fly-target="cart" className={iconClass}>
               <Icon name="bag" size={22} />
               <CountBadge value={cartCount} />
               <IconTip>Cart{cartCount > 0 && ` · ${cartCount}`}</IconTip>

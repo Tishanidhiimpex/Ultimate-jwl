@@ -174,16 +174,9 @@ export default function FeaturedProducts() {
     <div ref={wrapRef} style={pin ? { height: pin.height + pin.travel + pin.hold * 2 } : undefined}>
       <section
         ref={sectionRef}
-        onMouseMove={(e) => {
-          const r = e.currentTarget.getBoundingClientRect();
-          e.currentTarget.style.setProperty("--lx", `${e.clientX - r.left}px`);
-          e.currentTarget.style.setProperty("--ly", `${e.clientY - r.top}px`);
-        }}
-        className={cn("group/light relative pb-12 pt-20 lg:pb-14 lg:pt-28", pinned && "sticky")}
+        className={cn("relative pb-12 pt-20 lg:pb-14 lg:pt-28", pinned && "sticky")}
         style={pinned ? { top: pin.top } : undefined}
       >
-        {/* Soft gold light that follows the cursor across the section */}
-        <div className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-700 group-hover/light:opacity-100" style={{ background: "radial-gradient(520px circle at var(--lx, 50%) var(--ly, 50%), rgba(184,151,90,0.11), transparent 60%)" }} />
         <div className="pointer-events-none absolute left-1/2 top-1/3 h-[500px] w-[800px] -translate-x-1/2 rounded-full bg-accent/[0.07] blur-[150px]" />
 
         <div className="relative mx-auto w-full max-w-[1600px] px-5 sm:px-8 lg:px-12">

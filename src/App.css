@@ -232,7 +232,21 @@
   100% { transform: scaleX(1); }
 }
 .page-curtain {
-  animation: curtain-lift 1.1s cubic-bezier(0.77, 0, 0.18, 1) both;
+  animation: curtain-lift 1.5s cubic-bezier(0.77, 0, 0.18, 1) both;
+}
+/* Diamond on the curtain: each line draws in turn, then the stone flashes */
+@keyframes gem-line { to { stroke-dashoffset: 0; } }
+@keyframes gem-flash {
+  0%, 55% { filter: drop-shadow(0 0 0 rgba(230, 207, 156, 0)); }
+  70% { filter: drop-shadow(0 0 14px rgba(243, 226, 184, 1)) brightness(1.4); }
+  100% { filter: drop-shadow(0 0 4px rgba(230, 207, 156, 0.4)); }
+}
+.curtain-gem { animation: gem-flash 1s ease-out both; }
+.curtain-gem path {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: gem-line 0.35s cubic-bezier(0.65, 0, 0.35, 1) forwards;
+  animation-delay: calc(var(--i) * 90ms);
 }
 .page-curtain__brand { animation: curtain-brand 1s ease-out both; }
 .page-curtain__line { animation: curtain-line 0.9s cubic-bezier(0.77, 0, 0.18, 1) both; transform-origin: left; }
@@ -294,7 +308,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .page-curtain, .page-curtain__brand, .page-curtain__line { animation: none; display: none; }
+  .page-curtain, .page-curtain__brand, .page-curtain__line, .curtain-gem, .curtain-gem path { animation: none; display: none; }
   .auto-reveal:not(.is-in) { opacity: 1; }
   .auto-reveal.is-in { animation: none; }
 }
@@ -517,3 +531,33 @@ main.page-enter { animation: page-enter 0.75s cubic-bezier(0.2, 0.7, 0.2, 1) bac
 @keyframes video-load { from { transform: translateX(-100%); } to { transform: translateX(300%); } }
 .video-load-line { animation: video-load 1.6s cubic-bezier(0.65, 0, 0.35, 1) infinite; }
 @media (prefers-reduced-motion: reduce) { .video-load-line { animation: none; } }
+
+/* ---- Fly to bag / wishlist (components/motion/FlyTo.js) ---- */
+/* The header icon shakes and glows as the flying diamond / heart lands on it */
+@keyframes fly-land {
+  0% { transform: scale(1) rotate(0deg); }
+  25% { transform: scale(1.3) rotate(-12deg); color: #f3e2b8; filter: drop-shadow(0 0 8px rgba(230, 207, 156, 0.9)); }
+  50% { transform: scale(1.1) rotate(9deg); }
+  75% { transform: scale(1.05) rotate(-5deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+.fly-land > svg { animation: fly-land 0.7s cubic-bezier(0.2, 0.7, 0.2, 1); }
+/* A gold ring ripples out from the icon */
+@keyframes fly-ring { from { transform: scale(0.4); opacity: 0.9; } to { transform: scale(2.4); opacity: 0; } }
+.fly-land::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(230, 207, 156, 0.9);
+  pointer-events: none;
+  animation: fly-ring 0.8s ease-out forwards;
+}
+
+/* ---- Diamond rain on the order confirmation (components/motion/DiamondRain.js) ---- */
+@keyframes diamond-fall {
+  0% { transform: translate3d(0, -8vh, 0) rotate(0deg); }
+  50% { transform: translate3d(var(--sway), 50vh, 0) rotate(calc(var(--spin) / 2)); }
+  100% { transform: translate3d(0, 108vh, 0) rotate(var(--spin)); }
+}
+.diamond-fall { animation: diamond-fall linear both; }

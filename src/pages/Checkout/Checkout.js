@@ -4,6 +4,7 @@ import Icon from '../../components/common/Icon/Icon';
 import Money from '../../components/motion/Money';
 import SplitText from '../../components/motion/SplitText';
 import Sparkles from '../../components/motion/Sparkles';
+import DiamondRain from '../../components/motion/DiamondRain';
 import { spotlight, trackSpot } from '../../components/motion/Spotlight';
 import { SITE } from '../../constants/site';
 import { useCart } from '../../context/CartContext';
@@ -220,6 +221,8 @@ export default function Checkout() {
   if (order) {
     return (
       <section className="bg-noir-100 py-14 lg:py-20">
+        {/* Celebration: gold diamonds and stars shower down once */}
+        <DiamondRain />
         <div className="container max-w-2xl">
           <div className="mb-10 flex justify-center">
             <Steps current={2} />

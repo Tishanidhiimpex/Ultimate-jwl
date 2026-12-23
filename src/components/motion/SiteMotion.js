@@ -4,12 +4,23 @@ import { SITE } from '../../constants/site';
 const reducedMotion = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
 /* ------------------------------------------------------------------ */
-/* Page curtain: a black panel with the brand name lifts off each new page */
+/* Page curtain: a black panel with the brand name lifts off each new page.
+   A diamond draws itself line by line above the name and flashes before the panel lifts. */
 /* ------------------------------------------------------------------ */
 export function PageCurtain({ routeKey }) {
   return (
     <div key={routeKey} aria-hidden="true" className="page-curtain pointer-events-none fixed inset-0 z-[80] grid place-items-center bg-black">
       <div className="flex flex-col items-center gap-4">
+        <svg viewBox="0 0 48 40" className="curtain-gem mb-1 h-12 w-14 overflow-visible" fill="none" stroke="#e6cf9c" strokeWidth="1" strokeLinejoin="round" strokeLinecap="round">
+          {[
+            'M10 4 H38 L46 14 L24 37 L2 14 Z', // outline
+            'M2 14 H46', // girdle
+            'M10 4 L16 14 L24 4 L32 14 L38 4', // crown facets
+            'M16 14 L24 37 L32 14', // pavilion facets
+          ].map((d, i) => (
+            <path key={d} d={d} pathLength="1" style={{ '--i': i }} />
+          ))}
+        </svg>
         <span className="page-curtain__brand font-heading text-[clamp(22px,3vw,34px)] uppercase text-white">{SITE.name}</span>
         <span className="page-curtain__line h-px w-40 bg-gradient-to-r from-transparent via-accent to-transparent" />
       </div>

@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import Icon from '../Icon/Icon';
 import Sparkles from '../../motion/Sparkles';
+import { flyTo } from '../../motion/FlyTo';
 import { MAX_COMPARE, useCart } from '../../../context/CartContext';
 import { METAL_COLORS } from '../../../data/products';
 import { formatPrice, cn } from '../../../utils/helpers';
@@ -130,8 +131,11 @@ export default function ProductCard({ product, dark = true }) {
         )}
 
         <button
-          onClick={() => {
-            if (!wished) setPop((p) => p + 1);
+          onClick={(e) => {
+            if (!wished) {
+              setPop((p) => p + 1);
+              flyTo(e.currentTarget, 'wishlist', 'heart');
+            }
             toggleWishlist(product.id);
           }}
           aria-label={wished ? 'Remove from wishlist' : 'Add to wishlist'}
