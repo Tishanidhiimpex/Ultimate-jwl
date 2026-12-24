@@ -790,8 +790,7 @@ export const POLICIES = {
 function Hero({ policy }) {
   const tel = SITE.phone.replace(/\s/g, '');
   return (
-    <section onMouseMove={trackSpot} className="relative overflow-hidden pb-14 pt-24 text-center lg:pb-16 lg:pt-28">
-      <div className="pointer-events-none absolute inset-0" style={{ backgroundImage: spotlight(0.1, 520) }} />
+    <section className="relative overflow-hidden pb-14 pt-24 text-center lg:pb-16 lg:pt-28">
       <div className="pointer-events-none absolute left-1/2 top-0 h-[340px] w-[720px] -translate-x-1/2 animate-float rounded-full bg-accent/10 blur-[140px] motion-reduce:animate-none" />
       <div className="container relative">
         <Reveal variant="fade" className="inline-flex items-center gap-3 text-[11px] font-medium uppercase tracking-wide4 text-accent">

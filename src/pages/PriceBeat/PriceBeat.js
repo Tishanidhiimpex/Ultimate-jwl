@@ -141,7 +141,7 @@ function VirtualConsultation() {
                   Book Appointment
                 </LuxeButton>
               </div>
-              <ul className="relative grid grid-cols-3 gap-y-8 sm:grid-cols-5">
+              <ul className="relative grid grid-cols-3 gap-y-8 sm:grid--cols5">
                 {CLOCKS.map((c) => (
                   <WorldClock key={c.city} {...c} now={now} />
                 ))}
