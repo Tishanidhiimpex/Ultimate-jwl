@@ -375,14 +375,34 @@ function buildScene(THREE, canvas) {
   const edges = new THREE.LineSegments(edgeGeo, edgeMat);
   edges.scale.setScalar(1.002);
 
+  // pivot: place, size, resting tilt and wobble
+  //   spinner: the slow auto-turn
+  //     orient: the user's drag, kept as a quaternion and always applied in the pivot's axes, so
+  //             a sideways drag turns it sideways even after it has been tipped face-on (no gimbal lock)
   const pivot = new THREE.Group();
   const spinner = new THREE.Group();
+  const orient = new THREE.Group();
   const gem = new THREE.Group(); // the stone, which shrinks and rises into the setting
   gem.add(stone, edges);
   const ring = ringParts(THREE, env);
-  spinner.add(gem, ring.group);
+  orient.add(gem, ring.group);
+  spinner.add(orient);
   pivot.add(spinner);
   scene.add(pivot);
+
+  const UP = new THREE.Vector3(0, 1, 0);
+  const tipAxis = new THREE.Vector3();
+  const turnQ = new THREE.Quaternion();
+  // Turn by a drag: dx spins it left/right, dy tips it toward/away from the viewer
+  const turn = (dx, dy) => {
+    if (dx) orient.quaternion.premultiply(turnQ.setFromAxisAngle(UP, dx));
+    if (dy) {
+      // The pivot's x axis, seen from inside the auto-turning spinner
+      tipAxis.set(1, 0, 0).applyAxisAngle(UP, -spinner.rotation.y);
+      orient.quaternion.premultiply(turnQ.setFromAxisAngle(tipAxis, dy));
+    }
+    orient.quaternion.normalize();
+  };
 
   // Key light for the gold, plus one that follows the cursor lamp
   const key = new THREE.DirectionalLight(0xfff1d6, 2.6);
@@ -438,20 +458,20 @@ function buildScene(THREE, canvas) {
   };
   resize();
 
-  const render = (time, yaw, pitch, lamp, scatter, ringT) => {
+  const render = (time, lamp, scatter, ringT) => {
     const wide = camera.aspect > 1.1; // desktop: stone sits right of the caption
     const loose = ease(scatter);
     const set = span(ringT, 0, 0.55); // stone moving into the setting
     gem.scale.setScalar(1 - (1 - GEM_SCALE) * set);
     gem.position.y = (GEM_Y + RING_OFF) * set;
     ring.update(ringT);
-    pivot.rotation.set(0.45 - 0.2 * set + pitch + Math.sin(time * 0.8) * 0.04, 0, Math.sin(time * 0.5) * 0.05);
+    pivot.rotation.set(0.45 - 0.2 * set + Math.sin(time * 0.8) * 0.04, 0, Math.sin(time * 0.5) * 0.05);
     // Desktop: centred in the right half (71% across), filling the space beside the caption
     const halfW = Math.tan((camera.fov * Math.PI) / 360) * 6.6 * camera.aspect;
     pivot.position.set(wide ? 0.42 * halfW : 0, (wide ? 0 : 0.75) + Math.sin(time * 1.1) * 0.05, 0);
     pivot.scale.setScalar((wide ? 1.15 : 0.95) - 0.12 * set);
     // Turns faster while it assembles, as if it is being cut, then settles to a slow turn
-    spinner.rotation.y = time * 0.22 + yaw + loose * 2.2;
+    spinner.rotation.y = time * 0.22 + loose * 2.2;
 
     edgeMat.opacity = 0.2 * clamp01(1 - scatter * 1.5);
     uniforms.spin.value = time * 0.01;
@@ -475,7 +495,7 @@ function buildScene(THREE, canvas) {
     renderer.dispose();
   };
 
-  return { render, resize, dispose };
+  return { render, resize, dispose, turn };
 }
 
 export default function DiamondShowcase() {
@@ -489,10 +509,8 @@ export default function DiamondShowcase() {
     let frame = 0;
     let running = false;
     let cancelled = false;
-    let yaw = 0;
-    let yawVel = 0;
-    let pitch = 0; // up/down tilt from dragging
-    let pitchVel = 0;
+    let yawVel = 0; // left/right spin still running after a drag
+    let pitchVel = 0; // up/down tip still running after a drag
     let drag = null;
     let resizeObserver = null;
     let scatter = 1;
@@ -553,9 +571,8 @@ export default function DiamondShowcase() {
         scatter = Math.min(1, scatter + dt / 900);
       }
 
-      if (!drag) {
-        yaw += yawVel;
-        pitch += pitchVel;
+      if (!drag && (Math.abs(yawVel) > 1e-5 || Math.abs(pitchVel) > 1e-5)) {
+        stage?.turn(yawVel, pitchVel);
         yawVel *= 0.94; // drag spin keeps turning a moment, then settles
         pitchVel *= 0.94;
       }
@@ -565,7 +582,7 @@ export default function DiamondShowcase() {
       const idle = phase === 'built' && scatter === 0 && ringT === 1 && !drag && now - lastActive > 1500;
       if (idle && now - lastRender < 32) return;
       lastRender = now;
-      stage?.render(now / 1000, yaw, pitch, lamp, scatter, ringT);
+      stage?.render(now / 1000, lamp, scatter, ringT);
     };
 
     const start = () => {
@@ -597,9 +614,8 @@ export default function DiamondShowcase() {
       const u = drag.tilt ? (e.clientY - drag.y) * 0.008 : 0;
       drag.x = e.clientX;
       drag.y = e.clientY;
-      yaw += d;
+      stage?.turn(d, u);
       yawVel = d;
-      pitch += u;
       pitchVel = u;
     };
     const onUp = () => {
