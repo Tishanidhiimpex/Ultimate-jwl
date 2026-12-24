@@ -458,9 +458,27 @@ html.lenis, html.lenis body { height: auto; }
 }
 .uv-ring { animation: uv-ring 1.2s ease-out both; }
 
+/* Diamond Shapes cards: tilt toward the cursor (--rx/--ry set in JS) and lift on hover (--lift) */
+.shape-card {
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--lift, 0px));
+  transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.5s, box-shadow 0.5s;
+  will-change: transform;
+}
+/* Stones float gently, each at its own point in the cycle */
+@keyframes shape-float {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  50% { transform: translateY(-5px) rotate(1.5deg); }
+}
+.shape-float { animation: shape-float 4.2s ease-in-out infinite; }
+/* Gold bead running around the ring */
+@keyframes shape-orbit { to { transform: rotate(360deg); } }
+.shape-orbit { animation: shape-orbit 3.5s linear infinite; }
+
 
 @media (prefers-reduced-motion: reduce) {
   .stone-shine { transition: none; }
+  .shape-card { transform: none; }
+  .shape-float, .shape-orbit { animation: none; }
   .uv-row[data-charged='no'] img { filter: none; }
   .uv-ring { animation: none; opacity: 0; }
 }

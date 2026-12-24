@@ -925,6 +925,19 @@ function CaratSection() {
   );
 }
 
+// Shape cards lean toward the cursor (and carry the spotlight position)
+const shapeTilt = (e) => {
+  trackSpot(e);
+  const el = e.currentTarget;
+  const r = el.getBoundingClientRect();
+  el.style.setProperty('--ry', `${((e.clientX - r.left) / r.width - 0.5) * 14}deg`);
+  el.style.setProperty('--rx', `${(0.5 - (e.clientY - r.top) / r.height) * 12}deg`);
+};
+const shapeTiltReset = (e) => {
+  e.currentTarget.style.setProperty('--ry', '0deg');
+  e.currentTarget.style.setProperty('--rx', '0deg');
+};
+
 function ShapesSection() {
   const [ref, inView] = useInView({ threshold: 0.15 });
   return (
@@ -933,24 +946,56 @@ function ShapesSection() {
         <SectionTitle title="Diamond Shapes" />
         <ul ref={ref} className="mx-auto mt-14 grid max-w-5xl grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5 lg:gap-5">
           {EDU_SHAPES.map((s, i) => (
-            <li key={s.name} className={cn('transition-all duration-700 ease-out', inView ? 'translate-y-0 opacity-100' : 'translate-y-8 opacity-0')} style={{ transitionDelay: `${i * 70}ms` }}>
+            <li
+              key={s.name}
+              className={cn('transition-all duration-700 ease-out [perspective:900px]', inView ? 'translate-y-0 opacity-100 blur-0' : 'translate-y-8 opacity-0 blur-sm')}
+              style={{ transitionDelay: `${i * 70}ms` }}
+            >
               <Link
                 to={`/shop?shape=${encodeURIComponent(s.name)}`}
-                className="group flex h-full flex-col items-center rounded-2xl border border-white/10 bg-noir-50 px-4 pb-6 pt-8 text-center transition-all duration-500 hover:-translate-y-1.5 hover:border-accent/50 hover:shadow-[0_24px_50px_-24px_rgba(184,151,90,0.55)]"
+                onMouseMove={shapeTilt}
+                onMouseLeave={shapeTiltReset}
+                className="shape-card group relative flex h-full flex-col items-center overflow-hidden rounded-2xl border border-white/10 bg-noir-50 px-4 pb-6 pt-8 text-center hover:border-accent/50 hover:shadow-[0_24px_50px_-24px_rgba(184,151,90,0.55)] hover:[--lift:-6px]"
               >
-                <span className="relative grid h-28 w-28 place-items-center rounded-full bg-black shadow-[inset_0_0_30px_rgba(184,151,90,0.12)]">
+                {/* Gold light that follows the cursor */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-0 opacity-0 transition-opacity duration-500 group-hover:opacity-100"
+                  style={{ backgroundImage: spotlight(0.14, 260) }}
+                />
+
+                <span className="relative grid h-28 w-28 place-items-center rounded-full bg-black shadow-[inset_0_0_30px_rgba(184,151,90,0.12)] transition-shadow duration-500 group-hover:shadow-[inset_0_0_40px_rgba(184,151,90,0.3),0_0_40px_-10px_rgba(184,151,90,0.5)]">
                   <span className="absolute inset-0 rounded-full border border-dashed border-accent/0 transition-colors duration-500 group-hover:animate-spin-slow group-hover:border-accent/50" />
-                  {/* Real stone photo (public/img/education/shapes); a band of light crosses it on hover */}
-                  <Stone
-                    src={`/img/education/shapes/${s.name.toLowerCase()}.png`}
-                    alt={`${s.name} cut diamond`}
-                    className={cn('w-20 transition-all duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110', inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
+                  {/* A gold bead orbits the ring on hover */}
+                  <span aria-hidden="true" className="shape-orbit absolute inset-0 rounded-full opacity-0 transition-opacity duration-500 group-hover:opacity-100">
+                    <span className="absolute left-1/2 top-0 h-1.5 w-1.5 -translate-x-1/2 -translate-y-1/2 rounded-full bg-champagne shadow-[0_0_10px_2px_rgba(230,207,156,0.8)]" />
+                  </span>
+
+                  {/* Entrance pop (delayed per card) > idle float > hover turn (no delay) */}
+                  <span
+                    className={cn('block transition-all duration-700 ease-out', inView ? 'scale-100 opacity-100' : 'scale-50 opacity-0')}
                     style={{ transitionDelay: inView ? `${300 + i * 90}ms` : '0ms' }}
-                  />
+                  >
+                    <span className="shape-float block" style={{ animationDelay: `${(i % 5) * -0.7}s` }}>
+                      {/* Real stone photo (public/img/education/shapes); a band of light crosses it on hover */}
+                      <Stone
+                        src={`/img/education/shapes/${s.name.toLowerCase()}.png`}
+                        alt={`${s.name} cut diamond`}
+                        className="w-20 transition-transform duration-700 ease-out group-hover:-rotate-6 group-hover:scale-110"
+                      />
+                    </span>
+                  </span>
+                  <Sparkles spots={[{ x: 28, y: 30, size: 14, delay: 0 }, { x: 74, y: 40, size: 10, delay: 450 }, { x: 58, y: 74, size: 12, delay: 900 }]} />
                 </span>
-                <span className="mt-5 font-heading text-[24px] text-white">{s.name}</span>
-                <span className="mt-3 border-b border-accent/40 pb-0.5 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent transition-colors group-hover:border-champagne group-hover:text-champagne">
+
+                <span className="relative mt-5 font-heading text-[24px] text-white transition-all duration-500 group-hover:tracking-wide group-hover:text-champagne">
+                  {s.name}
+                </span>
+                <span className="relative mt-3 pb-1 text-[10px] font-semibold uppercase tracking-[0.18em] text-accent transition-colors group-hover:text-champagne">
                   {s.name} Shape Rings
+                  {/* Underline grows out from the centre */}
+                  <span className="absolute inset-x-0 bottom-0 h-px bg-accent/40" />
+                  <span className="absolute inset-x-0 bottom-0 h-px origin-center scale-x-0 bg-champagne transition-transform duration-500 group-hover:scale-x-100" />
                 </span>
               </Link>
             </li>
