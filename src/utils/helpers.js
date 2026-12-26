@@ -13,5 +13,6 @@ export const formatPrice = (value, withCents = false) =>
   }).format(value);
 
 // Free Unsplash jewelry photo, cropped to size. Replace with your own product photography later.
-export const jewelryImage = (photoId, width = 800, height = width) =>
-  `https://images.unsplash.com/photo-${photoId}?w=${width}&h=${height}&fit=crop&crop=entropy&q=80&auto=format`;
+// crop: 'entropy' keeps the busiest part; 'center' when the subject sits in the middle of the photo
+export const jewelryImage = (photoId, width = 800, height = width, crop = 'entropy') =>
+  `https://images.unsplash.com/photo-${photoId}?w=${width}&h=${height}&fit=crop&crop=${crop}&q=80&auto=format`;

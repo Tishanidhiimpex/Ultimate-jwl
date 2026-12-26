@@ -6,7 +6,7 @@ import { useCart } from '../../context/CartContext';
 import { PRODUCTS } from '../../data/products';
 import { cn, formatPrice, jewelryImage } from '../../utils/helpers';
 
-const SIDE_IMAGE = jewelryImage('1529634597503-139d3726fed5', 900, 1100);
+const SIDE_IMAGE = jewelryImage('1529634597503-139d3726fed5', 900, 1100, 'center'); // centre crop keeps both hands in view
 
 const PERKS = ['Track your orders in one place', 'Save pieces to your wishlist', 'Check out faster next time'];
 
